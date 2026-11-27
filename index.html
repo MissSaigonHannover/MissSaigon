@@ -14,7 +14,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/fonts.css?v=3">
-<link rel="stylesheet" href="css/style.css?v=37">
+<link rel="stylesheet" href="css/style.css?v=42">
 <link rel="stylesheet" href="popup/popup.css?v=1">
 <link rel="stylesheet" href="popup/theme.css?v=1">
 <script>/* light = paper, dark = red; follows the system unless the visitor chose */document.documentElement.classList.add('js');try{document.documentElement.dataset.theme=localStorage.getItem('ms-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}
@@ -44,11 +44,6 @@ if(on())lock();else{var o=new MutationObserver(function(){if(on()){lock();o.disc
   <symbol id="i-chili" viewBox="0 0 24 24"><path d="M15 7c-4 0-5 4-7 8-1 2-3 3-5 3 4 2 10 1 12-3 2-3 2-6 0-8z" fill="#d42a1c"/><path d="M15 7c0-2 1-3 3-4M14 7c1-1 3-1 4 0" fill="none" stroke="#3d9a4a" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-noodle" viewBox="0 0 24 24"><path d="M3 12h18c0 4-4 7-9 7s-9-3-9-7z" fill="#e0a526"/><path d="M6 12V5m3 7V4m3 8V5m3 7V4m3 8V6" stroke="#b07a00" stroke-width="1.4"/><path d="M14 3l7 4" stroke="#7a3d16" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="i-soup" viewBox="0 0 24 24"><path d="M3 11h18c0 5-4 8-9 8s-9-3-9-8z" fill="#3a8bd1"/><path d="M8 8c-1-1 1-2 0-4m4 4c-1-1 1-2 0-4m4 4c-1-1 1-2 0-4" fill="none" stroke="#7a6a60" stroke-width="1.4" stroke-linecap="round"/></symbol>
-  <symbol id="i-photo" viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
-  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></symbol>
-  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6M9 14h6m-6 4h6" stroke="currentColor" stroke-width="2"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="brush" viewBox="0 0 150 14"><path d="M2 9C30 3 60 4 90 6s40 2 58-2c-14 7-50 8-80 7S20 11 2 9z" fill="#f0c34a" filter="url(#ink)"/></symbol>
 </svg>
 
@@ -66,7 +61,7 @@ if(on())lock();else{var o=new MutationObserver(function(){if(on()){lock();o.disc
       <a href="#mittagstisch" data-en="Lunch">Mittagstisch</a>
       <a href="#besuch" data-en="Visit us">Anfahrt</a>
     </nav>
-    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Helles / dunkles Design"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Helles / dunkles Design"><svg class="li li-sun sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><g class="rays"><path d="M12 2v2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M20 12h2"/><path d="m17.66 17.66 1.41 1.41"/><path d="M12 20v2"/><path d="m6.34 17.66-1.41 1.41"/><path d="M2 12h2"/><path d="m4.93 4.93 1.41 1.41"/></g></svg><svg class="li li-moon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
     <div class="lang" role="group" aria-label="Sprache / Language">
       <button type="button" data-lang="de" aria-pressed="true">DE</button>
       <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -84,7 +79,7 @@ if(on())lock();else{var o=new MutationObserver(function(){if(on()){lock();o.disc
     <p class="lead reveal" data-en="Vietnamese phở and bún, Thai curries, crispy duck and wok dishes – freshly cooked every day, to eat in or take away.">Vietnamesische Phở und Bún, Thai-Currys, knusprige Ente und Wok-Gerichte – jeden Tag frisch gekocht, zum Hieressen oder Mitnehmen.</p>
     <div class="cta reveal">
       <a class="btn btn-gold" href="#speisekarte" data-en="Open the menu">Speisekarte öffnen</a>
-      <a class="btn btn-line js-tel" href="tel:+4951198457682"><svg><use href="#i-phone"/></svg><span class="js-phone">0511 – 98 45 76 82</span></a>
+      <a class="btn btn-line js-tel" href="tel:+4951198457682"><svg class="li li-phone" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span class="js-phone">0511 – 98 45 76 82</span></a>
     </div>
     <div class="facts reveal">
       <p><b class="js-hours">11:30 – 20:30 Uhr</b><span class="js-status">täglich</span></p>
@@ -93,7 +88,7 @@ if(on())lock();else{var o=new MutationObserver(function(){if(on()){lock();o.disc
     </div>
   </div>
   <figure class="hero-fig">
-    <button class="hero-pause" id="heroPause" type="button" aria-pressed="false" aria-label="Bildwechsel anhalten" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
+    <button class="hero-pause" id="heroPause" type="button" aria-pressed="false" aria-label="Bildwechsel anhalten" hidden><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><g class="i-pause"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></g><path class="i-play" d="M6 3l14 9-14 9z"/></svg></button>
     <div class="hero-dish" id="heroDish" aria-hidden="true"><img class="on" src="assets/food/hero-42.webp" data-nr="42" alt="" width="1600" height="1600" fetchpriority="high"><img data-src="assets/food/hero-V1.webp" data-nr="V1" alt="" width="1600" height="1600"><img data-src="assets/food/hero-V5B.webp" data-nr="V5B" alt="" width="1600" height="1600"><img data-src="assets/food/hero-39A.webp" data-nr="39A" alt="" width="1600" height="1600"><img data-src="assets/food/hero-70B.webp" data-nr="70B" alt="" width="1600" height="1600"></div>
     <button class="dish-tag" type="button" data-photo="42"><span class="nr js-hero-nr">42</span><span><b class="js-hero-name">Ente Bali-Art</b><span class="js-hero-price">10,90 €</span></span></button>
   </figure>
@@ -152,7 +147,7 @@ if(on())lock();else{var o=new MutationObserver(function(){if(on()){lock();o.disc
     </div>
     <div class="tools">
       <label class="search"><span class="sr-only" data-en="Search the menu">Speisekarte durchsuchen</span>
-        <svg aria-hidden="true"><use href="#i-search"/></svg>
+        <svg class="li li-search" viewBox="0 0 24 24" aria-hidden="true"><g class="lens"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></g></svg>
         <input type="search" id="q" placeholder="z. B. Ente, Phở, 42 …" autocomplete="off" aria-describedby="searchStatus">
       </label>
       <p class="sr-only" id="searchStatus" role="status"></p>
@@ -161,7 +156,7 @@ if(on())lock();else{var o=new MutationObserver(function(){if(on()){lock();o.disc
         <button class="chip" type="button" data-f="t" aria-pressed="false"><svg><use href="#i-tofu"/></svg>Tofu</button>
         <button class="chip" type="button" data-f="g" aria-pressed="false"><svg><use href="#i-shrimp"/></svg><span data-en="Shrimps">Garnelen</span></button>
         <button class="chip" type="button" data-f="h" aria-pressed="false"><svg><use href="#i-chili"/></svg><span data-en="Spicy">Scharf</span></button>
-        <button class="chip" type="button" data-f="p" aria-pressed="false"><svg><use href="#i-photo"/></svg><span data-en="With photo">Mit Foto</span></button>
+        <button class="chip" type="button" data-f="p" aria-pressed="false"><svg class="li li-camera" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle class="lens" cx="12" cy="13" r="3"/></svg><span data-en="With photo">Mit Foto</span></button>
       </div>
     </div>
     <nav class="cats" id="cats" aria-label="Kategorien"></nav>
@@ -169,7 +164,7 @@ if(on())lock();else{var o=new MutationObserver(function(){if(on()){lock();o.disc
     <div class="book reveal" id="book" tabindex="0" role="region" aria-roledescription="Schriftrolle" aria-label="Speisekarte">
       <div class="rod" aria-hidden="true"></div>
       <div class="spread" id="spread"></div>
-      <div class="rod" aria-hidden="true"><span class="tassel"><svg viewBox="0 0 24 92"><path class="cord" d="M12 0v15"/><path class="knot" d="M12 14l7 7-7 7-7-7z M8.5 21h7 M12 17.5v7"/><circle class="bead" cx="12" cy="33" r="3.2"/><rect class="cap" x="8" y="37" width="8" height="6" rx="1.5"/><path class="fringe" d="M9 43 7 90M10.5 43 9.8 91M12 43v49M13.5 43l.7 48M15 43l2 47"/></svg></span><span class="tassel r"><svg viewBox="0 0 24 92"><path class="cord" d="M12 0v15"/><path class="knot" d="M12 14l7 7-7 7-7-7z M8.5 21h7 M12 17.5v7"/><circle class="bead" cx="12" cy="33" r="3.2"/><rect class="cap" x="8" y="37" width="8" height="6" rx="1.5"/><path class="fringe" d="M9 43 7 90M10.5 43 9.8 91M12 43v49M13.5 43l.7 48M15 43l2 47"/></svg></span></div>
+      <div class="rod" aria-hidden="true"><span class="tassel"><svg viewBox="0 0 24 160"><path class="cord" d="M12 0v15"/><path class="knot" d="M12 14l7 7-7 7-7-7z M8.5 21h7 M12 17.5v7"/><circle class="bead" cx="12" cy="33" r="3.2"/><rect class="cap" x="8" y="37" width="8" height="6" rx="1.5"/><path class="fringe" d="M9 43 6.5 156M10.5 43 9.6 158M12 43v116M13.5 43l.9 115M15 43l2.5 113"/></svg></span><span class="tassel r"><svg viewBox="0 0 24 160"><path class="cord" d="M12 0v15"/><path class="knot" d="M12 14l7 7-7 7-7-7z M8.5 21h7 M12 17.5v7"/><circle class="bead" cx="12" cy="33" r="3.2"/><rect class="cap" x="8" y="37" width="8" height="6" rx="1.5"/><path class="fringe" d="M9 43 6.5 156M10.5 43 9.6 158M12 43v116M13.5 43l.9 115M15 43l2.5 113"/></svg></span></div>
     </div>
     <div class="book-nav">
       <button type="button" id="prevPage" aria-label="Vorherige Seite"><svg class="arw arw-l" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button>
@@ -194,8 +189,8 @@ if(on())lock();else{var o=new MutationObserver(function(){if(on()){lock();o.disc
         <p style="margin:0" data-en="Menu valid from December 2026; earlier menus are no longer valid.">Speisekarte gültig ab Dezember 2026; ältere Karten verlieren damit ihre Gültigkeit.</p>
       </div>
       <div class="dl">
-        <a class="btn btn-line" href="assets/pdf/Speisekarte_DE.pdf" target="_blank" rel="noopener"><svg><use href="#i-pdf"/></svg>Speisekarte (PDF)</a>
-        <a class="btn btn-line" href="assets/pdf/Menu_EN.pdf" target="_blank" rel="noopener" lang="en"><svg><use href="#i-pdf"/></svg>English menu (PDF)</a>
+        <a class="btn btn-line" href="assets/pdf/Speisekarte_DE.pdf" target="_blank" rel="noopener"><svg class="li li-file" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path class="ln l1" d="M10 9H8"/><path class="ln l2" d="M16 13H8"/><path class="ln l3" d="M16 17H8"/></svg>Speisekarte (PDF)</a>
+        <a class="btn btn-line" href="assets/pdf/Menu_EN.pdf" target="_blank" rel="noopener" lang="en"><svg class="li li-file" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path class="ln l1" d="M10 9H8"/><path class="ln l2" d="M16 13H8"/><path class="ln l3" d="M16 17H8"/></svg>English menu (PDF)</a>
       </div>
     </div>
   </div>
@@ -227,9 +222,9 @@ if(on())lock();else{var o=new MutationObserver(function(){if(on()){lock();o.disc
             <p class="addr"><span class="js-street">Grazer Str. 2</span>, <span class="js-city">30519 Hannover</span></p>
             <p class="small" style="margin:0"><span class="js-transit">Haltestelle Döhrener Turm (Stadtbahn 1, 2 &amp; 8)</span></p>
             <div class="row-b">
-              <button class="btn btn-red" type="button" id="loadMap"><svg><use href="#i-pin"/></svg><span data-en="Load map">Karte laden</span></button>
+              <button class="btn btn-red" type="button" id="loadMap"><svg class="li li-pin" viewBox="0 0 24 24" aria-hidden="true"><g class="drop"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></g></svg><span data-en="Load map">Karte laden</span></button>
               <a class="btn btn-line" id="routeLink" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Grazer+Str.+2,+30519+Hannover" data-en="Plan route">Route planen</a>
-              <a class="btn btn-line js-reviews" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Miss+Saigon+Grazer+Str.+2+Hannover"><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg><span data-en="Google reviews">Google-Bewertungen</span></a>
+              <a class="btn btn-line js-reviews" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Miss+Saigon+Grazer+Str.+2+Hannover"><svg class="li li-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><span data-en="Google reviews">Google-Bewertungen</span></a>
             </div>
             <p class="small" style="margin:.7rem 0 0;font-size:.78rem" data-en-html="Clicking „Load map“ loads Google Maps; data such as your IP address is sent to Google. &lt;a href=&quot;datenschutz.html#maps&quot;&gt;Privacy&lt;/a&gt;">Mit Klick auf „Karte laden“ wird Google Maps geladen; dabei werden Daten wie Ihre IP-Adresse an Google übertragen. <a href="datenschutz.html#maps">Datenschutz</a></p>
           </div>
@@ -248,7 +243,7 @@ if(on())lock();else{var o=new MutationObserver(function(){if(on()){lock();o.disc
 </nav>
 <button class="totop" id="toTop" type="button" aria-label="Nach oben"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="arrow"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></g></svg></button>
 <nav class="thumbbar" aria-label="Schnellzugriff">
-  <a class="js-tel" href="tel:+4951198457682"><svg><use href="#i-phone"/></svg><span data-en="Call">Anrufen</span></a>
+  <a class="js-tel" href="tel:+4951198457682"><svg class="li li-phone" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span data-en="Call">Anrufen</span></a>
   <a href="#speisekarte" data-en="Menu">Speisekarte</a>
   <a href="#besuch" data-en="Directions">Anfahrt</a>
 </nav>
@@ -259,7 +254,7 @@ if(on())lock();else{var o=new MutationObserver(function(){if(on()){lock();o.disc
     <div class="cols">
       <div>
         <h4>Miss Saigon</h4>
-        <p style="margin:0" data-en="Asian specialties in Hannover-Döhren. Eat in, take away or order by phone.">Asiatische Spezialitäten in Hannover-Döhren. Hier essen, mitnehmen oder telefonisch bestellen.</p>
+        <p style="margin:0" data-en="Asian specialties in Hannover-Döhren – to eat in or take away.">Asiatische Spezialitäten in Hannover-Döhren – zum Hieressen und zum Mitnehmen.</p>
       </div>
       <div>
         <h4 data-en="Contact">Kontakt</h4>
@@ -287,7 +282,7 @@ if(on())lock();else{var o=new MutationObserver(function(){if(on()){lock();o.disc
 
 <script src="js/site-config.js?v=4"></script>
 <script src="js/menu-data.js?v=3"></script>
-<script src="js/main.js?v=15"></script>
+<script src="js/main.js?v=17"></script>
 <script src="js/ink-ripple.js?v=3"></script>
 <!-- notice pop-up: the owner edits popup.txt (or popup/editor.html) -->
 <script src="popup/popup.js?v=2" data-src="popup.txt" data-stamp="告" defer></script>

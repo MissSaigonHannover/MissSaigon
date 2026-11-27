@@ -105,9 +105,13 @@ function rowHTML(i) {
   const desc = T(i.dde, i.den);
   const price = Array.isArray(i.price) ? `${i.price[0]}<small> / </small>${i.price[1]} €` : i.price + ' €';
   const ph = i.photo ? `<button class="ph" type="button" data-photo="${esc(i.photo)}" aria-label="${T('Foto ansehen', 'View photo')}: ${esc(T(i.de, i.en))}"><img src="${FOOD(esc(i.photo))}" alt="" loading="lazy"></button>` : '';
-  return `<li class="row"><span class="nr">${i.nr === '+' ? '+' : esc(i.nr)}</span>
-    <h4>${esc(T(i.de, i.en))}<span class="tags">${tags}</span>${ph}</h4>
+  const cp = cpHTML(i);
+  return `<li class="row" data-nr="${esc(i.nr)}"><span class="nr">${i.nr === '+' ? '+' : esc(i.nr)}</span>
+    <h4>${esc(T(i.de, i.en))}<span class="tags">${tags}</span>${ph}${cp}</h4>
     <span class="pr">${price}</span>${desc ? `<p>${descHTML(desc)}</p>` : ''}</li>`;
+}
+function cpHTML(i) {
+  return i.nr === '+' ? '' : `<button class="cp" type="button" aria-label="${T('Kopieren', 'Copy')}: ${esc(i.nr)} ${esc(T(i.de, i.en))}"><svg class="li li-copy" viewBox="0 0 24 24" aria-hidden="true"><rect class="front" width="14" height="14" x="8" y="8" rx="2"/><path class="back" d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/><path class="tick" d="m11 15 3 3 6-6"/></svg></button>`;
 }
 
 /* ---------- flip-book ---------- */
@@ -155,8 +159,8 @@ function pageHTML(p, n, side) {
   const c = p.cat, note = p.part === 1 ? T(c.noteDe, c.noteEn) : '';
   const extras = p.part === 1 && c.extras ? `<div class="extras"><h4>${T('Extras & Aufpreise', 'Add-ons')}</h4><ul>${c.extras.map(([de, en, pr]) => `<li><span>${esc(T(de, en))}</span><b>+${pr} €</b></li>`).join('')}</ul></div>` : '';
   const f = p.feat;
-  const feat = f ? `<figure class="feat"><button class="feat-img" type="button" data-photo="${esc(f.photo)}" aria-label="${T('Foto ansehen', 'View photo')}: ${esc(T(f.de, f.en))}"><img src="${FOOD(esc(f.photo))}" alt="" loading="lazy"></button>
-    <figcaption><span class="feat-no">${esc(f.nr)}</span><h4>${esc(T(f.de, f.en))}</h4>${f.en !== f.de ? `<small lang="${T('en', 'de')}">${esc(T(f.en, f.de))}</small>` : ''}${T(f.dde, f.den) ? `<p>${esc(T(f.dde, f.den))}</p>` : ''}<b class="pr">${fmt(f.price)}</b></figcaption></figure>` : '';
+  const feat = f ? `<figure class="feat" data-nr="${esc(f.nr)}"><button class="feat-img" type="button" data-photo="${esc(f.photo)}" aria-label="${T('Foto ansehen', 'View photo')}: ${esc(T(f.de, f.en))}"><img src="${FOOD(esc(f.photo))}" alt="" loading="lazy"></button>
+    <figcaption><span class="feat-no">${esc(f.nr)}</span><h4>${esc(T(f.de, f.en))}</h4>${f.en !== f.de ? `<small lang="${T('en', 'de')}">${esc(T(f.en, f.de))}</small>` : ''}${T(f.dde, f.den) ? `<p>${esc(T(f.dde, f.den))}</p>` : ''}<b class="pr">${fmt(f.price)}</b>${cpHTML(f)}</figcaption></figure>` : '';
   const orn = '<div class="orn" aria-hidden="true"><span></span><i></i><span></span></div>';
   return `<div class="page ${side}"><div class="pg-h"><span class="seal-c" lang="zh" aria-hidden="true">${c.zh.length === 4 ? esc(c.zh.slice(0, 2)) + '<br>' + esc(c.zh.slice(2)) : esc(c.zh)}</span><div><h3>${esc(T(c.de, c.en))}</h3>${c.en !== c.de ? `<p class="pg-sub" lang="${T('en', 'de')}">${esc(T(c.en, c.de))}</p>` : ''}</div>${p.parts > 1 ? `<span class="cont">${p.part} / ${p.parts}</span>` : ''}</div>
     ${orn}${note ? `<p class="pg-note">${esc(note)}</p>` : ''}${feat}${extras}<ul class="rows">${p.items.map(rowHTML).join('')}</ul>${folio}</div>`;
@@ -312,6 +316,27 @@ if (!reduce) addEventListener('load', () => {
 $$('.rail-nav button').forEach(b => b.addEventListener('click', () => {
   const r = $('#rail'); r.scrollBy({ left: b.dataset.dir * r.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
 }));
+
+/* ---------- copy a dish ("Nr. 42 – Ente Bali-Art – 10,90 €") to send it to someone: tap the row or its copy button ---------- */
+const toast = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'toast' }));
+toast.setAttribute('role', 'status');
+let toastT;
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) { // no clipboard API (plain http, old browser)
+    const a = Object.assign(document.createElement('textarea'), { value: t }); a.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok;
+  }
+}
+spread.addEventListener('click', async e => {
+  const row = e.target.closest('[data-nr]'), btn = e.target.closest('.cp');
+  if (busy || !row || row.dataset.nr === '+' || (!btn && (e.target.closest('a,button') || String(getSelection())))) return;
+  const i = items.find(x => x.nr === row.dataset.nr); if (!i) return;
+  const ok = await copyText(`Nr. ${i.nr} – ${T(i.de, i.en)} – ${fmt(i.price)}`);
+  toast.textContent = ok ? T(`Kopiert: Nr. ${i.nr} ${i.de}`, `Copied: No. ${i.nr} ${i.en}`) : T('Kopieren nicht möglich', 'Could not copy');
+  $$('.copied').forEach(r => r.classList.remove('copied'));
+  toast.classList.add('on'); row.classList.add('copied');
+  clearTimeout(toastT); toastT = setTimeout(() => { toast.classList.remove('on'); row.classList.remove('copied'); }, 2200);
+});
 
 /* ---------- lightbox ---------- */
 const lb = $('#lightbox');

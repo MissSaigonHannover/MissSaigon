@@ -576,3 +576,74 @@ button:hover>.arw-r,a:hover>.arw-r{transform:translateX(3px)} button:hover>.arw-
 .page.left::after{left:8px}
 .spread{padding:44px 36px}
 @media (max-width:980px){.page{padding:3.2rem 1rem 3.6rem}.spread{padding:22px 16px}.page.left::after{right:8px}}
+/* phone: single page, corners top-left + bottom-right (the 8px rule above had put the bottom one bottom-left) */
+@media (max-width:980px){.page.left::after{left:auto;right:8px;transform:rotate(180deg)}}
+/* tassels: long (down to the legend), colours follow the theme – gold on the red (dark) page, red on paper */
+@media (max-width:980px){
+  .tassel{width:30px;height:170px}
+  [data-theme=dark] .tassel .fringe{stroke:#f0c34a}
+  [data-theme=dark] .tassel .knot{fill:#f0c34a;stroke:#6f0b0e}
+  [data-theme=dark] .tassel .cap{fill:#b3191c}
+  [data-theme=light] .tassel .fringe{stroke:#b3191c}
+  [data-theme=light] .tassel .knot{fill:#b3191c;stroke:#c9921a}
+}
+
+/* ---- Lucide icons with lucide-animated style motion: they move when their button/link is hovered or focused ---- */
+.li{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;overflow:visible}
+.li *{transform-box:fill-box;transform-origin:center}
+.theme-toggle .li{width:22px;height:22px}
+.theme-toggle .moon{fill:none;stroke:currentColor}
+.hero-pause .li{width:20px;height:20px}
+.hero-pause .i-pause,.hero-pause .i-play{fill:currentColor;stroke:none}
+.btn .li-star{fill:currentColor;stroke:none}
+.search .li{width:20px;height:20px}
+@media (prefers-reduced-motion:no-preference){
+  :is(a,button):is(:hover,:focus-visible)>.li-phone{animation:li-ring .55s ease-in-out}
+  :is(a,button):is(:hover,:focus-visible)>.li-pin .drop{animation:li-hop .6s ease-out}
+  :is(a,button):is(:hover,:focus-visible)>.li-star{animation:li-pop .5s ease-out}
+  :is(a,button):is(:hover,:focus-visible)>.li-camera .lens{animation:li-shutter .5s ease-in-out}
+  :is(a,button):is(:hover,:focus-visible)>.li-file .ln{stroke-dasharray:10;animation:li-draw .5s ease-out both}
+  :is(a,button):is(:hover,:focus-visible)>.li-file .l2{animation-delay:.08s} :is(a,button):is(:hover,:focus-visible)>.li-file .l3{animation-delay:.16s}
+  .search:focus-within .li-search .lens,.search:hover .li-search .lens{animation:li-seek .9s ease-in-out}
+  .theme-toggle:is(:hover,:focus-visible) .li-sun .rays path{animation:li-ray .45s ease-out both}
+  .theme-toggle:is(:hover,:focus-visible) .li-sun .rays path:nth-child(2){animation-delay:.05s}
+  .theme-toggle:is(:hover,:focus-visible) .li-sun .rays path:nth-child(3){animation-delay:.1s}
+  .theme-toggle:is(:hover,:focus-visible) .li-sun .rays path:nth-child(4){animation-delay:.15s}
+  .theme-toggle:is(:hover,:focus-visible) .li-sun .rays path:nth-child(5){animation-delay:.2s}
+  .theme-toggle:is(:hover,:focus-visible) .li-sun .rays path:nth-child(6){animation-delay:.25s}
+  .theme-toggle:is(:hover,:focus-visible) .li-sun .rays path:nth-child(7){animation-delay:.3s}
+  .theme-toggle:is(:hover,:focus-visible) .li-sun .rays path:nth-child(8){animation-delay:.35s}
+  .theme-toggle:is(:hover,:focus-visible) .li-moon{animation:li-wiggle .7s ease-in-out}
+  .theme-toggle .li-sun,.theme-toggle .li-moon{animation:li-in .45s var(--ease)} /* new icon turns in after a switch */
+  .hero-pause:is(:hover,:focus-visible) .li{animation:li-pop .4s ease-out}
+}
+@keyframes li-ring{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(6deg)}}
+@keyframes li-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-4px)}70%{transform:translateY(-1px)}}
+@keyframes li-pop{0%,100%{transform:scale(1)}30%{transform:scale(.85)}65%{transform:scale(1.18) rotate(8deg)}}
+@keyframes li-shutter{0%,100%{transform:scale(1)}45%{transform:scale(.45)}}
+@keyframes li-draw{from{stroke-dashoffset:10}to{stroke-dashoffset:0}}
+@keyframes li-seek{0%,100%{transform:translate(0,0)}25%{transform:translate(0,-2px)}50%{transform:translate(-2px,0)}75%{transform:translate(0,2px)}}
+@keyframes li-ray{from{opacity:0}to{opacity:1}}
+@keyframes li-wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+@keyframes li-in{from{transform:rotate(-90deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
+
+/* copy a dish: small Lucide copy icon in each row (the whole row is also a tap target); it turns into a tick */
+#spread [data-nr]:not([data-nr="+"]){cursor:copy}
+.feat .cp{margin-left:.6rem;vertical-align:middle}
+.cp{border:1px solid rgba(179,25,28,.35);background:none;color:var(--red);border-radius:4px;width:32px;height:32px;padding:0;display:inline-grid;place-items:center;cursor:pointer;align-self:center}
+.cp:hover,.cp:focus-visible{background:var(--red);color:#fff}
+.cp .li{width:17px;height:17px}
+.cp .tick{display:none}
+.copied .cp .tick{display:inline} .copied .cp .front,.copied .cp .back{display:none}
+.copied{background:rgba(61,154,74,.14)}
+@media (prefers-reduced-motion:no-preference){
+  .cp:is(:hover,:focus-visible) .back{animation:li-nudge .35s ease-out}
+  .copied .cp .tick{stroke-dasharray:16;animation:li-draw2 .35s ease-out both}
+}
+@keyframes li-nudge{50%{transform:translate(-2px,-2px)}}
+@keyframes li-draw2{from{stroke-dashoffset:16}to{stroke-dashoffset:0}}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));translate:-50% 20px;z-index:60;max-width:min(92vw,30rem);padding:.75rem 1.1rem;border-radius:4px;background:#2a1d18;color:#fff;border:1px solid #f0c34a;font:600 1.05rem/1.35 var(--sans);box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s,translate .25s}
+.toast.on{opacity:1;translate:-50% 0}
+@media (min-width:981px){.toast{bottom:2rem}}
+/* section rhythm: one even gap between sections (was 6.5rem top + bottom = 208px of empty red between menu and visit) */
+section{padding-block:clamp(3rem,6vw,4.5rem)}
