@@ -10,7 +10,9 @@ window.SITE = {
   /* ---------- POP-UP NOTICE (Hinweis vom Inhaber) ----------
      show: true  = pop-up is on,  false = off.
      from / until: the pop-up only appears between these dates (YYYY-MM-DD).
-     Leave from/until empty ("") to show it whenever show is true.          */
+     Leave from/until empty ("") to show it whenever show is true.
+     CLOSED on those days? Also add each date to closedDates at the bottom,
+     otherwise the header still says "Jetzt geöffnet".                      */
   notice: {
     show: false,
     from: "2026-12-24",
@@ -42,8 +44,9 @@ window.SITE = {
     { day: 0, open: "11:30", close: "20:30" }
   ],
   takeawayOnlyFrom: "20:15",
+  /* Lunch price also appears in the Google description: <meta name="description"> in index.html */
   lunch: { days: [1,2,3,4,5], from: "11:30", until: "15:00", priceFrom: "6,00" },
 
-  /* Extra closed days (holidays etc.), format YYYY-MM-DD */
+  /* Extra closed days (holidays etc.), format YYYY-MM-DD, e.g. ["2026-12-24", "2026-12-25", "2026-12-26"] */
   closedDates: []
 };

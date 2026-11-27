@@ -6,7 +6,7 @@
    "scharf" in the German description adds the chili mark automatically.
    Photo: put assets/food/<Nr>.webp and add the Nr to PHOTOS below.
    extras: add-ons shown in their own box under the category: [Text DE, Text EN, "Aufpreis"]. */
-window.PHOTOS = ["11","11B","11C","21A","22","24","27","39A","42","44","47","70A","70B","75","90","90A","S1","S2","S7","S10","V1","V2","V5B","V6","V7"];
+window.PHOTOS = ["11","11B","11C","21A","22","24","27","39A","42","44","47","70A","70B","75","90","90A","S1","S2","S3","S4","S5","S6","S7","S8","S9","S10","S11","S12","S13","V1","V2","V5B","V6","V7"];
 
 window.MENU = [
 { id:"mittag", zh:"午市套餐", de:"Mittagstisch", en:"Lunch Deal",

@@ -97,7 +97,6 @@ The restaurant's identity fonts for Latin text, since day one. **No other Latin 
 |---|---|---|
 | Mountains (`ink-mountains-veil`) | One landscape across the **two-page spread** (left page shows left half, right page right half), fading downwards; full width on phones | ~24 % baked in |
 | Pavilion on cliff | Top-right of the menu cover page | 28 % |
-| Cranes | Not used since Style A (hero is a quiet three-column layout); file kept | – |
 | Plum branch (mirrored) | Grows in from the right edge of the opening-hours card | 34 % |
 | Lake & boat | Bottom edge of the hours/directions section; bottom of a blank menu page | 10–16 % / 28 % |
 
@@ -114,10 +113,10 @@ The restaurant's identity fonts for Latin text, since day one. **No other Latin 
 | Chapter rail | Desktop ≥ 1321 px: fixed right, gold hairline, one brush mark per section 首 午 菜 訪, current one filled gold |
 | Thumb bar | Phone ≤ 760 px, portrait only (landscape is too short): fixed bottom bar Anrufen / Speisekarte / Anfahrt, 56 px high, first one filled |
 | Lunch band | Gold double border + lattice corners, "ab 6,00 €", live countdown during lunch |
-| Dish rail | Square 900 px transparent plates on watercolour blobs; hidden scrollbar, ← → buttons |
+| Dish rail | Square 900 px transparent plates on the owner's **ink splash** (`ink-splash.webp` as a mask, tinted, turned 0/120/240° so neighbours differ); hidden scrollbar, ← → buttons |
 | **Menu scroll** | Wooden rods with gold caps, red silk mount. Desktop: handscroll, 2 pages. Phone: hanging scroll, 1 page. Cover = contents + vertical 西貢小姐 · 菜譜 · 請慢用 (horizontal row on phones) |
 | Category page | Seal + title + other-language subtitle (small caps) + gold divider + note + photo card + add-ons box + dish rows; page number 第X頁 + digit |
-| Photo card `.feat` | First dish with a photo per category; double gold frame, cut corners, watercolour wash |
+| Photo card `.feat` | First dish with a photo per category; double gold frame, cut corners, ink splash behind the plate |
 | Add-ons box `.extras` | Red border, one line per extra, `+x,xx €` in red Benguiat |
 | Dish row | Number · name + tag icons + photo thumb · price; description below. **Hover/focus: light red tint + 3px red bar left.** Phone: number above name |
 | Search + filters | Search field, chips (Vegetarisch, Tofu, Garnelen, Scharf, Mit Foto), category bar with faded edges |

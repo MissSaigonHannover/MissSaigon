@@ -21,8 +21,8 @@ light (paper) / dark (red) mode.
 | `js/main.js` | Open-now status (Hannover time), menu scroll (pages, roll animation, swipe, search, filters), language, theme toggle, hero crossfade, notice, map consent, opening-hours self-check |
 | `RESTAURANT_INFO.md` | Questionnaire for the owner |
 | `assets/food/` | Dish photos: transparent WebP, square **900×900** (`<Nr>.webp`); hero versions **1600×1600** (`hero-<Nr>.webp`) |
-| `assets/paper/` | `paper-tile.jpg`, `paper-tile-dark.jpg` (owner's paper #03, tiling), `grain.jpg` / `grain-soft.jpg` (paper #11, red background) |
-| `assets/otherImages/` | Gemini originals (`Gemini_Generated_Image_*.jpg`: ink-wash scenes and the 8 calligraphy sheets), cut-outs `ink-*.webp`, `chinese-font-comparison.png` |
+| `assets/paper/` | `paper-tile.jpg`, `paper-tile-dark.jpg` (owner's paper #03, tiling), `grain.jpg` / `grain-soft.jpg` (paper #11, red background), `ink-splash.webp` (alpha mask behind dish photos) |
+| `assets/otherImages/` | Gemini originals (`Gemini_Generated_Image_*.jpg`: ink-wash scenes and the 8 calligraphy sheets), cut-outs `ink-*.webp`, `ink-splash-source.webp` (owner's splash for the dish backgrounds) |
 | `assets/glyphs/` | 58 brush characters cut from the calligraphy sheets (`<hex>.webp`), source of Miss Saigon Brush |
 | `assets/fonts/` | `Benguiat-Book.woff`, `MissSaigonBrush.woff`, `LXGWWenKaiTC-zh.woff` |
 | `assets/pdf/` | Printed menus DE/EN for download |
@@ -30,8 +30,7 @@ light (paper) / dark (red) mode.
 | `tools/slice_glyphs.py`, `tools/build_font.py` | Rebuild Miss Saigon Brush from calligraphy sheets |
 | `js/ink-ripple.js` | Faint ink-wash ripple on click (canvas, no library) |
 | `PRODUCT.md` | Product facts for design work (impeccable `init`) |
-| `design/` | Xiaohongshu research notes, the three direction drafts, `direction-approved.md` |
-| `index-v1.html`, `css/style-v1.css`, `js/main-v1.js` | **Temporary** backup of the design before Style A, for comparison (`noindex`). Delete when done |
+| `design/` | Xiaohongshu research notes, `direction-approved.md` (Style A chosen; drafts deleted after the comparison) |
 | `.htaccess` | Apache hosts: don't cache `site-config.js` |
 | `LICENSE-template.txt` | MIT licence of the 8b.com restaurant template the layout started from |
 
@@ -92,7 +91,7 @@ stroked paths at x/y 31–68 pt), inlined as SVG data URI in `--fret` and `.page
 
 ## Open items
 
-- Impressum / Datenschutz placeholders: owner name, e-mail, VAT ID, host, log retention.
+- Impressum / Datenschutz placeholders: host, log retention, Datenschutz "Stand" date. USt-IdNr. / Wirtschafts-ID only if the owner has one.
 - Web-font licence for Benguiat (Bitstream / MyFonts).
 - Featured dish per category is "first dish with a photo" – replace with the owner's real
   recommendations once named (no "Empfehlung" label until then).

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#6f0b0e">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=12">
 <script>/* light = paper, dark = red; follows the system unless the visitor chose */try{document.documentElement.dataset.theme=localStorage.getItem('ms-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <link rel="preload" as="image" href="assets/food/hero-42.webp">
 </head>
@@ -18,11 +18,6 @@
 <!-- shared SVG: watercolor filter + icons -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <filter id="wc" x="-30%" y="-30%" width="160%" height="160%">
-      <feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="4" seed="3" result="t"/>
-      <feDisplacementMap in="SourceGraphic" in2="t" scale="38" xChannelSelector="R" yChannelSelector="G" result="d"/>
-      <feGaussianBlur in="d" stdDeviation="2.2"/>
-    </filter>
     <filter id="ink" x="-10%" y="-10%" width="120%" height="120%">
       <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="3" seed="8"/>
       <feDisplacementMap in="SourceGraphic" scale="9"/>
@@ -78,7 +73,7 @@
     </div>
     <div class="facts reveal">
       <p><b class="js-hours">11:30 – 20:30 Uhr</b><span data-en="daily">täglich</span></p>
-      <p><b data-en="from 6.00 €">ab 6,00 €</b><a href="#mittagstisch" data-en="Lunch deal Mon–Fri">Mittagstisch Mo–Fr</a></p>
+      <p><b class="js-lunch-from">ab 6,00 €</b><a href="#mittagstisch" data-en="Lunch deal Mon–Fri">Mittagstisch Mo–Fr</a></p>
       <p><b class="js-street">Grazer Str. 2</b><span>Hannover-Döhren</span></p>
     </div>
   </div>
@@ -92,10 +87,10 @@
 <section class="lunch" id="mittagstisch">
   <div class="wrap">
     <div class="card framed reveal">
-      <div class="price-tag"><small data-en="from">ab</small>6,00&nbsp;€</div>
+      <div class="price-tag"><small data-en="from">ab</small><span class="js-lunch-price">6,00</span>&nbsp;€</div>
       <div>
         <h2 data-en="Lunch deal, Monday to Friday">Mittagstisch, Montag bis Freitag</h2>
-        <p data-en="11:30 – 15:00 · with every lunch dish you get the soup of the day or mini spring rolls (4 pcs) for free.">11:30 – 15:00 Uhr · zu jedem Gericht gibt es Tagessuppe oder Mini-Frühlingsrollen (4 Stk.) dazu.</p>
+        <p><span class="js-lunch-hours">11:30 – 15:00 Uhr</span> · <span data-en="with every lunch dish you get the soup of the day or mini spring rolls (4 pcs) for free.">zu jedem Gericht gibt es Tagessuppe oder Mini-Frühlingsrollen (4 Stk.) dazu.</span></p>
         <span class="live" id="lunchLive" hidden></span>
       </div>
       <a class="btn btn-gold" href="#speisekarte" data-goto="mittag" data-en="Lunch menu">Mittagskarte</a>
@@ -196,7 +191,7 @@
         <div class="mapbox" id="mapbox">
           <div class="map-consent on-light framed">
             <p class="addr"><span class="js-street">Grazer Str. 2</span>, <span class="js-city">30519 Hannover</span></p>
-            <p class="small" style="margin:0"><span data-en="Stop Döhrener Turm (tram lines 1, 2 & 8)">Haltestelle Döhrener Turm (Stadtbahn 1, 2 &amp; 8)</span></p>
+            <p class="small" style="margin:0"><span class="js-transit">Haltestelle Döhrener Turm (Stadtbahn 1, 2 &amp; 8)</span></p>
             <div class="row-b">
               <button class="btn btn-red" type="button" id="loadMap"><svg><use href="#i-pin"/></svg><span data-en="Load map">Karte laden</span></button>
               <a class="btn btn-line" id="routeLink" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Grazer+Str.+2,+30519+Hannover" data-en="Plan route">Route planen</a>
@@ -264,9 +259,9 @@
   </figure>
 </dialog>
 
-<script src="js/site-config.js?v=1"></script>
-<script src="js/menu-data.js"></script>
-<script src="js/main.js?v=3"></script>
+<script src="js/site-config.js?v=2"></script>
+<script src="js/menu-data.js?v=2"></script>
+<script src="js/main.js?v=5"></script>
 <script src="js/ink-ripple.js?v=3"></script>
 </body>
 </html>

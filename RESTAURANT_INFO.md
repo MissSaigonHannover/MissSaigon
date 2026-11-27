@@ -9,11 +9,11 @@ Already on the website (from the menu flyer) is marked ✅. Change it here if it
 
 ## 1. Legal (required for Impressum / Datenschutz)
 
-- Owner full name (Inhaber/in):
-- Legal form (Einzelunternehmen, GbR, GmbH …):
+- Owner full name (Inhaber/in): ✅ Thi Lan Tran (also responsible for content)
+- Legal form (Einzelunternehmen, GbR, GmbH …): ✅ Einzelunternehmen
 - If GmbH/UG: managing director (Geschäftsführer/in), register court + number (HRB):
-- E-mail address for the Impressum:
-- USt-IdNr. (VAT ID, if you have one):
+- E-mail address for the Impressum: ✅ misssaigonhannover@gmail.com (contact only – no reservations or orders by e-mail)
+- USt-IdNr. (VAT ID, if you have one): (only required on the site if one exists – tell us if it does)
 - Web hosting company (name + address), e.g. IONOS, Strato, Netlify:
 - How long the host keeps server logs (days, ask the host):
 - Planned website address (domain), e.g. www.misssaigon-hannover.de:

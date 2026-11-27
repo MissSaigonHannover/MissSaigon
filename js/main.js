@@ -51,12 +51,19 @@ function renderStatus() {
 function renderHours() {
   const today = berlinNow().getDay(), t = $('#hoursTable');
   $$('tr', t).forEach(r => r.remove());
+  const closedToday = !dayHours(berlinNow());
   [1,2,3,4,5,6,0].forEach(d => {
     const h = S.hours.find(x => x.day === d), tr = t.insertRow();
     if (d === today) tr.className = 'today';
     tr.insertCell().textContent = DAYS[lang][d];
-    tr.insertCell().textContent = h ? h.open + ' – ' + h.close + T(' Uhr', '') : T('Ruhetag', 'Closed');
+    tr.insertCell().textContent = d === today && h && closedToday ? T('Heute geschlossen', 'Closed today')
+      : h ? h.open + ' – ' + h.close + T(' Uhr', '') : T('Ruhetag', 'Closed');
   });
+  const L = S.lunch, en = L.priceFrom.replace(',', '.');
+  $$('.js-lunch-price').forEach(e => e.textContent = T(L.priceFrom, en));
+  $$('.js-lunch-from').forEach(e => e.textContent = T('ab ' + L.priceFrom + ' €', 'from ' + en + ' €'));
+  $$('.js-lunch-hours').forEach(e => e.textContent = L.from + ' – ' + L.until + T(' Uhr', ''));
+  $$('.js-transit').forEach(e => e.textContent = T(S.transitDe, S.transitEn));
   const all = S.hours.length === 7 && S.hours.every(h => h.open === S.hours[0].open && h.close === S.hours[0].close);
   $$('.js-hours').forEach(e => e.textContent = all ? S.hours[0].open + ' – ' + S.hours[0].close + T(' Uhr', '') : T('siehe Öffnungszeiten', 'see opening hours'));
 }
@@ -240,7 +247,7 @@ $$('.chip[data-f]').forEach(b => b.addEventListener('click', () => {
 
 /* ---------- featured dishes rail ---------- */
 const FEATURED = ['42','V1','V5B','S10','11C','39A','V7','70B','24','11B','V6','90A','22','S2'];
-const WASH = ['#f8de97','#fbe8cf','#f4b9a6','#ffe7a8','#f0c34a'];
+const WASH = ['#f8de97','#efc9a0','#f4b9a6','#f6d98a','#f0c34a'];
 function renderRail() {
   $('#rail').innerHTML = FEATURED.map((nr, k) => {
     const i = items.find(x => x.nr === nr); if (!i) return '';
@@ -254,6 +261,7 @@ function renderRail() {
 const heroImgs = $$('#heroDish img');
 function heroLabel() {
   const nr = $('#heroDish img.on').dataset.nr, h = items.find(x => x.nr === nr);
+  if (!h) return;
   $('.dish-tag').dataset.photo = nr; $('.js-hero-nr').textContent = nr;
   $('.js-hero-name').textContent = T(h.de, h.en); $('.js-hero-price').textContent = fmt(h.price);
 }
@@ -275,7 +283,7 @@ $$('.rail-nav button').forEach(b => b.addEventListener('click', () => {
 const lb = $('#lightbox');
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-photo]'); if (!b) return;
-  const i = items.find(x => x.nr === b.dataset.photo);
+  const i = items.find(x => x.nr === b.dataset.photo); if (!i) return;
   $('#lbImg').src = 'assets/food/' + b.dataset.photo + '.webp';
   $('#lbImg').alt = T(i.de, i.en);
   $('#lbCap').innerHTML = `${esc(i.nr)} · ${esc(T(i.de, i.en))} <small>${esc(T(i.dde, i.den))} · ${fmt(i.price)}</small>`;
@@ -375,14 +383,6 @@ const rev = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersectin
 $$('.reveal').forEach((el, k) => { el.style.transitionDelay = (el.closest('.hero') ? k * 110 : 0) + 'ms'; rev.observe(el); });
 
 
-if (!reduce) {
-  const dish = $('#heroDish');
-  addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
-    const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
-    dish.style.transform = `translate(${-x * 22}px,${-y * 16}px)`;
-  }, { passive: true });
-}
 
 // self-check of the opening-hours logic against the current config (warns in the browser console only)
 (() => {
@@ -392,6 +392,7 @@ if (!reduce) {
   console.assert(status(at(mins(h.open) + 1))[0] === (mins(h.open) + 1 >= mins(S.takeawayOnlyFrom) ? 'soon' : 'open'), 'status: just after opening');
   console.assert(status(at(mins(S.takeawayOnlyFrom) + 1))[0] === (mins(S.takeawayOnlyFrom) < mins(h.close) ? 'soon' : 'closed'), 'status: takeaway-only time');
   console.assert(status(at(mins(h.close) + 1))[0] === 'closed', 'status: after closing');
+  [...FEATURED, ...heroImgs.map(i => i.dataset.nr)].forEach(nr => console.assert(items.some(x => x.nr === nr), 'dish ' + nr + ' (hero / featured) is not in menu-data.js'));
 })();
 
 setLang(lang);

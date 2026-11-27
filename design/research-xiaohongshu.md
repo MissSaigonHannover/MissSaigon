@@ -27,5 +27,4 @@ About 8 posts studied (screenshots kept locally, not in the repo – third-party
 ## Applied
 
 - Ink ripple on click (`js/ink-ripple.js`): slow, faint and monochrome, following point 5.
-- Three redesign directions in `design/directions/` (A 留白 Paper & Seal, B 月門 Moon Gate,
-  C 掛軸 Hanging Scroll), waiting for the owner's choice.
+- Three redesign directions (A 留白 Paper & Seal, B 月門 Moon Gate, C 掛軸 Hanging Scroll); the owner chose A.

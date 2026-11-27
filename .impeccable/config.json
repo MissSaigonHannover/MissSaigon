@@ -29,6 +29,24 @@
         ],
         "createdAt": "2026-11-27T13:46:54.289Z",
         "reason": "Claude (verified): #lbImg is the lightbox image; main.js sets its src when a photo opens (tested: loads assets/food/42.webp)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "impressum.html"
+        ],
+        "createdAt": "2026-11-27T13:53:49.879Z",
+        "reason": "Claude: flagged shadow is --shadow rgba(30,0,0,.55) 0 14px 34px -14px, a near-black offset elevation shadow, not a coloured glow"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "datenschutz.html"
+        ],
+        "createdAt": "2026-11-27T13:53:50.036Z",
+        "reason": "Claude: flagged shadow is --shadow rgba(30,0,0,.55) 0 14px 34px -14px, a near-black offset elevation shadow, not a coloured glow"
       }
     ]
   }
