@@ -5,6 +5,8 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const safe = f => { try { return f(); } catch { return null; } }; // storage throws when the browser blocks it
 let lang = safe(() => localStorage.getItem('ms-lang')) === 'en' ? 'en' : 'de';
 const T = (de, en) => lang === 'en' ? en : de;
+// raise ?v= after replacing dish photos, so browsers drop their cached copy
+const FOOD = nr => 'assets/food/' + nr + '.webp?v=2';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- contact from config ---------- */
@@ -43,10 +45,20 @@ function status(now = berlinNow()) {
 function renderStatus() {
   const [cls, txt] = status(), el = $('#status');
   el.className = 'status ' + cls; el.lastElementChild.textContent = txt;
-  const now = berlinNow(), n = now.getHours() * 60 + now.getMinutes(), L = S.lunch, live = $('#lunchLive');
-  const on = L.days.includes(now.getDay()) && dayHours(now) && n >= mins(L.from) && n < mins(L.until);
-  live.hidden = !on;
-  if (on) { const left = mins(L.until) - n; live.textContent = T('Jetzt! Noch ', 'Now! ') + Math.floor(left / 60) + ' h ' + (left % 60) + T(' min Mittagstisch', ' min left'); }
+  // lunch card: say plainly whether there is lunch today; greyed out on weekends, closed days and after it ends
+  const now = berlinNow(), n = now.getHours() * 60 + now.getMinutes(), L = S.lunch;
+  const lunchDay = d => L.days.includes(d.getDay()) && dayHours(d);
+  const today = lunchDay(now) && n < mins(L.until);
+  let lt;
+  if (today && n >= mins(L.from)) { const left = mins(L.until) - n; lt = T('Jetzt! Noch ', 'Now! ') + Math.floor(left / 60) + ' h ' + (left % 60) + T(' min', ' min left'); }
+  else if (today) lt = T('Heute ab ' + L.from + ' Uhr', 'Today from ' + L.from);
+  else {
+    let i = 1, d; do { d = new Date(now); d.setDate(d.getDate() + i); } while (!lunchDay(d) && ++i < 8);
+    const when = i === 1 ? T('morgen', 'tomorrow') : DAYS[lang][d.getDay()];
+    lt = T('Heute kein Mittagstisch · wieder ' + when + ' ab ' + L.from + ' Uhr', 'No lunch deal today · back ' + when + ' from ' + L.from);
+  }
+  $('#lunchCard').classList.toggle('off', !today);
+  $('#lunchState').textContent = lt;
 }
 function renderHours() {
   const today = berlinNow().getDay(), t = $('#hoursTable');
@@ -60,7 +72,6 @@ function renderHours() {
       : h ? h.open + ' – ' + h.close + T(' Uhr', '') : T('Ruhetag', 'Closed');
   });
   const L = S.lunch, en = L.priceFrom.replace(',', '.');
-  $$('.js-lunch-price').forEach(e => e.textContent = T(L.priceFrom, en));
   $$('.js-lunch-from').forEach(e => e.textContent = T('ab ' + L.priceFrom + ' €', 'from ' + en + ' €'));
   $$('.js-lunch-hours').forEach(e => e.textContent = L.from + ' – ' + L.until + T(' Uhr', ''));
   $$('.js-transit').forEach(e => e.textContent = T(S.transitDe, S.transitEn));
@@ -84,7 +95,7 @@ function rowHTML(i) {
   const tags = [...i.tags].map(t => `<svg role="img" aria-label="${TAGNAME[t][lang === 'en' ? 1 : 0]}"><title>${TAGNAME[t][lang === 'en' ? 1 : 0]}</title><use href="#${ICON[t]}"/></svg>`).join('');
   const desc = T(i.dde, i.den);
   const price = Array.isArray(i.price) ? `${i.price[0]}<small> / </small>${i.price[1]} €` : i.price + ' €';
-  const ph = i.photo ? `<button class="ph" type="button" data-photo="${esc(i.photo)}" aria-label="${T('Foto ansehen', 'View photo')}: ${esc(T(i.de, i.en))}"><img src="assets/food/${esc(i.photo)}.webp" alt="" loading="lazy"></button>` : '';
+  const ph = i.photo ? `<button class="ph" type="button" data-photo="${esc(i.photo)}" aria-label="${T('Foto ansehen', 'View photo')}: ${esc(T(i.de, i.en))}"><img src="${FOOD(esc(i.photo))}" alt="" loading="lazy"></button>` : '';
   return `<li class="row"><span class="nr">${i.nr === '+' ? '+' : esc(i.nr)}</span>
     <h4>${esc(T(i.de, i.en))}<span class="tags">${tags}</span>${ph}</h4>
     <span class="pr">${price}</span>${desc ? `<p>${esc(desc)}</p>` : ''}</li>`;
@@ -109,8 +120,9 @@ function buildPages() {
     // greedy fill: a row with description takes more room; note, add-ons and the photo card eat space on the first page
     const chunks = [[]]; let w = (T(c.noteDe, c.noteEn) ? 2 : 0) + (c.extras ? 1.5 + c.extras.length * .8 : 0) + (feat ? 5 : 0);
     list.forEach(i => {
-      const iw = 1 + ((T(i.dde, i.den).length > 60) ? .8 : T(i.dde, i.den) ? .45 : 0);
-      if (w + iw > 17 && chunks.at(-1).length) { chunks.push([]); w = 0; }
+      const iw = 1 + ((T(i.dde, i.den).length > 60) ? 1.15 : T(i.dde, i.den) ? .6 : 0); // descriptions are 17px now
+      // phones: one long page per category (scrolling beats turning); desktop: fill the paper page
+      if (isSpread() && w + iw > 17 && chunks.at(-1).length) { chunks.push([]); w = 0; }
       chunks.at(-1).push(i); w += iw;
     });
     if (chunks.length > 1 && chunks.at(-1).length <= 2) chunks.at(-2).push(...chunks.pop()); // no page with only one or two dishes
@@ -129,9 +141,9 @@ function pageHTML(p, n, side) {
       <div class="cover-v" lang="zh" aria-hidden="true">西貢小姐<small>菜譜</small><span class="stamp">請慢用</span></div></div>${folio}</div>`;
   }
   const c = p.cat, note = p.part === 1 ? T(c.noteDe, c.noteEn) : '';
-  const extras = p.part === 1 && c.extras ? `<div class="extras"><h5>${T('Extras & Aufpreise', 'Add-ons')}</h5><ul>${c.extras.map(([de, en, pr]) => `<li><span>${esc(T(de, en))}</span><b>+${pr} €</b></li>`).join('')}</ul></div>` : '';
+  const extras = p.part === 1 && c.extras ? `<div class="extras"><h4>${T('Extras & Aufpreise', 'Add-ons')}</h4><ul>${c.extras.map(([de, en, pr]) => `<li><span>${esc(T(de, en))}</span><b>+${pr} €</b></li>`).join('')}</ul></div>` : '';
   const f = p.feat;
-  const feat = f ? `<figure class="feat"><button class="feat-img" type="button" data-photo="${esc(f.photo)}" aria-label="${T('Foto ansehen', 'View photo')}: ${esc(T(f.de, f.en))}"><img src="assets/food/${esc(f.photo)}.webp" alt="" loading="lazy"></button>
+  const feat = f ? `<figure class="feat"><button class="feat-img" type="button" data-photo="${esc(f.photo)}" aria-label="${T('Foto ansehen', 'View photo')}: ${esc(T(f.de, f.en))}"><img src="${FOOD(esc(f.photo))}" alt="" loading="lazy"></button>
     <figcaption><span class="feat-no">${esc(f.nr)}</span><h4>${esc(T(f.de, f.en))}</h4>${f.en !== f.de ? `<small>${esc(T(f.en, f.de))}</small>` : ''}${T(f.dde, f.den) ? `<p>${esc(T(f.dde, f.den))}</p>` : ''}<b class="pr">${fmt(f.price)}</b></figcaption></figure>` : '';
   const orn = '<div class="orn" aria-hidden="true"><span></span><i></i><span></span></div>';
   return `<div class="page ${side}"><div class="pg-h"><span class="seal-c" lang="zh" aria-hidden="true">${c.zh.length === 4 ? esc(c.zh.slice(0, 2)) + '<br>' + esc(c.zh.slice(2)) : esc(c.zh)}</span><div><h3>${esc(T(c.de, c.en))}</h3>${c.en !== c.de ? `<p class="pg-sub">${esc(T(c.en, c.de))}</p>` : ''}</div>${p.parts > 1 ? `<span class="cont">${p.part} / ${p.parts}</span>` : ''}</div>
@@ -187,7 +199,7 @@ async function turnTo(target) {
   busy = true;
   const settle = () => { idx = Math.min(target, Math.max(0, pages.length - 1)); renderBook(); }; // the search may have shortened the book mid-turn
   book.classList.add('rolling');
-  try { await roll(false, two ? 650 : 560); settle(); await new Promise(r => setTimeout(r, 90)); await roll(true, two ? 1050 : 900); }
+  try { await roll(false, two ? 650 : 420); settle(); await new Promise(r => setTimeout(r, 90)); await roll(true, two ? 1050 : 650); }
   finally { busy = false; book.classList.remove('rolling'); }
 }
 // the scroll waits rolled up and unrolls the first time it comes into view
@@ -197,7 +209,7 @@ if (!reduce) {
   new IntersectionObserver(([e], o) => {
     if (!e.isIntersecting || unrolled) return;
     o.disconnect(); busy = true; book.classList.add('rolling');
-    roll(true, isSpread() ? 1600 : 1300).finally(() => { busy = false; unrolled = true; book.classList.remove('rolling'); });
+    roll(true, isSpread() ? 1600 : 800).finally(() => { busy = false; unrolled = true; book.classList.remove('rolling'); });
   }, { threshold: .2 }).observe(book);
 }
 const step = () => isSpread() ? 2 : 1;
@@ -236,7 +248,7 @@ document.addEventListener('click', e => {
   gotoCat(g.dataset.goto);
 });
 let wasSpread = isSpread();
-addEventListener('resize', () => { if (isSpread() !== wasSpread) { wasSpread = isSpread(); renderBook(); } });
+addEventListener('resize', () => { if (isSpread() !== wasSpread) { wasSpread = isSpread(); rebuild(true); } });
 $('#q').addEventListener('input', e => { query = e.target.value; rebuild(); });
 $$('.chip[data-f]').forEach(b => b.addEventListener('click', () => {
   const f = b.dataset.f, on = !filters.has(f);
@@ -252,7 +264,7 @@ function renderRail() {
   $('#rail').innerHTML = FEATURED.map((nr, k) => {
     const i = items.find(x => x.nr === nr); if (!i) return '';
     return `<button class="dish" type="button" data-photo="${esc(nr)}" style="--c:${WASH[k % WASH.length]}">
-      <div class="blob"><img src="assets/food/${esc(nr)}.webp" alt="" loading="lazy"></div>
+      <div class="blob"><img src="${FOOD(esc(nr))}" alt="" loading="lazy"></div>
       <span class="no">Nr. ${esc(nr)}</span><h3>${esc(T(i.de, i.en))}</h3><span class="pr">${fmt(i.price)}</span></button>`;
   }).join('');
   heroLabel();
@@ -284,9 +296,10 @@ const lb = $('#lightbox');
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-photo]'); if (!b) return;
   const i = items.find(x => x.nr === b.dataset.photo); if (!i) return;
-  $('#lbImg').src = 'assets/food/' + b.dataset.photo + '.webp';
+  $('#lbImg').src = FOOD(b.dataset.photo);
   $('#lbImg').alt = T(i.de, i.en);
-  $('#lbCap').innerHTML = `${esc(i.nr)} · ${esc(T(i.de, i.en))} <small>${esc(T(i.dde, i.den))} · ${fmt(i.price)}</small>`;
+  const d = T(i.dde, i.den);
+  $('#lbCap').innerHTML = `${esc(i.nr)} · ${esc(T(i.de, i.en))}${d ? `<small>${esc(d)}</small>` : ''}<b class="lb-price">${fmt(i.price)}</b>`;
   lb.showModal();
 });
 $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));

@@ -26,8 +26,8 @@ Already on the website (from the menu flyer) is marked ✅. Change it here if it
 - Parking tips (optional):
 - Wheelchair access? (yes / no / with help):
 - Number of seats inside / outside (optional):
-- Payment: cash only / EC card / credit card / PayPal:
-- Delivery service (Lieferando, Wolt …)? Link:
+- Payment: cash only / EC card / credit card / PayPal: ✅ cash only, no card payment
+- Delivery service (Lieferando, Wolt …)? Link: ✅ no delivery. Pre-order by phone, usually ready for pick-up in 10–15 min
 - Instagram link:
 - Facebook link:
 - Google Maps / Google review link:

@@ -69,7 +69,9 @@ The restaurant's identity fonts for Latin text, since day one. **No other Latin 
 - Chinese is always **traditional** (西貢小姐, 菜譜, 脆皮鴨 …) to match the restaurant name.
   Zhi Mang Xing / Ma Shan Zheng were rejected: simplified only.
 - Vietnamese **ở** (Phở) is missing from Benguiat and Book Antiqua → falls back to Palatino Linotype.
-- Small-caps labels: Book Antiqua 700, `.7–.8rem`, letter-spacing `.12–.22em`, uppercase.
+- Small-caps labels: Book Antiqua 700, at least `.85rem`, letter-spacing `.06–.12em`, uppercase.
+- **Readable for older guests**: body 17px; dish descriptions, notes and small print at least
+  16–17px; nothing a guest must read below 14px; tap targets ≥ 40px (44px for the main ones).
 
 ## 4. Shape, spacing, texture
 
@@ -86,8 +88,9 @@ The restaurant's identity fonts for Latin text, since day one. **No other Latin 
 
 - **Lattice corner**: the exact vector from the flyer PDF (page 1, top-left of panel 1),
   inlined as SVG in `--fret` (gold, on panels) and `.page::before/::after` (red, on menu pages).
-  Left page / panels: top-left + bottom-right. **Right-hand menu page mirrors it**: top-right +
-  bottom-left. Content keeps ≥ 3.6rem padding on the corner side.
+  Panels and a single phone page: top-left + bottom-right. **Two-page spread**: the corners sit at
+  the four outer corners – left page top-left + bottom-left, right page mirrored top-right +
+  bottom-right (owner, 2026-11-27: the two bottom corners used to collide at the spine). Content keeps ≥ 3.6rem padding on the corner side.
 - **Gold divider** `.orn`: two fading hairlines and a small diamond, under each category heading.
 - **Seal** `.seal-c`: red square, cream brush characters. 2–3 characters in one column; 4 as
   2×2 read from the right column (`午市 / 套餐`).
@@ -122,6 +125,9 @@ The restaurant's identity fonts for Latin text, since day one. **No other Latin 
 | Search + filters | Search field, chips (Vegetarisch, Tofu, Garnelen, Scharf, Mit Foto), category bar with faded edges |
 | Panels | Cream paper, lattice corner: opening hours (today highlighted), phone, address (map loads only on click) |
 | Notice pop-up | Cream card, red stamp 告, once per session while active |
+| Gut zu wissen | Three boxes under the hero: pre-order by phone (10–15 min), no delivery, cash only. Two-tone line icons (lines in text colour, details in gold/red): phone + sound waves (Lucide), crossed-out delivery scooter and cash-over-hand with € (redrawn after Magnific / Flaticon, credited in the Impressum). Each moves once when the strip appears and on hover: ring, ride-in + strike, notes drop + € pulse |
+| Lunch card | Title + today's state; Wann / Preis / Inklusive blocks; greyed (not see-through) on days without lunch |
+| Icons | Line icons only, round caps, never filled shapes. Lucide (ISC) where it has one; anything taken from Flaticon must be credited in the Impressum |
 
 ## 7. Motion
 
@@ -134,7 +140,8 @@ The restaurant's identity fonts for Latin text, since day one. **No other Latin 
   of the scroll. Swipe left/right on phones; arrow keys; ← → buttons.
 - Hero dishes: every 7 s the next plate **seeps in like ink in water** (soft round mask widening from the centre, 3.4 s) while the old one fades. No turn, no rotation; the breathing is scale only. Paused when the tab is hidden.
 - **Ink ripple** on click (`js/ink-ripple.js`): **one** faint ring, widens slowly (2.8 s) but is gone after 1.5 s, ink on paper / mist on red, peak ≈ 10 % opacity. Never stronger. Off with reduced motion.
-- Title **MISS SAIGON** (always capitals) arrives like a brush stroke, left to right (1.6 s); then the 菜譜 seal is stamped.
+- Title **MISS SAIGON** (always capitals) arrives like a brush stroke, left to right (1.6 s); then the 菜譜 seal is stamped hard (scale 1.9 → 1, tilted −3°) and one ring of ink spreads from it.
+- Menu on phones: one long page per category (scrolling, no splitting); unroll .8 s, page roll .42 / .65 s.
 - Light/dark switch: the new theme spreads from the sun/moon button with a soft ink edge (View Transitions, 1.1 s); instant where unsupported.
 - Back-to-top button (square, gold border) appears once the hero is out of view; on phones above the thumb bar.
 - `prefers-reduced-motion`: all of the above off; menu shows instantly.

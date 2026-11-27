@@ -6,10 +6,15 @@
 <title>Miss Saigon – Asiatische Spezialitäten in Hannover-Döhren</title>
 <meta name="description" content="Miss Saigon, Grazer Str. 2, 30519 Hannover: vietnamesische, chinesische und thailändische Küche. Täglich 11:30–20:30 Uhr, Mittagstisch Mo–Fr ab 6,00 €. Telefon 0511 98457682.">
 <meta name="theme-color" content="#6f0b0e">
+<meta property="og:type" content="restaurant">
+<meta property="og:title" content="Miss Saigon – Asiatische Spezialitäten in Hannover-Döhren">
+<meta property="og:description" content="Phở, Bún, Currys, knusprige Ente und Wok-Gerichte. Täglich 11:30 – 20:30 Uhr, Grazer Str. 2, Hannover.">
+<!-- shortcut: relative og:image works on some apps only; make it absolute (https://<domain>/assets/og-image.jpg) once the domain is known -->
+<meta property="og:image" content="assets/og-image.jpg">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=12">
-<script>/* light = paper, dark = red; follows the system unless the visitor chose */try{document.documentElement.dataset.theme=localStorage.getItem('ms-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="css/style.css?v=20">
+<script>/* light = paper, dark = red; follows the system unless the visitor chose */document.documentElement.classList.add('js');try{document.documentElement.dataset.theme=localStorage.getItem('ms-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <link rel="preload" as="image" href="assets/food/hero-42.webp">
 </head>
 <body>
@@ -31,7 +36,7 @@
   <symbol id="i-noodle" viewBox="0 0 24 24"><path d="M3 12h18c0 4-4 7-9 7s-9-3-9-7z" fill="#e0a526"/><path d="M6 12V5m3 7V4m3 8V5m3 7V4m3 8V6" stroke="#b07a00" stroke-width="1.4"/><path d="M14 3l7 4" stroke="#7a3d16" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="i-soup" viewBox="0 0 24 24"><path d="M3 11h18c0 5-4 8-9 8s-9-3-9-8z" fill="#3a8bd1"/><path d="M8 8c-1-1 1-2 0-4m4 4c-1-1 1-2 0-4m4 4c-1-1 1-2 0-4" fill="none" stroke="#7a6a60" stroke-width="1.4" stroke-linecap="round"/></symbol>
   <symbol id="i-photo" viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
-  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="currentColor"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></symbol>
   <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6M9 14h6m-6 4h6" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
@@ -84,16 +89,32 @@
 </section>
 
 <!-- ================= LUNCH ================= -->
+<!-- ================= GOOD TO KNOW (owner facts, 2026-11-27) ================= -->
+<section class="service" aria-labelledby="serviceTitle">
+  <div class="wrap">
+    <h2 class="sr-only" id="serviceTitle" data-en="Good to know">Gut zu wissen</h2>
+    <ul class="service-list reveal">
+      <li><svg class="ico ico-phone" viewBox="0 0 48 48" aria-hidden="true"><path class="acc wave w1" d="M29 10a10 10 0 0 1 9 9"/><path class="acc wave w2" d="M29 3a17 17 0 0 1 16 16"/><g class="handset"><path transform="translate(2 4) scale(1.75)" stroke-width="1.7" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></g></svg><p><b data-en="Pre-order by phone">Vorbestellen per Telefon</b><span data-en="Usually ready to pick up in 10–15 minutes.">Meist in 10–15 Minuten abholbereit.</span><a class="js-tel" href="tel:+4951198457682"><span class="js-phone">0511 – 98 45 76 82</span></a></p></li>
+      <li><svg class="ico ico-scooter" viewBox="0 0 48 48" aria-hidden="true"><g class="ride"><rect x="9" y="9.5" width="13" height="10.5" rx="1"/><path class="acc" d="M14 9.5v4.5l1.6-1.1 1.6 1.1V9.5"/><rect class="acc" x="7.5" y="20" width="16" height="4.4" rx="2.2"/><path class="acc" d="M7.5 33a8 8 0 0 1 8-8.6h6.3l3.4 8.6h3.6c2.4-3.2 3.9-7.2 2.7-15.6"/><path class="acc" d="M7.5 33H43M12.3 30.2h3.4"/><path class="acc" d="M29 17.4l1.4-3.4h5.2v3.6l-4.8.6M30.4 15.6h-2.6"/><path class="acc" d="M32.5 33a6.5 6.5 0 0 1 8.4-5.6l2.3 1.9"/><circle cx="14.5" cy="37" r="3.6"/><circle cx="36.5" cy="37" r="3.6"/></g><path class="halo" d="M6 6l36 36"/><path class="strike" d="M6 6l36 36"/></svg><p><b data-en="No delivery service">Kein Lieferservice</b><span data-en="Pick up your order or eat with us.">Abholen oder bei uns essen.</span></p></li>
+      <li><svg class="ico ico-cash" viewBox="0 0 48 48" aria-hidden="true"><g class="notes"><rect x="13" y="9" width="28" height="14" rx="1.5"/><rect class="front" x="8" y="4" width="28" height="14" rx="1.5"/><path class="acc euro" stroke-width="2" d="M24.6 8.6a3.1 3.1 0 1 0 0 4.8M18.6 10.3h4M18.6 11.8h4"/><path class="acc" d="M11.5 11h1.5M30.5 11H32"/></g><rect x="3.5" y="28" width="6" height="14" rx="1"/><path d="M9.5 30.5h5c3 0 5 1.5 8 1.5h4.5a2.5 2.5 0 0 1 0 5H21"/><path d="M9.5 40h10.5l17-7.6a2.6 2.6 0 0 0-2.2-4.7L27 31"/></svg><p><b data-en="Cash only">Nur Barzahlung</b><span data-en="No card payment.">Keine Kartenzahlung.</span></p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= LUNCH ================= -->
 <section class="lunch" id="mittagstisch">
   <div class="wrap">
-    <div class="card framed reveal">
-      <div class="price-tag"><small data-en="from">ab</small><span class="js-lunch-price">6,00</span>&nbsp;€</div>
-      <div>
-        <h2 data-en="Lunch deal, Monday to Friday">Mittagstisch, Montag bis Freitag</h2>
-        <p><span class="js-lunch-hours">11:30 – 15:00 Uhr</span> · <span data-en="with every lunch dish you get the soup of the day or mini spring rolls (4 pcs) for free.">zu jedem Gericht gibt es Tagessuppe oder Mini-Frühlingsrollen (4 Stk.) dazu.</span></p>
-        <span class="live" id="lunchLive" hidden></span>
+    <div class="card framed reveal" id="lunchCard">
+      <div class="lunch-head">
+        <h2 data-en="Lunch deal">Mittagstisch</h2>
+        <p class="lunch-state" id="lunchState" aria-live="polite"></p>
       </div>
-      <a class="btn btn-gold" href="#speisekarte" data-goto="mittag" data-en="Lunch menu">Mittagskarte</a>
+      <dl class="lunch-facts">
+        <div><dt data-en="When">Wann</dt><dd><b data-en="Monday – Friday">Montag – Freitag</b><b class="js-lunch-hours">11:30 – 15:00 Uhr</b></dd></div>
+        <div><dt data-en="Price">Preis</dt><dd><b class="big js-lunch-from">ab 6,00 €</b></dd></div>
+        <div><dt data-en="Included">Inklusive</dt><dd data-en="Soup of the day or mini spring rolls (4 pcs)">Tagessuppe oder Mini-Frühlingsrollen (4 Stk.)</dd></div>
+      </dl>
+      <a class="btn btn-gold" href="#speisekarte" data-goto="mittag" data-en="See the lunch menu">Mittagskarte ansehen</a>
     </div>
   </div>
 </section>
@@ -179,7 +200,7 @@
         <div class="panel plum framed reveal">
           <h3 data-en="Opening hours">Öffnungszeiten</h3>
           <table class="hours" id="hoursTable"><caption class="sr-only" data-en="Opening hours">Öffnungszeiten</caption></table>
-          <p class="small" style="margin:.8rem 0 0" data-en="From 20:15 takeaway only. Lunch deal Mon–Fri 11:30–15:00.">Ab 20:15 Uhr nur zum Mitnehmen. Mittagstisch Mo–Fr 11:30–15:00 Uhr.</p>
+          <p class="small" style="margin:.8rem 0 0" data-en="From 20:15 takeaway only. Lunch deal Mon–Fri 11:30–15:00. Cash only, no delivery.">Ab 20:15 Uhr nur zum Mitnehmen. Mittagstisch Mo–Fr 11:30–15:00 Uhr. Nur Barzahlung, kein Lieferservice.</p>
         </div>
         <div class="panel framed reveal">
           <h3 data-en="Order by phone">Telefonisch bestellen</h3>
@@ -210,7 +231,7 @@
   <a href="#speisekarte"><i aria-hidden="true">菜</i><span class="sr-only" data-en="Menu">Speisekarte</span></a>
   <a href="#besuch"><i aria-hidden="true">訪</i><span class="sr-only" data-en="Visit us">Anfahrt</span></a>
 </nav>
-<button class="totop" id="toTop" type="button" aria-label="Nach oben"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
+<button class="totop" id="toTop" type="button" aria-label="Nach oben"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="arrow"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></g></svg></button>
 <nav class="thumbbar" aria-label="Schnellzugriff">
   <a class="js-tel" href="tel:+4951198457682"><svg><use href="#i-phone"/></svg><span data-en="Call">Anrufen</span></a>
   <a href="#speisekarte" data-en="Menu">Speisekarte</a>
@@ -261,7 +282,7 @@
 
 <script src="js/site-config.js?v=2"></script>
 <script src="js/menu-data.js?v=2"></script>
-<script src="js/main.js?v=5"></script>
+<script src="js/main.js?v=7"></script>
 <script src="js/ink-ripple.js?v=3"></script>
 </body>
 </html>

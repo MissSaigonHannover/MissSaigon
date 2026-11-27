@@ -12,10 +12,10 @@ web (static HTML/CSS/JS, no build step; to be hosted on GitHub Pages, possibly W
 Information-only website for **Miss Saigon**, Asian restaurant (Vietnamese, Thai, Chinese-style
 wok and duck dishes), Grazer Str. 2, 30519 Hannover-Döhren.
 
-- **Users**: locals and passers-by in Hannover-Döhren, mostly on phones, often deciding on the spot.
+- **Users**: locals and passers-by in Hannover-Döhren, mostly on phones, often deciding on the spot; many are older guests, so text must be large and plain.
 - **Jobs**: see the menu with prices, check if it is open now, find the lunch deal, call to order,
   find the way (Döhrener Turm, Linie 1, 2 & 8).
-- **Ordering**: by phone or at the counter, eat in or take away. **No online ordering.**
+- **Ordering**: by phone or at the counter, eat in or take away. Phone pre-orders are usually ready in 10–15 min. **No online ordering, no delivery, cash only** (no card payment).
 - **Languages**: German first, English toggle.
 
 ## Constraints

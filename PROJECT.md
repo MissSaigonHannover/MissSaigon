@@ -95,6 +95,7 @@ stroked paths at x/y 31–68 pt), inlined as SVG data URI in `--fret` and `.page
 - Web-font licence for Benguiat (Bitstream / MyFonts).
 - Featured dish per category is "first dish with a photo" – replace with the owner's real
   recommendations once named (no "Empfehlung" label until then).
+- `og:image` in index.html is relative – make it absolute once the domain is known (social previews).
 - Bún dishes are still spelled "Bun" (Phở is fixed) – ask the owner about Bún Gà, Bún Tôm, Bún Chả Lụa …
 - "Über uns" section waits for the owner's story.
 - Not yet tested: real iPhone/Safari, real Android phone, screen readers.
