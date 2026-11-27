@@ -29,6 +29,7 @@ Popup: ja            (ja / nein, yes / no, có / không, [x] / [ ])
 Von: 24.12.2026      (optional, DD.MM.YYYY or YYYY-MM-DD)
 Bis: 26.12.2026      (optional, inclusive)
 Wiederholen: einmal pro Besuch   (or: jedes Mal)
+Geschlossen: ja      (optional: the business is closed Von–Bis; see below)
 Titel: …             Titel EN: …        Knopf: …  (button text, optional)
 Text:
 …                    (markup below)
@@ -39,6 +40,16 @@ Markup: `**bold**` / `<b>`, `*italic*` / `<i>`, `__underline__` / `<u>`, `<groß
 `<rot> <gold> <grün> <blau> <grau> <schwarz>` (English names work too) or `<#rrggbb>…</#>`,
 `[text](https://…)`, `[text](tel:…)`, `[text](mailto:…)`, lines starting with `- ` = list, blank line = new paragraph.
 Everything else is escaped – the owner cannot inject HTML or scripts.
+
+## Closure days
+`Geschlossen: ja` plus Von/Bis makes `popup.js` fire `document` event `popup:closed` with
+`detail = { from, until }` (YYYY-MM-DD, inclusive) – even when `Popup: nein`. The site can listen and mark
+those days closed (Miss Saigon: `js/main.js` adds them to `closedDates`, so status, hours table and lunch card agree).
+
+## Editor templates
+`editor.html` has nine templates (holiday, public holiday, changed hours, ventilation cleaning,
+renovation, closed at short notice, takeaway only, new menu, event). Placeholders `TT.MM.`, `DD.MM.`, `HH:MM`
+are flagged until replaced. Edit the `TEMPLATES` array in `editor.html` per site.
 
 ## Notes
 - The file is fetched with `cache: no-store`, so changes show at once (no `?v=` bump needed).

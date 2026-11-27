@@ -18,6 +18,7 @@
     'titel': 'title', 'title': 'title', 'überschrift': 'title',
     'titel en': 'titleEn', 'title en': 'titleEn', 'titel-en': 'titleEn', 'title-en': 'titleEn',
     'knopf': 'button', 'button': 'button', 'knopf en': 'buttonEn', 'button en': 'buttonEn',
+    'geschlossen': 'closed', 'closed': 'closed', 'schließtag': 'closed', 'đóng cửa': 'closed',
     'text': 'text', 'text de': 'text', 'text en': 'textEn', 'text-en': 'textEn'
   };
   const YES = ['ja', 'yes', 'an', 'on', 'true', '1', 'j', 'y', '✓', 'x', 'có', 'co'];
@@ -40,7 +41,7 @@
   }
 
   function parse(raw) {
-    const out = { show: false, from: null, until: null, repeat: 'visit', title: '', titleEn: '', button: '', buttonEn: '',
+    const out = { show: false, closed: false, from: null, until: null, repeat: 'visit', title: '', titleEn: '', button: '', buttonEn: '',
                   text: '', textEn: '', errors: [], warnings: [] };
     const lines = String(raw || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n').split('\n');
     let body = null; const buf = { text: [], textEn: [] };
@@ -52,11 +53,11 @@
       if (/^\s*(#|\/\/)/.test(line) || !line.trim()) continue;          // comments and blank lines in the settings
       if (!key) { out.warnings.push({ code: 'line', v: line.trim() }); continue; }
       const v = m[2].trim();
-      if (key === 'show') {
+      if (key === 'show' || key === 'closed') {
         const s = v.toLowerCase().replace(/[\[\]()]/g, '').trim();
-        if (YES.includes(s)) out.show = true;
-        else if (NO.includes(s)) out.show = false;
-        else out.errors.push({ code: 'yesno', v });
+        if (YES.includes(s)) out[key] = true;
+        else if (NO.includes(s)) out[key] = false;
+        else out.errors.push({ code: 'yesno', v, k: m[1].trim() });
       } else if (key === 'from' || key === 'until') {
         const d = readDate(v);
         if (d === false) out.errors.push({ code: 'date', v, k: m[1].trim() });
@@ -69,17 +70,18 @@
     out.text = trim(buf.text); out.textEn = trim(buf.textEn);
     if (out.from && out.until && out.until < out.from) out.errors.push({ code: 'order' });
     if (out.show && !out.title && !out.text) out.errors.push({ code: 'empty' });
+    if (out.closed && !out.from && !out.until) out.warnings.push({ code: 'closedNoDates' });
     return out;
   }
 
   const MSG = {
-    de: { line: 'Zeile nicht verstanden: „{v}“', yesno: '„Popup:“ bitte mit ja oder nein ausfüllen (steht: „{v}“).',
+    de: { line: 'Zeile nicht verstanden: „{v}“', yesno: '„{k}:“ bitte mit ja oder nein ausfüllen (steht: „{v}“).', closedNoDates: '„Geschlossen: ja“ wirkt nur mit Von/Bis-Datum.',
           date: 'Datum bei „{k}“ nicht lesbar: „{v}“ – bitte TT.MM.JJJJ, z. B. 24.12.2026.',
           order: '„Bis“ liegt vor „Von“ – das Pop-up würde nie erscheinen.', empty: 'Das Pop-up ist an, hat aber weder Titel noch Text.' },
-    en: { line: 'Line not understood: “{v}”', yesno: 'Please write ja or nein after “Popup:” (it says “{v}”).',
+    en: { line: 'Line not understood: “{v}”', yesno: 'Please write ja or nein after “{k}:” (it says “{v}”).', closedNoDates: '“Geschlossen: ja” (closed) only works with a Von/Bis date.',
           date: 'Date after “{k}” not readable: “{v}” – please use DD.MM.YYYY, e.g. 24.12.2026.',
           order: '“Bis” (until) is before “Von” (from) – the pop-up would never appear.', empty: 'The pop-up is on but has neither a title nor a text.' },
-    vi: { line: 'Không hiểu dòng này: “{v}”', yesno: 'Sau “Popup:” hãy viết ja (có) hoặc nein (không) (đang ghi: “{v}”).',
+    vi: { line: 'Không hiểu dòng này: “{v}”', yesno: 'Sau “{k}:” hãy viết ja (có) hoặc nein (không) (đang ghi: “{v}”).', closedNoDates: '“Geschlossen: ja” (đóng cửa) chỉ có tác dụng khi có ngày Von/Bis.',
           date: 'Ngày ở “{k}” không đọc được: “{v}” – hãy viết NN.TT.NNNN, ví dụ 24.12.2026.',
           order: '“Bis” (đến) đứng trước “Von” (từ) – pop-up sẽ không bao giờ hiện.', empty: 'Pop-up đang bật nhưng chưa có tiêu đề và nội dung.' }
   };
@@ -177,6 +179,9 @@
     } catch (e) { return; }                                   // file:// or offline: simply no pop-up
     const cfg = parse(raw);
     if (cfg.errors.length) { console.warn('popup.txt:', cfg.errors.map(e => message(e, 'de')).join(' ')); return; }
+    // closure days: the site can mark them closed (event detail: first and last day, YYYY-MM-DD)
+    if (cfg.closed && (cfg.from || cfg.until))
+      document.dispatchEvent(new CustomEvent('popup:closed', { detail: { from: cfg.from || cfg.until, until: cfg.until || cfg.from } }));
     if (status(cfg, opts.tz) !== 'on') return;
     const d = build(opts); document.body.appendChild(d);
     const isEn = () => /^en/i.test(document.documentElement.lang);

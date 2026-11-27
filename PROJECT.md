@@ -59,8 +59,9 @@ light (paper) / dark (red) mode.
 ## Common tasks
 
 **Pop-up notice (closure etc.)** – edit `popup.txt` (`Popup: ja`, `Von`, `Bis`, `Titel`, `Text`) or open
-`popup/editor.html` for buttons and a live preview. No `?v=` bump needed. A closure also needs its dates in
-`closedDates` (site-config.js), otherwise the header says "open". Test: `node popup/popup.test.js`.
+`popup/editor.html` for templates, buttons and a live preview. No `?v=` bump needed. `Geschlossen: ja` marks
+the Von–Bis days as closed on the whole site (status, hours, lunch) – no separate `closedDates` entry needed.
+Test: `node popup/popup.test.js`.
 
 **Change a dish or price** – edit the line in `js/menu-data.js`
 (`[Nr, Name DE, Name EN, Beschreibung DE, Description EN, Preis, Tags]`). Update the PDFs too.

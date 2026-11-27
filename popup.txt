@@ -4,19 +4,22 @@
 #   1. Hinter "Popup:" ja oder nein schreiben.  ja = Hinweis erscheint,  nein = aus.
 #   2. Von / Bis: an welchen Tagen er erscheint (TT.MM.JJJJ). Leer lassen = sofort / ohne Ende.
 #      Tipp: Urlaub schon vorher eintragen – der Hinweis geht von selbst an und aus.
-#   3. Titel und Text ändern, speichern, hochladen. Einfacher mit Vorschau: popup/editor.html
+#   3. Geschlossen: ja = das Restaurant ist Von–Bis zu (oben auf der Website steht dann „Geschlossen“).
+#   4. Titel und Text ändern, speichern, hochladen. Einfacher, mit Vorlagen und Vorschau: popup/editor.html
 #
 # ENGLISH
 #   1. After "Popup:" write ja (yes) or nein (no).  ja = the notice shows,  nein = off.
 #   2. Von (from) / Bis (until): the days it shows (DD.MM.YYYY). Empty = right away / no end.
 #      Tip: enter a holiday in advance – the notice switches itself on and off.
-#   3. Change Titel (title) and Text, save, upload. Easier, with preview: popup/editor.html
+#   3. Geschlossen: ja = the restaurant is closed Von–Bis (the website then says “Closed” at the top).
+#   4. Change Titel (title) and Text, save, upload. Easier, with templates and preview: popup/editor.html
 #
 # TIẾNG VIỆT
 #   1. Sau "Popup:" viết ja (có) hoặc nein (không).  ja = thông báo hiện,  nein = tắt.
 #   2. Von (từ ngày) / Bis (đến ngày): những ngày thông báo hiện (NN.TT.NNNN). Để trống = hiện ngay / không có ngày kết thúc.
 #      Mẹo: ghi ngày nghỉ trước – thông báo sẽ tự bật và tự tắt.
-#   3. Sửa Titel (tiêu đề) và Text (nội dung), lưu, tải lên. Dễ hơn, có xem trước: popup/editor.html
+#   3. Geschlossen: ja = nhà hàng đóng cửa từ Von đến Bis (trên trang web sẽ hiện “Đóng cửa”).
+#   4. Sửa Titel (tiêu đề) và Text (nội dung), lưu, tải lên. Dễ hơn, có mẫu và xem trước: popup/editor.html
 #
 # Text gestalten · Formatting · Định dạng chữ:
 #   **fett / bold / đậm**   *kursiv / italic / nghiêng*   __unterstrichen / underline / gạch dưới__
@@ -34,6 +37,7 @@ Popup: nein
 Von: 24.12.2026
 Bis: 26.12.2026
 Wiederholen: einmal pro Besuch
+Geschlossen: ja
 
 Titel: Betriebsferien
 Titel EN: Holiday closure

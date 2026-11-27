@@ -117,7 +117,7 @@ Latin text uses exactly two fonts. **No other Latin font.** (Benguiat from the f
 | Thumb bar | Phone ≤ 760 px, portrait only (landscape is too short): fixed bottom bar Anrufen / Speisekarte / Anfahrt, 56 px high, first one filled |
 | Lunch band | Gold double border + lattice corners, "ab 6,00 €", live countdown during lunch |
 | Dish rail | Square 900 px transparent plates on the owner's **ink splash** (`ink-splash.webp` as a mask, tinted, turned 0/120/240° so neighbours differ); hidden scrollbar, ← → buttons |
-| **Menu scroll** | Wooden rods with gold caps, red silk mount. Desktop: handscroll, 2 pages. Phone: hanging scroll, 1 page. Cover = contents + vertical 西貢小姐 · 菜譜 · 請慢用 (horizontal row on phones) |
+| **Menu scroll** | Wooden rods (round shading over an SVG wood-grain texture running along the rod) with gold caps, red silk mount. Desktop: handscroll, 2 pages. Phone: hanging scroll, 1 page. Cover = contents + vertical 西貢小姐 · 菜譜 · 請慢用 (horizontal row on phones) |
 | Category page | Seal + title + other-language subtitle (small caps) + gold divider + note + photo card + add-ons box + dish rows; page number 第X頁 + digit |
 | Photo card `.feat` | First dish with a photo per category; double gold frame, cut corners, ink splash behind the plate |
 | Add-ons box `.extras` | Red border, one line per extra, `+x,xx €` in red Fraunces |
@@ -171,3 +171,16 @@ notice, ink elements cut off at random edges or over the food, cream/white hover
 - **Yin / yang**: light paper (yin) and red (yang) modes; both complete, neither an afterthought.
 - **Qi flow**: one clear path from the hero (bright, open "entrance") to info, lunch, dishes, menu,
   visit. No clutter, nothing blocks the main buttons; ornaments stay in corners and margins.
+
+## 10. Accessibility (WCAG 2.1 AA, audited 2026-11-27)
+
+- Anything that moves on its own for more than 5 s needs a pause: the hero has a pause/play button
+  (stops the dish change and the breathing). "Reduce motion" turns all of it off.
+- Never remove a focus ring without a visible replacement (`:focus-visible` outline, 3px, `--gold`).
+- Live regions only for real changes: page turns (`#pageInfo`), search results (`#searchStatus`).
+  Never for the minute-by-minute lunch countdown.
+- Text in the other language gets `lang` (English subtitles in German mode and the reverse); Chinese is
+  `lang="zh"` and decorative (`aria-hidden`).
+- Tables use row/column headers; custom areas with a label get a role (`#book` = region).
+- Check 320 px width (400% zoom), 640 px (200%) and the text-spacing test after layout changes.
+- BFSG most likely does not apply (information only, no online contracts); WCAG AA is kept anyway.

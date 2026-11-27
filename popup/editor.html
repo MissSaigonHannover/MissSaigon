@@ -29,6 +29,8 @@ section.panel{background:#fff;border:1px solid var(--line);border-radius:10px;ov
 .settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem 1rem;padding:1rem;border-bottom:1px solid var(--line)}
 .settings label{display:grid;gap:.25rem;font-size:.92rem;color:var(--ui-soft);font-weight:600}
 .settings input,.settings select{min-height:42px;padding:.4rem .6rem;border:1px solid var(--line);border-radius:6px;color:var(--ui);background:#fff}
+.tpl{grid-column:1/-1}
+.tpl select{font-weight:600;color:var(--accent)!important;border-color:var(--accent)!important}
 .switch{grid-column:1/-1;display:flex!important;align-items:center;gap:.8rem;font-size:1.05rem!important;color:var(--ui)!important}
 .switch input{width:54px;height:30px;appearance:none;background:#c3cad1;border-radius:15px;position:relative;cursor:pointer;border:0;min-height:0}
 .switch input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
@@ -88,7 +90,9 @@ textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent)}
   <section class="panel" id="writePanel">
     <h2 data-t="h2a">1 · Einstellungen</h2>
     <div class="settings">
+      <label class="tpl"><span data-t="tpl">Vorlage (füllt Titel und Text aus)</span><select id="fTemplate"><option value="" data-t="tplPick">– Vorlage wählen –</option></select></label>
       <label class="switch"><input type="checkbox" id="fShow"> <span data-t="show">Pop-up auf der Website anzeigen</span></label>
+      <label class="switch"><input type="checkbox" id="fClosed"> <span data-t="closed">Restaurant an diesen Tagen geschlossen (Website zeigt „Geschlossen“)</span></label>
       <label><span data-t="from">Von (leer = sofort)</span><input type="date" id="fFrom"></label>
       <label><span data-t="until">Bis (leer = ohne Ende)</span><input type="date" id="fUntil"></label>
       <label><span data-t="titleDe">Titel (Deutsch)</span><input type="text" id="fTitle" placeholder="Betriebsferien"></label>
@@ -154,7 +158,8 @@ textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent)}
       tabWrite: 'Schreiben', tabPreview: 'Vorschau', h2a: '1 · Einstellungen', show: 'Pop-up auf der Website anzeigen',
       from: 'Von (leer = sofort)', until: 'Bis (leer = ohne Ende)', titleDe: 'Titel (Deutsch)', titleEn: 'Titel (Englisch, optional)',
       repeat: 'Wie oft zeigen?', repVisit: 'Einmal pro Besuch', repAlways: 'Bei jedem Seitenaufruf', button: 'Knopf-Text (optional)',
-      h2b: '2 · Text (ganze Datei – wie in Notepad)', list: '• Liste', link: 'Link', tel: 'Tel.', addEn: '+ Englisch',
+      h2b: '2 · Text (ganze Datei – wie in Notepad)', tpl: 'Vorlage (füllt Titel und Text aus)', tplPick: '– Vorlage wählen –', closed: 'Restaurant an diesen Tagen geschlossen (Website zeigt „Geschlossen“)',
+      askTpl: 'Titel und Text durch die Vorlage ersetzen?', tplDone: 'Vorlage eingefügt – jetzt die Platzhalter (TT.MM., HH:MM) ersetzen und Von/Bis wählen.', placeholder: 'Noch Platzhalter im Text: {v} – bitte durch echte Angaben ersetzen.', list: '• Liste', link: 'Link', tel: 'Tel.', addEn: '+ Englisch',
       bold: 'Fett (Strg+B)', italic: 'Kursiv (Strg+I)', underline: 'Unterstrichen (Strg+U)', bigger: 'Größer', smaller: 'Kleiner',
       red: 'Rot', gold: 'Gold', green: 'Grün', blue: 'Blau', grey: 'Grau', custom: 'Eigene Farbe für den markierten Text',
       h2c: '3 · Vorschau – so sieht es auf der Website aus', pvDe: 'Text Deutsch', pvEn: 'Text Englisch', bgRed: 'Hintergrund rot', bgPaper: 'Hintergrund Papier',
@@ -177,7 +182,8 @@ textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent)}
       tabWrite: 'Write', tabPreview: 'Preview', h2a: '1 · Settings', show: 'Show the pop-up on the website',
       from: 'From (empty = right away)', until: 'Until (empty = no end)', titleDe: 'Title (German)', titleEn: 'Title (English, optional)',
       repeat: 'How often?', repVisit: 'Once per visit', repAlways: 'On every page view', button: 'Button text (optional)',
-      h2b: '2 · Text (whole file – like Notepad)', list: '• List', link: 'Link', tel: 'Phone', addEn: '+ English',
+      h2b: '2 · Text (whole file – like Notepad)', tpl: 'Template (fills in title and text)', tplPick: '– choose a template –', closed: 'Restaurant closed on these days (website shows “Closed”)',
+      askTpl: 'Replace title and text with the template?', tplDone: 'Template inserted – now replace the placeholders (TT.MM., HH:MM) and choose From/Until.', placeholder: 'Placeholders left in the text: {v} – please replace them with real details.', list: '• List', link: 'Link', tel: 'Phone', addEn: '+ English',
       bold: 'Bold (Ctrl+B)', italic: 'Italic (Ctrl+I)', underline: 'Underline (Ctrl+U)', bigger: 'Bigger', smaller: 'Smaller',
       red: 'Red', gold: 'Gold', green: 'Green', blue: 'Blue', grey: 'Grey', custom: 'Own colour for the selected text',
       h2c: '3 · Preview – how it looks on the website', pvDe: 'German text', pvEn: 'English text', bgRed: 'Red background', bgPaper: 'Paper background',
@@ -200,7 +206,8 @@ textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent)}
       tabWrite: 'Soạn', tabPreview: 'Xem trước', h2a: '1 · Cài đặt', show: 'Hiện pop-up trên trang web',
       from: 'Từ ngày (trống = ngay bây giờ)', until: 'Đến ngày (trống = không có ngày kết thúc)', titleDe: 'Tiêu đề (tiếng Đức)', titleEn: 'Tiêu đề (tiếng Anh, không bắt buộc)',
       repeat: 'Hiện bao nhiêu lần?', repVisit: 'Một lần mỗi lượt truy cập', repAlways: 'Mỗi lần mở trang', button: 'Chữ trên nút (không bắt buộc)',
-      h2b: '2 · Nội dung (cả tệp – như Notepad)', list: '• Danh sách', link: 'Liên kết', tel: 'Điện thoại', addEn: '+ Tiếng Anh',
+      h2b: '2 · Nội dung (cả tệp – như Notepad)', tpl: 'Mẫu (điền sẵn tiêu đề và nội dung)', tplPick: '– chọn một mẫu –', closed: 'Nhà hàng đóng cửa trong những ngày này (trang web hiện “Đóng cửa”)',
+      askTpl: 'Thay tiêu đề và nội dung bằng mẫu?', tplDone: 'Đã chèn mẫu – bây giờ hãy thay các chỗ trống (TT.MM., HH:MM) và chọn Từ ngày/Đến ngày.', placeholder: 'Trong nội dung còn chỗ trống: {v} – hãy thay bằng thông tin thật.', list: '• Danh sách', link: 'Liên kết', tel: 'Điện thoại', addEn: '+ Tiếng Anh',
       bold: 'Đậm (Ctrl+B)', italic: 'Nghiêng (Ctrl+I)', underline: 'Gạch dưới (Ctrl+U)', bigger: 'To hơn', smaller: 'Nhỏ hơn',
       red: 'Đỏ', gold: 'Vàng', green: 'Xanh lá', blue: 'Xanh dương', grey: 'Xám', custom: 'Màu tự chọn cho chữ đang đánh dấu',
       h2c: '3 · Xem trước – trên trang web sẽ trông như thế này', pvDe: 'Nội dung tiếng Đức', pvEn: 'Nội dung tiếng Anh', bgRed: 'Nền đỏ', bgPaper: 'Nền giấy',
@@ -229,13 +236,70 @@ textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent)}
     $$('[data-t-html]').forEach(el => el.innerHTML = t(el.dataset.tHtml));
     $$('[data-tt]').forEach(el => { el.title = t(el.dataset.tt); el.setAttribute('aria-label', t(el.dataset.tt)); });
     $$('[data-ui]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ui === ui));
-    update();
+    fillTemplates(); update();
   }
   $$('[data-ui]').forEach(b => b.onclick = () => { ui = b.dataset.ui; try { localStorage.setItem(UILANG, ui); } catch (e) {} applyUi(); });
 
+  /* ---------- templates: typical reasons a restaurant closes or changes its hours ----------
+     TT.MM. / HH:MM are placeholders; the editor warns until they are replaced. */
+  const TEMPLATES = [
+    { id: 'holiday', closed: true, name: { de: 'Betriebsferien / Urlaub', en: 'Holiday closure', vi: 'Nghỉ phép / nghỉ lễ dài ngày' },
+      title: 'Betriebsferien', titleEn: 'Holiday closure',
+      text: 'Vom **TT.MM. bis TT.MM.** machen wir Betriebsferien – das Restaurant bleibt geschlossen.\nAb dem **TT.MM.** sind wir wieder wie gewohnt für Sie da.\n\nVielen Dank für Ihr Verständnis!',
+      textEn: 'From **DD.MM. to DD.MM.** we are on holiday – the restaurant is closed.\nFrom **DD.MM.** we are open as usual again.\n\nThank you for your understanding!' },
+    { id: 'publicHoliday', closed: true, name: { de: 'Feiertag – geschlossen', en: 'Public holiday – closed', vi: 'Ngày lễ – đóng cửa' },
+      title: 'Feiertag – geschlossen', titleEn: 'Public holiday – closed',
+      text: 'Am **TT.MM.** bleibt unser Restaurant wegen des Feiertags geschlossen.\nAb dem **TT.MM.** sind wir wieder für Sie da.\n\n<rot>Wir wünschen Ihnen schöne Feiertage!</rot>',
+      textEn: 'On **DD.MM.** our restaurant is closed for the public holiday.\nFrom **DD.MM.** we are open again.\n\n<rot>We wish you happy holidays!</rot>' },
+    { id: 'hours', closed: false, name: { de: 'Geänderte Öffnungszeiten', en: 'Changed opening hours', vi: 'Thay đổi giờ mở cửa' },
+      title: 'Geänderte Öffnungszeiten', titleEn: 'Changed opening hours',
+      text: 'Am **TT.MM.** haben wir geänderte Öffnungszeiten:\n<groß>HH:MM – HH:MM Uhr</groß>\n\nAn allen anderen Tagen gelten unsere normalen Öffnungszeiten.',
+      textEn: 'On **DD.MM.** our opening hours change:\n<groß>HH:MM – HH:MM</groß>\n\nOn all other days our usual opening hours apply.' },
+    { id: 'ventilation', closed: true, name: { de: 'Geschlossen – Lüftungsreinigung', en: 'Closed – ventilation cleaning', vi: 'Đóng cửa – vệ sinh hệ thống hút mùi' },
+      title: 'Geschlossen wegen Lüftungsreinigung', titleEn: 'Closed for ventilation cleaning',
+      text: 'Am **TT.MM.** bleibt unser Restaurant wegen der Reinigung unserer Küchenlüftung geschlossen.\nAb dem **TT.MM.** sind wir wieder wie gewohnt für Sie da.\n\nVielen Dank für Ihr Verständnis!',
+      textEn: 'On **DD.MM.** our restaurant is closed while our kitchen ventilation is being cleaned.\nFrom **DD.MM.** we are open as usual again.\n\nThank you for your understanding!' },
+    { id: 'renovation', closed: true, name: { de: 'Geschlossen – Renovierung', en: 'Closed – renovation', vi: 'Đóng cửa – sửa chữa' },
+      title: 'Geschlossen wegen Renovierung', titleEn: 'Closed for renovation',
+      text: 'Vom **TT.MM. bis TT.MM.** renovieren wir – das Restaurant bleibt in dieser Zeit geschlossen.\nAb dem **TT.MM.** freuen wir uns auf Ihren Besuch!',
+      textEn: 'From **DD.MM. to DD.MM.** we are renovating – the restaurant is closed during this time.\nFrom **DD.MM.** we look forward to your visit!' },
+    { id: 'shortNotice', closed: true, name: { de: 'Kurzfristig geschlossen', en: 'Closed at short notice', vi: 'Đóng cửa đột xuất' },
+      title: 'Heute geschlossen', titleEn: 'Closed today',
+      text: 'Aus betrieblichen Gründen bleibt unser Restaurant **heute** leider geschlossen.\nWir sind so bald wie möglich wieder für Sie da.\n\nVielen Dank für Ihr Verständnis!',
+      textEn: 'For operational reasons our restaurant is unfortunately **closed today**.\nWe will be back for you as soon as possible.\n\nThank you for your understanding!' },
+    { id: 'takeaway', closed: false, name: { de: 'Nur zum Mitnehmen', en: 'Takeaway only', vi: 'Chỉ bán mang về' },
+      title: 'Heute nur zum Mitnehmen', titleEn: 'Takeaway only today',
+      text: 'Am **TT.MM.** bieten wir nur Speisen **zum Mitnehmen** an.\nBestellen Sie gern telefonisch vor – meist in 10–15 Minuten abholbereit.',
+      textEn: 'On **DD.MM.** we only offer food **to take away**.\nFeel free to pre-order by phone – usually ready in 10–15 minutes.' },
+    { id: 'newMenu', closed: false, name: { de: 'Neue Speisekarte', en: 'New menu', vi: 'Thực đơn mới' },
+      title: 'Neue Speisekarte', titleEn: 'New menu',
+      text: 'Ab dem **TT.MM.** gilt unsere neue Speisekarte.\nWir freuen uns auf Ihren Besuch!',
+      textEn: 'From **DD.MM.** our new menu applies.\nWe look forward to your visit!' },
+    { id: 'event', closed: false, name: { de: 'Veranstaltung / Aktion', en: 'Event / special offer', vi: 'Sự kiện / khuyến mãi' },
+      title: 'Veranstaltung', titleEn: 'Event',
+      text: 'Am **TT.MM.** von **HH:MM – HH:MM Uhr**:\n<groß>Name der Veranstaltung</groß>\n\nKurze Beschreibung – was erwartet unsere Gäste?',
+      textEn: 'On **DD.MM.** from **HH:MM – HH:MM**:\n<groß>Name of the event</groß>\n\nShort description – what can guests expect?' }
+  ];
+  function fillTemplates() {
+    const sel = $('#fTemplate'), keep = sel.value;
+    sel.querySelectorAll('option[value]:not([value=""])').forEach(o => o.remove());
+    TEMPLATES.forEach(tp => { const o = document.createElement('option'); o.value = tp.id; o.textContent = tp.name[ui] || tp.name.de; sel.append(o); });
+    sel.value = keep;
+  }
+  $('#fTemplate').onchange = e => {
+    const tp = TEMPLATES.find(x => x.id === e.target.value); e.target.value = '';
+    if (!tp) return;
+    const c = K.parse(src.value);
+    if ((c.title || c.text) && !confirm(t('askTpl'))) return;
+    const head = src.value.split('\n'), at = head.findIndex(l => /^\s*text\s*:/i.test(l));
+    src.value = (at < 0 ? head : head.slice(0, at)).join('\n').replace(/\s*$/, '\n\n') + 'Text:\n' + tp.text + '\n\nText EN:\n' + tp.textEn + '\n';
+    setLine('title', tp.title); setLine('titleEn', tp.titleEn); setLine('closed', tp.closed ? 'ja' : 'nein');
+    toast(t('tplDone'));
+  };
+
   /* ---------- header lines <-> setting fields ---------- */
-  const LABEL = { show: 'Popup', from: 'Von', until: 'Bis', repeat: 'Wiederholen', title: 'Titel', titleEn: 'Titel EN', button: 'Knopf' };
-  const ALIASES = { show: 'popup|pop-up|anzeigen|show', from: 'von|ab|from|start', until: 'bis|until|to|ende|end', repeat: 'wiederholen|repeat',
+  const LABEL = { show: 'Popup', closed: 'Geschlossen', from: 'Von', until: 'Bis', repeat: 'Wiederholen', title: 'Titel', titleEn: 'Titel EN', button: 'Knopf' };
+  const ALIASES = { show: 'popup|pop-up|anzeigen|show', closed: 'geschlossen|closed|schließtag|đóng cửa', from: 'von|ab|from|start', until: 'bis|until|to|ende|end', repeat: 'wiederholen|repeat',
                     title: 'titel|title|überschrift', titleEn: 'titel en|title en|titel-en|title-en', button: 'knopf|button' };
   const iso2de = d => d ? d.split('-').reverse().join('.') : '';
   function setLine(key, value) {
@@ -250,6 +314,7 @@ textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent)}
     src.value = lines.join('\n'); update();
   }
   $('#fShow').onchange = e => setLine('show', e.target.checked ? 'ja' : 'nein');
+  $('#fClosed').onchange = e => setLine('closed', e.target.checked ? 'ja' : 'nein');
   $('#fFrom').onchange = e => setLine('from', iso2de(e.target.value));
   $('#fUntil').onchange = e => setLine('until', iso2de(e.target.value));
   $('#fRepeat').onchange = e => setLine('repeat', e.target.value);
@@ -287,7 +352,7 @@ textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent)}
   const fmt = d => d ? d.split('-').reverse().join('.') : '';
   function update() {
     const c = K.parse(src.value), st = K.status(c);
-    $('#fShow').checked = c.show;
+    $('#fShow').checked = c.show; $('#fClosed').checked = c.closed;
     $('#fFrom').value = c.from || ''; $('#fUntil').value = c.until || '';
     $('#fRepeat').value = c.repeat === 'always' ? 'jedes Mal' : 'einmal pro Besuch';
     if (document.activeElement !== $('#fTitle')) $('#fTitle').value = c.title;
@@ -298,6 +363,8 @@ textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent)}
     $('#msgs').innerHTML = '';
     c.errors.forEach(x => { const li = document.createElement('li'); li.textContent = K.message(x, ui); $('#msgs').append(li); });
     c.warnings.forEach(x => { const li = document.createElement('li'); li.className = 'warn'; li.textContent = K.message(x, ui); $('#msgs').append(li); });
+    const ph = [...new Set((c.title + ' ' + c.titleEn + ' ' + c.text + ' ' + c.textEn).match(/\b(TT\.MM\.|DD\.MM\.|HH:MM)/g) || [])];
+    if (ph.length) { const li = document.createElement('li'); li.className = 'warn'; li.textContent = t('placeholder', { v: ph.join(', ') }); $('#msgs').append(li); }
     const en = lang === 'en', pick = (a, b) => (en && b ? b : a);
     const title = pick(c.title, c.titleEn), text = pick(c.text, c.textEn);
     const stage = $('#stage'); stage.innerHTML = '';

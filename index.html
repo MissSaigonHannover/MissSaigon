@@ -11,10 +11,10 @@
 <meta property="og:description" content="Phở, Bún, Currys, knusprige Ente und Wok-Gerichte. Täglich 11:30 – 20:30 Uhr, Grazer Str. 2, Hannover.">
 <!-- shortcut: relative og:image works on some apps only; make it absolute (https://<domain>/assets/og-image.jpg) once the domain is known -->
 <meta property="og:image" content="assets/og-image.jpg">
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/fonts.css?v=2">
-<link rel="stylesheet" href="css/style.css?v=29">
+<link rel="stylesheet" href="css/style.css?v=34">
 <link rel="stylesheet" href="popup/popup.css?v=1">
 <link rel="stylesheet" href="popup/theme.css?v=1">
 <script>/* light = paper, dark = red; follows the system unless the visitor chose */document.documentElement.classList.add('js');try{document.documentElement.dataset.theme=localStorage.getItem('ms-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
@@ -87,6 +87,7 @@
     </div>
   </div>
   <figure class="hero-fig">
+    <button class="hero-pause" id="heroPause" type="button" aria-pressed="false" aria-label="Bildwechsel anhalten" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
     <div class="hero-dish" id="heroDish" aria-hidden="true"><img class="on" src="assets/food/hero-42.webp" data-nr="42" alt="" width="1600" height="1600" fetchpriority="high"><img data-src="assets/food/hero-V1.webp" data-nr="V1" alt="" width="1600" height="1600"><img data-src="assets/food/hero-V5B.webp" data-nr="V5B" alt="" width="1600" height="1600"><img data-src="assets/food/hero-39A.webp" data-nr="39A" alt="" width="1600" height="1600"><img data-src="assets/food/hero-70B.webp" data-nr="70B" alt="" width="1600" height="1600"></div>
     <button class="dish-tag" type="button" data-photo="42"><span class="nr js-hero-nr">42</span><span><b class="js-hero-name">Ente Bali-Art</b><span class="js-hero-price">10,90 €</span></span></button>
   </figure>
@@ -111,7 +112,7 @@
     <div class="card framed reveal" id="lunchCard">
       <div class="lunch-head">
         <h2 data-en="Lunch deal">Mittagstisch</h2>
-        <p class="lunch-state" id="lunchState" aria-live="polite"></p>
+        <p class="lunch-state" id="lunchState"></p>
       </div>
       <dl class="lunch-facts">
         <div><dt data-en="When">Wann</dt><dd><b data-en="Monday – Friday">Montag – Freitag</b><b class="js-lunch-hours">11:30 – 15:00 Uhr</b></dd></div>
@@ -146,8 +147,9 @@
     <div class="tools">
       <label class="search"><span class="sr-only" data-en="Search the menu">Speisekarte durchsuchen</span>
         <svg aria-hidden="true"><use href="#i-search"/></svg>
-        <input type="search" id="q" placeholder="z. B. Ente, Phở, 42 …" autocomplete="off">
+        <input type="search" id="q" placeholder="z. B. Ente, Phở, 42 …" autocomplete="off" aria-describedby="searchStatus">
       </label>
+      <p class="sr-only" id="searchStatus" role="status"></p>
       <div class="filters" role="group" aria-label="Filter">
         <button class="chip" type="button" data-f="v" aria-pressed="false"><svg><use href="#i-leaf"/></svg><span data-en="Vegetarian">Vegetarisch</span></button>
         <button class="chip" type="button" data-f="t" aria-pressed="false"><svg><use href="#i-tofu"/></svg>Tofu</button>
@@ -158,7 +160,7 @@
     </div>
     <nav class="cats" id="cats" aria-label="Kategorien"></nav>
 
-    <div class="book reveal" id="book" tabindex="0" aria-roledescription="Schriftrolle" aria-label="Speisekarte">
+    <div class="book reveal" id="book" tabindex="0" role="region" aria-roledescription="Schriftrolle" aria-label="Speisekarte">
       <div class="rod" aria-hidden="true"></div>
       <div class="spread" id="spread"></div>
       <div class="rod" aria-hidden="true"></div>
@@ -278,9 +280,9 @@
 
 <script src="js/site-config.js?v=3"></script>
 <script src="js/menu-data.js?v=2"></script>
-<script src="js/main.js?v=11"></script>
+<script src="js/main.js?v=13"></script>
 <script src="js/ink-ripple.js?v=3"></script>
 <!-- notice pop-up: the owner edits popup.txt (or popup/editor.html) -->
-<script src="popup/popup.js?v=1" data-src="popup.txt" data-stamp="告" defer></script>
+<script src="popup/popup.js?v=2" data-src="popup.txt" data-stamp="告" defer></script>
 </body>
 </html>

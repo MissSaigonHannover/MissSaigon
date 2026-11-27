@@ -68,7 +68,7 @@ function renderHours() {
   [1,2,3,4,5,6,0].forEach(d => {
     const h = S.hours.find(x => x.day === d), tr = t.insertRow();
     if (d === today) tr.className = 'today';
-    tr.insertCell().textContent = DAYS[lang][d];
+    const th = document.createElement('th'); th.scope = 'row'; th.textContent = DAYS[lang][d]; tr.append(th);
     tr.insertCell().textContent = d === today && h && closedToday ? T('Heute geschlossen', 'Closed today')
       : h ? h.open + ' – ' + h.close + T(' Uhr', '') : T('Ruhetag', 'Closed');
   });
@@ -88,7 +88,7 @@ const items = MENU.flatMap(c => c.items.map(([nr, de, en, dde, den, price, tags]
   if (/scharf/i.test(dde + ' ' + de)) t.add('h');
   return { cat: c.id, nr, de, en, dde, den, price, tags: t, photo: PHOTOS.has(nr) ? nr : null };
 }));
-const filters = new Set(); let query = '';
+const filters = new Set(); let query = '', found = -1;
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const fmt = p => Array.isArray(p) ? p.map(x => x + ' €').join(' / ') : p + ' €';
 
@@ -112,6 +112,7 @@ function buildPages() {
   const match = i => [...filters].every(f => f === 'p' ? i.photo : i.tags.has(f)) &&
     (!q || norm([i.nr, i.de, i.en, i.dde, i.den].join(' ')).includes(q));
   pages = searching ? [] : [{ cover: true }];
+  found = searching ? items.filter(match).length : -1;
   MENU.forEach(c => {
     let list = items.filter(i => i.cat === c.id && match(i));
     if (!list.length) return;
@@ -145,9 +146,9 @@ function pageHTML(p, n, side) {
   const extras = p.part === 1 && c.extras ? `<div class="extras"><h4>${T('Extras & Aufpreise', 'Add-ons')}</h4><ul>${c.extras.map(([de, en, pr]) => `<li><span>${esc(T(de, en))}</span><b>+${pr} €</b></li>`).join('')}</ul></div>` : '';
   const f = p.feat;
   const feat = f ? `<figure class="feat"><button class="feat-img" type="button" data-photo="${esc(f.photo)}" aria-label="${T('Foto ansehen', 'View photo')}: ${esc(T(f.de, f.en))}"><img src="${FOOD(esc(f.photo))}" alt="" loading="lazy"></button>
-    <figcaption><span class="feat-no">${esc(f.nr)}</span><h4>${esc(T(f.de, f.en))}</h4>${f.en !== f.de ? `<small>${esc(T(f.en, f.de))}</small>` : ''}${T(f.dde, f.den) ? `<p>${esc(T(f.dde, f.den))}</p>` : ''}<b class="pr">${fmt(f.price)}</b></figcaption></figure>` : '';
+    <figcaption><span class="feat-no">${esc(f.nr)}</span><h4>${esc(T(f.de, f.en))}</h4>${f.en !== f.de ? `<small lang="${T('en', 'de')}">${esc(T(f.en, f.de))}</small>` : ''}${T(f.dde, f.den) ? `<p>${esc(T(f.dde, f.den))}</p>` : ''}<b class="pr">${fmt(f.price)}</b></figcaption></figure>` : '';
   const orn = '<div class="orn" aria-hidden="true"><span></span><i></i><span></span></div>';
-  return `<div class="page ${side}"><div class="pg-h"><span class="seal-c" lang="zh" aria-hidden="true">${c.zh.length === 4 ? esc(c.zh.slice(0, 2)) + '<br>' + esc(c.zh.slice(2)) : esc(c.zh)}</span><div><h3>${esc(T(c.de, c.en))}</h3>${c.en !== c.de ? `<p class="pg-sub">${esc(T(c.en, c.de))}</p>` : ''}</div>${p.parts > 1 ? `<span class="cont">${p.part} / ${p.parts}</span>` : ''}</div>
+  return `<div class="page ${side}"><div class="pg-h"><span class="seal-c" lang="zh" aria-hidden="true">${c.zh.length === 4 ? esc(c.zh.slice(0, 2)) + '<br>' + esc(c.zh.slice(2)) : esc(c.zh)}</span><div><h3>${esc(T(c.de, c.en))}</h3>${c.en !== c.de ? `<p class="pg-sub" lang="${T('en', 'de')}">${esc(T(c.en, c.de))}</p>` : ''}</div>${p.parts > 1 ? `<span class="cont">${p.part} / ${p.parts}</span>` : ''}</div>
     ${orn}${note ? `<p class="pg-note">${esc(note)}</p>` : ''}${feat}${extras}<ul class="rows">${p.items.map(rowHTML).join('')}</ul>${folio}</div>`;
 }
 function renderBook() {
@@ -176,7 +177,11 @@ function updateNav() {
 function renderCats() {
   $('#cats').innerHTML = pages.filter(p => p.part === 1).map(p => `<button type="button" data-goto="${p.cat.id}">${esc(T(p.cat.de, p.cat.en))}</button>`).join('');
 }
-function rebuild(keepIdx) { buildPages(); if (!keepIdx) idx = 0; idx = Math.min(idx, Math.max(0, pages.length - 1)); renderCats(); renderBook(); }
+function rebuild(keepIdx) {
+  buildPages(); if (!keepIdx) idx = 0; idx = Math.min(idx, Math.max(0, pages.length - 1)); renderCats(); renderBook();
+  // screen readers hear how many dishes match (WCAG 4.1.3)
+  $('#searchStatus').textContent = found < 0 ? '' : found ? T(found + (found === 1 ? ' Gericht gefunden' : ' Gerichte gefunden'), found + (found === 1 ? ' dish found' : ' dishes found')) : T('Nichts gefunden', 'Nothing found');
+}
 
 // roll the scroll up onto its first rod (right-to-left on desktop, bottom-to-top on phones) or unroll it again
 function roll(open, duration) {
@@ -281,9 +286,14 @@ function heroLabel() {
 }
 if (!reduce) addEventListener('load', () => {
   heroImgs.forEach(i => { if (i.dataset.src) i.src = i.dataset.src; });
-  let k = 0;
+  let k = 0, paused = false;
+  const pb = $('#heroPause'); pb.hidden = false;
+  pb.addEventListener('click', () => {
+    paused = !paused; pb.setAttribute('aria-pressed', paused); $('#heroDish').classList.toggle('paused', paused);
+    pb.setAttribute('aria-label', paused ? T('Bildwechsel fortsetzen', 'Resume slideshow') : T('Bildwechsel anhalten', 'Pause slideshow'));
+  });
   setInterval(() => {
-    if (document.hidden) return;
+    if (document.hidden || paused) return;
     heroImgs[k].classList.remove('on'); k = (k + 1) % heroImgs.length; heroImgs[k].classList.add('on');
     const label = $('.dish-tag > span:last-child'); label.style.opacity = 0;
     setTimeout(() => { heroLabel(); label.style.opacity = 1; }, 500);
@@ -330,6 +340,7 @@ function setLang(l) {
   $$('.x').forEach(x => x.setAttribute('aria-label', T('Schließen', 'Close')));
   $('#prevPage').setAttribute('aria-label', T('Vorherige Seite', 'Previous page'));
   $('#toTop').setAttribute('aria-label', T('Nach oben', 'Back to top'));
+  $('#heroPause').setAttribute('aria-label', $('#heroPause').getAttribute('aria-pressed') === 'true' ? T('Bildwechsel fortsetzen', 'Resume slideshow') : T('Bildwechsel anhalten', 'Pause slideshow'));
   $('#nextPage').setAttribute('aria-label', T('Nächste Seite', 'Next page'));
   book.setAttribute('aria-label', T('Speisekarte – mit Pfeiltasten blättern', 'Menu – use arrow keys to turn pages'));
   book.setAttribute('aria-roledescription', T('Schriftrolle', 'scroll'));
@@ -393,6 +404,12 @@ $$('.reveal').forEach((el, k) => { el.style.transitionDelay = (el.closest('.hero
   [...FEATURED, ...heroImgs.map(i => i.dataset.nr)].forEach(nr => console.assert(items.some(x => x.nr === nr), 'dish ' + nr + ' (hero / featured) is not in menu-data.js'));
 })();
 
+// "Geschlossen: ja" in popup.txt: those days count as closed days too (status, hours table, lunch card)
+document.addEventListener('popup:closed', e => {
+  const d = new Date(e.detail.from + 'T12:00'), end = new Date(e.detail.until + 'T12:00');
+  for (let n = 0; d <= end && n < 62; n++, d.setDate(d.getDate() + 1)) if (!S.closedDates.includes(ymd(d))) S.closedDates.push(ymd(d));
+  renderStatus(); renderHours();
+});
 setLang(lang);
 setInterval(renderStatus, 60000);
 })();

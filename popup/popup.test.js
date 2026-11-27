@@ -16,6 +16,8 @@ assert.strictEqual(K.parse('Popup: ja\nVon: 31.02.2026\nTitel: a').errors[0].cod
 assert.strictEqual(K.parse('Popup: ja\nVon: 10.12.2026\nBis: 01.12.2026\nTitel: a').errors[0].code, 'order');
 assert.strictEqual(K.parse('Popup: ja').errors[0].code, 'empty');
 assert.strictEqual(K.parse('Titel: Achtung: zu').title, 'Achtung: zu');            // colon inside a value
+assert.strictEqual(K.parse('Geschlossen: ja\nVon: 01.12.2026').closed, true);       // closure days
+assert.strictEqual(K.parse('Geschlossen: ja\nTitel: a').warnings[0].code, 'closedNoDates');
 assert.ok(K.message(K.parse('Popup: ?').errors[0], 'vi').includes('Popup'));
 
 // status by date
