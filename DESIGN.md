@@ -1,0 +1,153 @@
+# Miss Saigon – Design System
+
+The website follows the restaurant's printed menu flyer: deep red and gold, cream paper, the
+lattice corner, Benguiat headings. Chinese flair (国风 / 新中式) is a finishing layer, never the
+subject. **The food is the hero.**
+
+How the site is built and run: see [PROJECT.md](PROJECT.md). Owner facts: [RESTAURANT_INFO.md](RESTAURANT_INFO.md).
+
+---
+
+## 1. Principles
+
+1. **Food first.** Real dish photos carry every section. Decoration supports them.
+2. **The flyer is the source of truth** for colours, the corner ornament and fonts
+   (`D:\SAI shiet\Miss Saigon\MissSaigon_PDFPrint\`).
+3. **Chinese elements are quiet.** Seals, ink-wash and calligraphy sit at low contrast in
+   margins and corners. Nothing decorative competes with a dish or a price.
+4. **AI-generated imagery is atmosphere only** (owner's rule). Gemini ink-wash elements are
+   faint, in the background, never the focus, never a dish, never at full opacity – a visitor
+   should not consciously notice them. Natural order is kept: **sky, mountains, birds high –
+   lake, water, boats low.**
+5. **Plain words, no invented facts.** No reviews, awards, history, "chef's pick" or prices
+   that are not in the flyer or RESTAURANT_INFO.md.
+6. **Readable in both modes.** Every state (hover, selected, active) is checked in light and dark.
+
+## 2. Colour
+
+Two modes. **Dark = red page** (the flyer). **Light = beige paper.** The visitor's system setting
+decides until they press the sun/moon button in the header; the choice is stored (`ms-theme`).
+The footer, the menu scroll's silk mount and its rods stay dark red in both modes.
+
+| Token | Dark (default) | Light | Role |
+|---|---|---|---|
+| page background | `--red-mid` → `--red-deep` gradient + grain | `--paper` + paper tile | |
+| `--on-red` | `#fbe8cf` | `#2a1d18` (ink) | Main text on the page |
+| `--on-red-soft` | `#e8c3a6` | `#5e4b41` | Secondary text on the page |
+| `--gold` | `#f0c34a` | `#b3191c` (red) | Headings, buttons, borders, active states on the page |
+| `--gold-soft` | `#f8de97` | `#8e1316` | Hover of gold buttons |
+
+Fixed colours (both modes):
+
+| Token | Value | Role |
+|---|---|---|
+| `--red` | `#b3191c` | Accent on paper: dish numbers, seals, titles, add-on prices, page corners |
+| `--red-deep` / `--red-mid` | `#6f0b0e` / `#951316` | Dark backgrounds, footer (`#3a0607`) |
+| `--gold-deep` | `#c9921a` | Thin rules and frames on paper (never text: too little contrast) |
+| `--cream` / `--paper` / `--paper-2` | `#fbf3e3` / `#f9f0dd` / `#f1e2c4` | Cards, menu pages; `#eedfc0` light-mode header |
+| `--ink` / `--ink-soft` | `#2a1d18` / `#5e4b41` | Text on paper (7.2:1 on paper) |
+| `--jade` | `#2f6d55` | Rare accent |
+
+Rules:
+- Small gold text only on the darker reds (`#951316`, `#6f0b0e`), never on `#b3191c` (4.1:1).
+- Dark mode: small red details on the red page (dish no. badge, hero seal) turn **gold with dark-red text** – never red on red.
+- Selected / active controls in light mode: red background **and white text**
+  (`[data-theme=light] … {color:#fff}`); unselected chips keep ink text.
+- Hover colour on the page = `var(--gold)` (gold on red, red on paper) – never cream.
+
+## 3. Typography
+
+The restaurant's identity fonts for Latin text, since day one. **No other Latin font, ever.**
+
+| Font | Use | File / source |
+|---|---|---|
+| **Benguiat** (`--serif`) | Headings, dish names, prices, numbers | `assets/fonts/Benguiat-Book.woff` (owner's Bitstream file – needs a web-font licence before going live) |
+| **Book Antiqua** (`--sans`) | Body text, buttons, labels | Not embedded (Monotype licence); falls back to Palatino Linotype / Palatino |
+| **Miss Saigon Brush** | **Chinese characters only** – seals, cover column, page numbers, hero seal, lantern 福, pop-up stamp 告 | `assets/fonts/MissSaigonBrush.woff` – the site's own font: 58 traditional characters drawn by Gemini in one brush hand, traced to outlines (`tools/`). `unicode-range` CJK only |
+| LXGW WenKai TC | Fallback for a Chinese character not yet in Miss Saigon Brush | `assets/fonts/LXGWWenKaiTC-zh.woff` (only downloads if needed) |
+
+- Chinese is always **traditional** (西貢小姐, 菜譜, 脆皮鴨 …) to match the restaurant name.
+  Zhi Mang Xing / Ma Shan Zheng were rejected: simplified only.
+- Vietnamese **ở** (Phở) is missing from Benguiat and Book Antiqua → falls back to Palatino Linotype.
+- Small-caps labels: Book Antiqua 700, `.7–.8rem`, letter-spacing `.12–.22em`, uppercase.
+
+## 4. Shape, spacing, texture
+
+- Buttons, chips, inputs, toggles, tabs: radius **4px** (square like the flyer – no pills).
+- Cards (panels, notice, lightbox): radius **20px**. Menu pages: square (scroll paper).
+- Content width `--wrap` = `min(1180px, 92vw)`. Section padding `6.5rem` desktop / `4.5rem` phone.
+- **Paper**: `assets/paper/paper-tile.jpg` – fine fibres of the owner's scan #03, blotches filtered
+  out, mirror-tiled 1000 px, drawn at **500 px and repeated – never stretched (`cover` made it look
+  like drywall)**. `paper-tile-dark.jpg` for the light-mode header.
+- **Grain** on the red background: `grain-soft.jpg` mixed in with `background-blend-mode: soft-light`
+  (never a full-screen blend overlay – it made animations stutter). No grain in light mode.
+
+## 5. Ornament
+
+- **Lattice corner**: the exact vector from the flyer PDF (page 1, top-left of panel 1),
+  inlined as SVG in `--fret` (gold, on panels) and `.page::before/::after` (red, on menu pages).
+  Left page / panels: top-left + bottom-right. **Right-hand menu page mirrors it**: top-right +
+  bottom-left. Content keeps ≥ 3.6rem padding on the corner side.
+- **Gold divider** `.orn`: two fading hairlines and a small diamond, under each category heading.
+- **Seal** `.seal-c`: red square, cream brush characters. 2–3 characters in one column; 4 as
+  2×2 read from the right column (`午市 / 套餐`).
+- **Ink-wash elements** (Gemini, cut out from white, `assets/otherImages/ink-*.webp`):
+
+| Element | Where | Strength |
+|---|---|---|
+| Mountains (`ink-mountains-veil`) | One landscape across the **two-page spread** (left page shows left half, right page right half), fading downwards; full width on phones | ~24 % baked in |
+| Pavilion on cliff | Top-right of the menu cover page | 28 % |
+| Cranes | Not used since Style A (hero is a quiet three-column layout); file kept | – |
+| Plum branch (mirrored) | Grows in from the right edge of the opening-hours card | 34 % |
+| Lake & boat | Bottom edge of the hours/directions section; bottom of a blank menu page | 10–16 % / 28 % |
+
+  Prompt pattern (gemini.google.com): *"[element]. Traditional Chinese ink wash painting on pure
+  white paper, soft foggy gradients, isolated on plain pure white background, lots of empty space.
+  No text, no seal, no signature, no border."* Never ask for transparency (fake checkerboard).
+
+## 6. Components
+
+| Component | Notes |
+|---|---|
+| Header | Sticky, solid with a gold hairline. Dark: red. Light: own darker paper band + gold bottom edge. Open-now status as plain text (Hannover time), nav in small caps with a 1 px underline, sun/moon toggle, DE/EN |
+| Hero | **Style A 留白** (chosen 2026-11-27, `design/direction-approved.md`): brush column 西貢小姐 + seal 菜譜 · title, small-caps subtitle, lead, two buttons, facts row (hours, lunch from 6,00 €, address) · dish crossfading every 7 s (42, V1, V5B, 39A, 70B) with a plain caption (name, price, no.). No lanterns, no text shadow, no italic. Phone: dish first, brush row, then copy |
+| Chapter rail | Desktop ≥ 1321 px: fixed right, gold hairline, one brush mark per section 首 午 菜 訪, current one filled gold |
+| Thumb bar | Phone ≤ 760 px, portrait only (landscape is too short): fixed bottom bar Anrufen / Speisekarte / Anfahrt, 56 px high, first one filled |
+| Lunch band | Gold double border + lattice corners, "ab 6,00 €", live countdown during lunch |
+| Dish rail | Square 900 px transparent plates on watercolour blobs; hidden scrollbar, ← → buttons |
+| **Menu scroll** | Wooden rods with gold caps, red silk mount. Desktop: handscroll, 2 pages. Phone: hanging scroll, 1 page. Cover = contents + vertical 西貢小姐 · 菜譜 · 請慢用 (horizontal row on phones) |
+| Category page | Seal + title + other-language subtitle (small caps) + gold divider + note + photo card + add-ons box + dish rows; page number 第X頁 + digit |
+| Photo card `.feat` | First dish with a photo per category; double gold frame, cut corners, watercolour wash |
+| Add-ons box `.extras` | Red border, one line per extra, `+x,xx €` in red Benguiat |
+| Dish row | Number · name + tag icons + photo thumb · price; description below. **Hover/focus: light red tint + 3px red bar left.** Phone: number above name |
+| Search + filters | Search field, chips (Vegetarisch, Tofu, Garnelen, Scharf, Mit Foto), category bar with faded edges |
+| Panels | Cream paper, lattice corner: opening hours (today highlighted), phone, address (map loads only on click) |
+| Notice pop-up | Cream card, red stamp 告, once per session while active |
+
+## 7. Motion
+
+- Easing `--ease` = `cubic-bezier(.22,1,.36,1)`. No bounce / elastic.
+- Reveal: fade + 12px rise, .5s. No blur.
+- **Menu scroll**: unrolls on first view (left→right desktop 1.6s, top→bottom phone 1.3s).
+  Page turn = roll up (in-out `cubic-bezier(.65,0,.35,1)`, .65s desktop / .56s phone), 90 ms pause,
+  unroll with the new page (1.05s / .9s). Never a paper slide or 3D flip. During the roll the
+  book's drop-shadow is switched off (`.book.rolling`). After a turn the page scrolls to the top
+  of the scroll. Swipe left/right on phones; arrow keys; ← → buttons.
+- Hero dishes: every 7 s the next plate **seeps in like ink in water** (soft round mask widening from the centre, 3.4 s) while the old one fades. No turn, no rotation; the breathing is scale only. Paused when the tab is hidden.
+- **Ink ripple** on click (`js/ink-ripple.js`): **one** faint ring, widens slowly (2.8 s) but is gone after 1.5 s, ink on paper / mist on red, peak ≈ 10 % opacity. Never stronger. Off with reduced motion.
+- Title **MISS SAIGON** (always capitals) arrives like a brush stroke, left to right (1.6 s); then the 菜譜 seal is stamped.
+- Light/dark switch: the new theme spreads from the sun/moon button with a soft ink edge (View Transitions, 1.1 s); instant where unsupported.
+- Back-to-top button (square, gold border) appears once the hero is out of view; on phones above the thumb bar.
+- `prefers-reduced-motion`: all of the above off; menu shows instantly.
+
+## 8. Do / Don't
+
+**Do**: real photos, flyer colours, lattice corner (mirrored on right pages), quiet seals,
+bilingual headings, square-ish buttons, repeating paper tile, faint ink-wash in natural order,
+traditional Chinese in Miss Saigon Brush, check both modes.
+
+**Don't** (these made earlier versions look AI-made or broke): eyebrow + italic gold word +
+brush stroke on every heading, pill buttons, falling petals, giant faded characters behind
+sections, pulsing dots, invented maps, blurred reveals, marketing slogans, stretched paper,
+full-screen blend layers, any other Latin font, simplified Chinese, AI images a visitor would
+notice, ink elements cut off at random edges or over the food, cream/white hover text on paper.

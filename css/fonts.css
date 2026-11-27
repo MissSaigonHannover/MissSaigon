@@ -1,0 +1,8 @@
+/* Benguiat (Bitstream, from the owner's font folder). Needs a web-font license before the site goes online. */
+@font-face{font-family:'Benguiat';font-style:normal;font-weight:400 700;font-display:swap;src:url(../assets/fonts/Benguiat-Book.woff) format('woff')}
+/* Book Antiqua is not embedded (Monotype license); visitors get it from Windows/Office, Palatino on Apple. */
+/* Chinese characters only: LXGW WenKai TC (SIL OFL, traditional Chinese 楷書), subset to the characters used; unicode-range keeps it off Latin text. */
+@font-face{font-family:'LXGW WenKai TC';font-weight:400 700;font-display:swap;src:url(../assets/fonts/LXGWWenKaiTC-zh.woff) format('woff');unicode-range:U+3000-303F,U+4E00-9FFF}
+/* Miss Saigon Brush: the site's own Chinese brush font, built from Gemini calligraphy (assets/glyphs) traced to outlines.
+   Covers exactly the characters the site uses; anything else falls back to LXGW WenKai TC. */
+@font-face{font-family:'Miss Saigon Brush';font-display:swap;src:url(../assets/fonts/MissSaigonBrush.woff) format('woff');unicode-range:U+3000-303F,U+4E00-9FFF}

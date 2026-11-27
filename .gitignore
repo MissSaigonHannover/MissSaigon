@@ -1,0 +1,41 @@
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+credentials*.json
+service-account*.json
+*.secret
+
+# Local tool settings (may hold tokens or personal paths)
+.claude/settings.local.json
+.claude/*.local.*
+.vscode/
+.idea/
+
+# Dependencies and build output (the site itself needs none)
+node_modules/
+.npm/
+dist/
+.cache/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+
+# Logs and scratch
+*.log
+tmp/

@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "css/style.css"
+        ],
+        "createdAt": "2026-11-27T13:25:48.916Z",
+        "reason": "DESIGN.md §6: dish row hover = light red tint + 3px red bar left (owner's design system)"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-27T13:25:49.059Z",
+        "reason": "DESIGN.md §1.4/§5: hero crossfade images sit at opacity 0 until their turn; ink-wash atmosphere is faint by owner rule"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-27T13:46:54.289Z",
+        "reason": "Claude (verified): #lbImg is the lightbox image; main.js sets its src when a photo opens (tested: loads assets/food/42.webp)"
+      }
+    ]
+  }
+}

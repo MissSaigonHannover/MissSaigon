@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direction C · 掛軸 Hanging Scroll</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+body{color:var(--ink);background:var(--red-night)}
+.split{display:grid;grid-template-columns:minmax(300px,38%) 1fr;min-height:100vh}
+.left{position:relative;background:var(--red-deep);color:var(--on-red);padding:2.2rem 3vw;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:.7rem;font:400 1.3rem var(--serif);color:var(--gold)}
+.brand img{height:38px}
+.left .mid{flex:1;display:flex;gap:2.2rem;align-items:center}
+.v{writing-mode:vertical-rl;font:400 3.4rem/1 var(--zh);letter-spacing:.3em;color:var(--gold)}
+.left h1{font:400 clamp(2.2rem,3.3vw,3.2rem)/1.05 var(--serif);color:var(--cream)}
+.left p{margin-top:1rem;color:var(--on-red-soft);max-width:28ch}
+.left nav{display:grid;gap:.1rem;border-top:1px solid rgba(240,195,74,.35)}
+.left nav a{display:flex;justify-content:space-between;padding:.85rem 0;border-bottom:1px solid rgba(240,195,74,.2);font:700 .82rem var(--sans);letter-spacing:.18em;text-transform:uppercase}
+.left nav a span{font:400 1.05rem var(--zh);letter-spacing:0;color:var(--gold)}
+.left nav a:hover{color:var(--gold)}
+.right{position:relative;display:grid;grid-template-rows:1fr auto;padding:2.2rem 4vw 2.4rem}
+.right .corner.tl{left:1rem;top:1rem}.right .corner.br{right:1rem;bottom:1rem}
+.plate{display:grid;place-items:center}
+.plate img{width:min(70vh,620px);filter:drop-shadow(0 30px 30px rgba(80,30,10,.25))}
+.label{display:flex;align-items:end;justify-content:space-between;gap:2rem;border-top:1px solid var(--gold-deep);padding-top:1.2rem}
+.label .no{font:400 4.5rem/.8 var(--serif);color:var(--red)}
+.label b{display:block;font:400 1.7rem var(--serif)}
+.label em{font-style:normal;color:var(--ink-soft)}
+.label .p{font:400 1.8rem var(--serif);color:var(--red);white-space:nowrap}
+.label .who{flex:1}
+.actions{display:flex;gap:.7rem;margin-top:1.6rem;flex-wrap:wrap}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--red-deep)}
+.btn.primary:hover{background:#f8de97;border-color:#f8de97}
+.btn.ghost{color:var(--gold)} .btn.ghost:hover{background:rgba(240,195,74,.1)}
+.dots{display:flex;gap:.5rem;margin-top:1.4rem}
+.dots i{width:28px;height:2px;background:rgba(240,195,74,.35)} .dots i.on{background:var(--gold)}
+@media (max-width:760px){
+  .split{grid-template-columns:1fr}
+  .left{padding:1.2rem 6vw 2rem}
+  .left .mid{gap:1.2rem;padding:1.6rem 0}
+  .v{font-size:2.2rem}
+  .left nav{display:none}
+  .right{order:-1;padding:1.2rem 5vw 1.4rem}
+  .label .no{font-size:3rem}
+  .label{display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;align-items:center}
+  .label .p{grid-column:2;font-size:1.4rem}
+  .label b{font-size:1.25rem}
+}
+</style></head>
+<body>
+<div class="split">
+  <aside class="left">
+    <a class="brand" href="#"><img src="../../assets/logo.svg" alt="">Miss Saigon</a>
+    <div class="mid"><span class="v zh">西貢小姐</span>
+      <div><h1>Asiatische Spezialitäten</h1>
+      <p>Phở und Bún, Thai-Currys, knusprige Ente und Wok-Gerichte – täglich frisch, zum Hieressen oder Mitnehmen.</p>
+      <div class="actions"><a class="btn primary" href="#">Speisekarte</a><a class="btn ghost" href="#">0511 – 98 45 76 82</a></div>
+      <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></div></div>
+    <nav><a href="#">Speisekarte <span>菜譜</span></a><a href="#">Mittagstisch · ab 6,00 € <span>午市</span></a><a href="#">Öffnungszeiten &amp; Anfahrt <span>到訪</span></a></nav>
+  </aside>
+  <main class="right paper">
+    <i class="corner tl"></i><i class="corner br"></i>
+    <div class="plate"><img src="../../assets/food/hero-39A.webp" alt="Hongkong-Ente &amp; Chinanudeln"></div>
+    <div class="label"><span class="no">39A</span><span class="who"><b>Hongkong-Ente &amp; Chinanudeln</b><em>mit süß-sauer Soße</em></span><span class="p">10,50 €</span></div>
+  </main>
+</div>
+<span class="draft-tag">C · 掛軸 Hanging Scroll</span>
+</body></html>

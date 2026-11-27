@@ -1,0 +1,5 @@
+# Apache hosts (IONOS, Strato, all-inkl …): always re-check the owner-edited settings file,
+# so a closure notice shows up immediately.
+<Files "site-config.js">
+  Header set Cache-Control "no-cache"
+</Files>
