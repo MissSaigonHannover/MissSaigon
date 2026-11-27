@@ -161,7 +161,7 @@ notice, ink elements cut off at random edges or over the food, cream/white hover
 ## 9. Feng shui (owner, 2026-11-27)
 
 - **Numbers**: never show 4 of anything or 14 (四 sounds like 死; 十四 like "certain death").
-  Counts on the page: nav 5, chapter rail 5 (首 午 品 菜 訪), hero dishes 5, featured dishes 15
+  Counts on the page: nav 5, chapter rail 5 (西 午 品 菜 時 – only characters that exist in Miss Saigon Brush), hero dishes 5, featured dishes 15
   (5 / 3 / 3 per view), filter chips 5, "Gut zu wissen" 3, lunch facts 3, thumb bar 3. Check any new
   list against this rule. Prices and dish numbers are facts and are never changed for this.
 - **Five elements**: Fire (red) leads – it suits a kitchen and fame. Earth (cream paper, gold) is fed
@@ -184,3 +184,18 @@ notice, ink elements cut off at random edges or over the food, cream/white hover
 - Tables use row/column headers; custom areas with a label get a role (`#book` = region).
 - Check 320 px width (400% zoom), 640 px (200%) and the text-spacing test after layout changes.
 - BFSG most likely does not apply (information only, no online contracts); WCAG AA is kept anyway.
+- Dark Reader add-on: the head script detects it, switches to our own dark theme (unless the visitor chose
+  one) and adds `<meta name="darkreader-lock">` so the add-on steps aside. Without this, its recolouring
+  pushed 32 text elements below AA (tested with the Dark Reader 4.9.135 engine).
+
+## 11. Scroll details (2026-11-27)
+
+- **Mount (裱)**: red silk with the qibao pattern (interlocking circles, gold at ~16 %) around the paper –
+  44 / 36 px on desktop, 22 / 16 px on phones – and a thin double gold line where paper meets silk.
+  Pages keep only 3.4–3.8 rem inside (corners 46 px), the rest of the margin is the mount.
+- **Pairing**: on the two-page spread, a category with an even number of pages starts on a left page
+  (a blank page fills in), so its pages face each other.
+- **Tassels (流苏)**: phones only, hanging from both ends of the lower rod, swaying ±4° (off with reduced motion).
+- **Options in a dish** ("a. … b. … c. …") show as lettered badges (V7 Sommerrollen).
+- **Arrows**: Lucide arrow-left / arrow-right, nudge 3 px on hover. Hero caption sits under the plate, never on it.
+- Miss Saigon Brush glyphs are centred in their em box (`tools/center_glyphs.py`, also run by `build_font.py`).

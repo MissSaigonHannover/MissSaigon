@@ -1,5 +1,5 @@
 /* Popup kit – Miss Saigon theme (the only popup file that differs between sites). */
-@import url(../css/fonts.css?v=2);
+@import url(../css/fonts.css?v=3);
 .pp{
   --pp-bg:#fbf3e3 url(../assets/paper/paper-tile.jpg) 0 0/500px;
   --pp-text:#2a1d18; --pp-border:#f0c34a; --pp-radius:20px;

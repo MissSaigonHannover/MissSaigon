@@ -245,7 +245,8 @@ section{position:relative;padding:6.5rem 0}
 .cats button:hover{color:var(--gold)} /* gold on red, red on paper */
 .cats button[aria-current=true]{background:var(--gold);color:var(--red-deep)}
 
-.book{position:relative;max-width:1180px;margin:2.8rem auto 2.4rem;display:grid;grid-template-columns:26px 1fr 26px;filter:drop-shadow(0 30px 40px rgba(30,0,0,.55))}
+.book{position:relative;max-width:1180px;margin:2.8rem auto 2.4rem;display:grid;grid-template-columns:26px 1fr 26px}
+.spread{box-shadow:0 30px 40px -18px rgba(30,0,0,.6)} /* not filter:drop-shadow on .book: that re-painted the whole scroll on every hover */
 /* wooden rods with gold end caps (handscroll on desktop, hanging scroll on phones) */
 .rod{position:relative;z-index:5;margin:-26px 0;border-radius:13px;background:linear-gradient(90deg,#2a1208,#6e3a1b 28%,#b0713f 48%,#7a4421 70%,#2a1208)}
 .rod::before,.rod::after{content:"";position:absolute;left:-5px;right:-5px;height:30px;border-radius:7px;background:linear-gradient(90deg,#7a5a14,#f0c34a 42%,#fff2bf 52%,#b4861c 80%,#6b4c10)}
@@ -276,7 +277,7 @@ section{position:relative;padding:6.5rem 0}
 .pg-h .cont{font:600 .8rem var(--sans);color:var(--ink-soft);margin-left:auto;white-space:nowrap}
 .pg-note{font-size:1rem;color:var(--ink-soft);margin:.2rem 0 1rem;line-height:1.45}
 .rows{list-style:none;margin:0;padding:0}
-.row{display:grid;grid-template-columns:4.4rem 1fr auto;gap:.1rem .7rem;padding:.55rem .6rem;margin:0 -.6rem;border-radius:4px;border-bottom:1px dashed rgba(42,29,24,.16);align-items:baseline;transition:background .2s,box-shadow .2s}
+.row{display:grid;grid-template-columns:4.4rem 1fr auto;gap:.1rem .7rem;padding:.55rem .6rem;margin:0 -.6rem;border-radius:4px;border-bottom:1px dashed rgba(42,29,24,.16);align-items:baseline}
 .row:hover,.row:focus-within{background:rgba(179,25,28,.07);box-shadow:inset 3px 0 0 var(--red)} /* show which dish the pointer is on */
 .row:last-child{border-bottom:0}
 .row .nr{font:700 .82rem var(--sans);color:var(--red);white-space:nowrap}
@@ -412,7 +413,7 @@ dialog[open]::backdrop{animation:fade .35s}
 [data-theme=light] .chip:not([aria-pressed=true]){color:var(--ink);background:rgba(255,255,255,.5)}
 [data-theme=light] .lunch .card{background:rgba(255,255,255,.4)}
 [data-theme=light] .panel,[data-theme=light] .mapbox{box-shadow:0 14px 34px -18px rgba(80,40,10,.45);outline:1px solid rgba(120,70,20,.12)}
-[data-theme=light] .book{filter:drop-shadow(0 26px 30px rgba(80,40,10,.35))}
+[data-theme=light] .spread{box-shadow:0 26px 30px -16px rgba(80,40,10,.4)}
 /* the footer stays dark red in both modes */
 [data-theme=light] footer{--gold:#f0c34a;--on-red-soft:#e8c3a6}
 
@@ -527,3 +528,51 @@ dialog[open]::backdrop{animation:fade .35s}
 .hero-dish.paused{animation-play-state:paused}
 /* very narrow screens (320px, or 400% zoom): the logo text gets smaller so nothing overlaps */
 @media (max-width:360px){.brand b{font-size:1.05rem;letter-spacing:.03em}.brand img{width:30px;height:45px}.top .wrap{gap:.4rem}.lang button{min-width:2.2rem}}
+
+/* hero: dish caption under the plate, not over the food */
+.hero-fig{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"dish dish" "pause tag";align-items:center;row-gap:.5rem}
+.hero-dish{grid-area:dish}
+.hero-pause{grid-area:pause;position:static}
+.dish-tag{grid-area:tag;position:static;justify-self:end}
+/* arrows (Lucide arrow-left / arrow-right): a small nudge in their direction on hover */
+.arw{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s var(--ease)}
+button:hover>.arw-r,a:hover>.arw-r{transform:translateX(3px)} button:hover>.arw-l,a:hover>.arw-l{transform:translateX(-3px)}
+.rail-nav button,.book-nav button{display:grid;place-items:center}
+.btn .arw{width:1.1em;height:1.1em}
+@media (prefers-reduced-motion:reduce){.arw{transition:none}}
+/* Google reviews star */
+.btn .star{fill:currentColor;stroke:none}
+/* dish options (a/b/c): letter badges so the choice stands out from the description */
+.opts{display:flex;flex-wrap:wrap;gap:.35rem;margin:.35rem 0}
+.opt{display:inline-flex;align-items:center;gap:.4rem;padding:.15rem .6rem .15rem .2rem;border:1px solid rgba(179,25,28,.35);border-radius:4px;background:rgba(179,25,28,.05);color:var(--ink);font-weight:700}
+.opt b{display:grid;place-items:center;width:1.4em;height:1.4em;border-radius:3px;background:var(--red);color:#fff;font:700 .85em var(--sans)}
+
+/* scroll mount (裱): silk brocade with the qibao pattern (interlocking circles) around the paper, a thin gold
+   line where paper meets silk – like a real mounted scroll */
+.spread{padding:30px 26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cg fill='none' stroke='%23f0c34a' stroke-opacity='.16' stroke-width='1'%3E%3Ccircle cx='0' cy='0' r='17'/%3E%3Ccircle cx='34' cy='0' r='17'/%3E%3Ccircle cx='0' cy='34' r='17'/%3E%3Ccircle cx='34' cy='34' r='17'/%3E%3Ccircle cx='17' cy='17' r='17'/%3E%3Ccircle cx='17' cy='17' r='3' stroke-opacity='.22'/%3E%3C/g%3E%3C/svg%3E") 0 0/34px,#5a0d10}
+.spread .page{box-shadow:0 0 0 1px rgba(240,195,74,.55),0 0 0 4px #5a0d10,0 0 0 5px rgba(240,195,74,.3)}
+@media (max-width:980px){.spread{padding:16px 14px}}
+/* tassels (流苏): only on the phone's hanging scroll, swaying gently */
+.tassel{display:none}
+@media (max-width:980px){
+  .tassel{display:block;position:absolute;top:100%;left:4px;width:22px;height:84px;transform-origin:50% 0;pointer-events:none}
+  .tassel.r{left:auto;right:4px}
+  .tassel svg{width:100%;height:100%;overflow:visible}
+  .tassel .cord{stroke:#c9921a;stroke-width:1.6;fill:none}
+  .tassel .knot{fill:#b3191c;stroke:#f0c34a;stroke-width:1}
+  .tassel .bead{fill:#f0c34a} .tassel .cap{fill:#c9921a}
+  .tassel .fringe{stroke:#b3191c;stroke-width:1.5;stroke-linecap:round;fill:none}
+}
+@media (max-width:980px) and (prefers-reduced-motion:no-preference){
+  .tassel{animation:tassel 3.8s ease-in-out infinite} .tassel.r{animation-delay:-1.9s}
+}
+@keyframes tassel{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-4deg)}}
+/* less empty paper inside the page, more silk mount outside – proportions of a real mounted scroll */
+.page{padding:3.4rem 2.2rem 3.8rem 3.6rem}
+.page.right{padding:3.4rem 3.6rem 3.8rem 2.2rem}
+.page::before,.page::after{width:46px;height:46px}
+.page::before{top:8px;left:8px} .page::after{bottom:8px}
+.page.right::before{right:8px} .page.right::after{right:8px}
+.page.left::after{left:8px}
+.spread{padding:44px 36px}
+@media (max-width:980px){.page{padding:3.2rem 1rem 3.6rem}.spread{padding:22px 16px}.page.left::after{right:8px}}

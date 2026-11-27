@@ -17,6 +17,9 @@ window.SITE = {
   transitDe: "Haltestelle Döhrener Turm (Stadtbahn 1, 2 & 8)",
   transitEn: "Stop Döhrener Turm (tram lines 1, 2 & 8)",
   mapsQuery: "Miss Saigon, Grazer Str. 2, 30519 Hannover",
+  /* Google reviews: paste the link of the Google profile here (Google Maps -> Teilen -> Link kopieren).
+     Until then it opens a Google Maps search for the restaurant. */
+  googleReviews: "https://www.google.com/maps/search/?api=1&query=Asiatische+Spezialit%C3%A4t+Miss+Saigon+D%C3%B6hren+Grazer+Str.+2+Hannover",
 
   /* ---------- OPENING HOURS ----------
      day 0 = Sunday ... 6 = Saturday. Times as "HH:MM".  */

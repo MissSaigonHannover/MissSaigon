@@ -15,6 +15,7 @@ $$('.js-tel').forEach(e => e.href = 'tel:' + S.phoneLink);
 $$('.js-street').forEach(e => e.textContent = S.street);
 $$('.js-city').forEach(e => e.textContent = S.zipCity);
 $('#routeLink').href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(S.mapsQuery);
+if (S.googleReviews) $$('.js-reviews').forEach(e => e.href = S.googleReviews);
 $('#year').textContent = new Date().getFullYear();
 
 /* ---------- hours / open-now ---------- */
@@ -92,6 +93,13 @@ const filters = new Set(); let query = '', found = -1;
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const fmt = p => Array.isArray(p) ? p.map(x => x + ' €').join(' / ') : p + ' €';
 
+// "…nach Wahl: a. Garnelen, b. Huhn, c. Tofu (…). Mit …" -> text, a list of lettered options, rest of the text
+function descHTML(d) {
+  const m = d.match(/^(.*?:)\s*(a\.\s.*?)(?:(?<!\b[a-z])\.\s+([A-ZÄÖÜ].*))?$/); // an option letter (\"b.\") is not a sentence end
+  if (!m || !/\bb\.\s/.test(m[2])) return esc(d);
+  const opts = m[2].split(/,\s*(?=[a-z]\.\s)/).map(o => o.match(/^([a-z])\.\s+(.*)$/)).filter(Boolean);
+  return esc(m[1]) + '<span class="opts">' + opts.map(([, k, t]) => `<span class="opt"><b>${k.toUpperCase()}</b>${esc(t.replace(/\.$/, ''))}</span>`).join('') + '</span>' + (m[3] ? esc(m[3]) : '');
+}
 function rowHTML(i) {
   const tags = [...i.tags].map(t => `<svg role="img" aria-label="${TAGNAME[t][lang === 'en' ? 1 : 0]}"><title>${TAGNAME[t][lang === 'en' ? 1 : 0]}</title><use href="#${ICON[t]}"/></svg>`).join('');
   const desc = T(i.dde, i.den);
@@ -99,7 +107,7 @@ function rowHTML(i) {
   const ph = i.photo ? `<button class="ph" type="button" data-photo="${esc(i.photo)}" aria-label="${T('Foto ansehen', 'View photo')}: ${esc(T(i.de, i.en))}"><img src="${FOOD(esc(i.photo))}" alt="" loading="lazy"></button>` : '';
   return `<li class="row"><span class="nr">${i.nr === '+' ? '+' : esc(i.nr)}</span>
     <h4>${esc(T(i.de, i.en))}<span class="tags">${tags}</span>${ph}</h4>
-    <span class="pr">${price}</span>${desc ? `<p>${esc(desc)}</p>` : ''}</li>`;
+    <span class="pr">${price}</span>${desc ? `<p>${descHTML(desc)}</p>` : ''}</li>`;
 }
 
 /* ---------- flip-book ---------- */
@@ -128,13 +136,15 @@ function buildPages() {
       chunks.at(-1).push(i); w += iw;
     });
     if (chunks.length > 1 && chunks.at(-1).length <= 2) chunks.at(-2).push(...chunks.pop()); // no page with only one or two dishes
+    // a category with an even number of pages starts on a left page, so its pages face each other on one spread
+    if (isSpread() && chunks.length % 2 === 0 && pages.length % 2 === 1) pages.push({ blank: true });
     chunks.forEach((part, k) => pages.push({ cat: c, items: part, part: k + 1, parts: chunks.length, feat: k ? null : feat }));
   });
 }
 const CN = '〇一二三四五六七八九';
 const cn = n => n < 10 ? CN[n] : (n >= 20 ? CN[Math.floor(n / 10)] : '') + '十' + (n % 10 ? CN[n % 10] : '');
 function pageHTML(p, n, side) {
-  if (!p) return `<div class="page ${side} blank"></div>`;
+  if (!p || p.blank) return `<div class="page ${side} blank"></div>`;
   const folio = `<span class="folio">第${cn(n + 1)}頁<small>${n + 1}</small></span>`;
   if (p.cover) {
     const toc = pages.filter(x => x.part === 1).map(x => `<li class="row" style="grid-template-columns:1fr auto"><h4><button type="button" class="toc" data-goto="${x.cat.id}" style="all:unset;cursor:pointer">${esc(T(x.cat.de, x.cat.en))}</button></h4><span class="pr" style="font-family:var(--sans);font-size:.85rem">${T('S.', 'p.')} ${pages.indexOf(x) + 1}</span></li>`).join('');

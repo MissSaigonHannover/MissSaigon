@@ -47,6 +47,8 @@ fb.setupNameTable({"familyName": "Miss Saigon Brush", "styleName": "Regular",
                    "copyright": "Brush characters drawn with Google Gemini for Miss Saigon Hannover, traced to outlines."})
 fb.setupOS2(sTypoAscender=ASC, sTypoDescender=DESC, usWinAscent=ASC, usWinDescent=-DESC)
 fb.setupPost()
+from center_glyphs import center  # ink centred in the em box (see center_glyphs.py)
+center(fb.font)
 fb.font.flavor = 'woff'
 fb.save(SITE + r"\assets\fonts\MissSaigonBrush.woff")
 print(len(chars), 'glyphs', os.path.getsize(SITE + r"\assets\fonts\MissSaigonBrush.woff"), 'bytes')
