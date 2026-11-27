@@ -29,6 +29,6 @@ wok and duck dishes), Grazer Str. 2, 30519 Hannover-Döhren.
 
 ## Brand commitments
 
-- Printed menu flyer is the source of truth: red/gold, cream paper, lattice corner, Benguiat + Book Antiqua.
+- Printed menu flyer is the source of truth: red/gold, cream paper, lattice corner, Fraunces (in place of Benguiat) + Book Antiqua; feng shui: no 4 / 14 counts.
 - Chinese only in the site's own Miss Saigon Brush font, traditional characters (西貢小姐).
 - Real food photos are the hero; AI ink-wash images only as faint atmosphere.

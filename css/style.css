@@ -1,11 +1,13 @@
 /* Miss Saigon — red, gold & watercolor. Layout ideas adapted from the 8b.com restaurant template (MIT, see LICENSE-template.txt). */
+html{font-variation-settings:'SOFT' 100,'WONK' 1,'wght' 600}
 :root{
+  /* Fraunces axes: soft, slightly wonky, one weight (600) like the flyer's single Benguiat Book; fonts without these axes ignore it */
   --red:#b3191c; --red-deep:#6f0b0e; --red-mid:#951316; --red-wash:#e9a49a;
   --gold:#f0c34a; --gold-deep:#c9921a; --gold-soft:#f8de97;
   --cream:#fbf3e3; --paper:#f9f0dd; --paper-2:#f1e2c4; --card:#fffaf0;
   --ink:#2a1d18; --ink-soft:#5e4b41; --on-red:#fbe8cf; --on-red-soft:#e8c3a6;
   --jade:#2f6d55;
-  --serif:'Benguiat','Book Antiqua','Palatino Linotype',Palatino,'Miss Saigon Brush','LXGW WenKai TC',Georgia,serif;
+  --serif:'Fraunces','Book Antiqua','Palatino Linotype',Palatino,'Miss Saigon Brush','LXGW WenKai TC',Georgia,serif;
   --sans:'Book Antiqua','Palatino Linotype',Palatino,'URW Palladio L',Georgia,serif;
   --ease:cubic-bezier(.22,1,.36,1);
   --radius:16px; --shadow:0 14px 34px -14px rgba(30,0,0,.55);
@@ -57,7 +59,7 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:700;line-height:1.05;margin:0}
 .brand img{width:40px;height:60px}
 .brand b{font:700 1.45rem/1 var(--serif);letter-spacing:.06em;text-transform:uppercase}
 .brand small{display:block;font:600 .8rem/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--on-red-soft)}
-.nav{display:flex;gap:1.3rem}
+.nav{display:flex;gap:1.05rem}
 .nav a{color:var(--on-red);text-decoration:none;font-weight:700;font-size:.9rem;letter-spacing:.08em;text-transform:uppercase;position:relative;padding:.3rem 0}
 .nav a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
 .nav a:hover::after,.nav a.active::after{transform:scaleX(1)}
@@ -207,7 +209,8 @@ section{position:relative;padding:6.5rem 0}
 
 /* ---------- dishes strip ---------- */
 .dishes{padding-bottom:2.5rem}
-.dishes .rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:1.4rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:1rem .2rem 2rem;scrollbar-width:none}
+/* whole dishes only: 5 per view on desktop, 3 on tablets, 2 on phones – never 4 (四 sounds like 死); 3 on phones */
+.dishes .rail{--n:5;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--n) - 1) * 1.4rem) / var(--n));gap:1.4rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:1rem .2rem 2rem;scrollbar-width:none}
 .dishes .rail::-webkit-scrollbar{display:none}
 .dish{scroll-snap-align:start;position:relative;text-align:center;background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0}
 .dish .blob{position:relative;aspect-ratio:1;display:grid;place-items:center}
@@ -338,10 +341,6 @@ dialog[open]{animation:pop .45s var(--ease)}
 dialog[open]::backdrop{animation:fade .35s}
 @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.96)}}
 @keyframes fade{from{opacity:0}}
-.notice{position:relative;background:var(--cream);border-radius:20px;padding:2.6rem 2rem 2rem;text-align:center;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);border:3px solid var(--gold)}
-.notice .stamp{position:absolute;top:-34px;left:50%;translate:-50% 0;width:64px;height:64px;border-radius:50%;background:var(--red);color:var(--gold);display:grid;place-items:center;font:700 2rem var(--serif);box-shadow:0 0 0 4px var(--gold)}
-.notice h2{font-size:2.2rem;color:var(--red);margin:.4rem 0 .6rem}
-.notice p{margin:0 0 1.4rem;font-size:1.05rem}
 .x{position:absolute;top:.7rem;right:.7rem;width:40px;height:40px;border-radius:50%;border:0;background:var(--paper-2);color:var(--ink);cursor:pointer;font-size:1.3rem;line-height:1}
 .x:hover{background:var(--ink);color:#fff}
 .lightbox{max-width:min(720px,94vw)}
@@ -390,7 +389,7 @@ dialog[open]::backdrop{animation:fade .35s}
 .panel.plum{background:url(../assets/otherImages/ink-plum-flip-faint.webp) right -4px top -4px/min(270px,48%) auto no-repeat,var(--paper-img) 0 0/500px,var(--cream)}
 
 /* paper texture on cream surfaces */
-.panel,.notice,.lightbox figure,.legal-page .wrap,.mapbox,.book .empty{background:var(--cream) var(--paper-img) 0 0/500px}
+.panel,.lightbox figure,.legal-page .wrap,.mapbox,.book .empty{background:var(--cream) var(--paper-img) 0 0/500px}
 
 /* ---------- light mode: beige paper instead of red (dark mode = the default red) ---------- */
 .theme-toggle{width:42px;height:42px;border:2px solid var(--gold);border-radius:4px;background:none;color:var(--gold);cursor:pointer;display:grid;place-items:center;padding:0}
@@ -402,7 +401,7 @@ dialog[open]::backdrop{animation:fade .35s}
 [data-theme=light] body{background-blend-mode:normal}
 /* light header: its own darker paper with a gold edge, so it reads as a band */
 [data-theme=light] .top,[data-theme=light] .top.scrolled{background:#eedfc0 url(../assets/paper/paper-tile-dark.jpg) 0 0/500px;border-bottom:2px solid var(--gold-deep);box-shadow:0 1px 0 rgba(255,255,255,.5),0 8px 22px -14px rgba(60,20,0,.5)}
-@media (max-width:860px){[data-theme=light] .nav{background:#eedfc0 url(../assets/paper/paper-tile-dark.jpg) 0 0/500px}}
+@media (max-width:1180px){[data-theme=light] .nav{background:#eedfc0 url(../assets/paper/paper-tile-dark.jpg) 0 0/500px}}
 [data-theme=light] .hero h1 .sub,[data-theme=light] .head h2,[data-theme=light] .lunch h2,[data-theme=light] .dish h3{color:var(--ink)}
 [data-theme=light] .lunch-state{color:#fff;background:var(--red)}
 [data-theme=light] .mist{filter:none;opacity:.22;mix-blend-mode:multiply}
@@ -434,12 +433,12 @@ dialog[open]::backdrop{animation:fade .35s}
   .swipe-hint{display:block}
   .cover-v{font-size:2.4rem}
 }
-@media (max-width:860px){
+/* five nav links: the burger menu takes over below 1180px */
+@media (max-width:1180px){
   .burger{display:block}
   .nav{position:fixed;inset:76px 0 auto 0;flex-direction:column;gap:0;background:var(--red-deep);padding:.6rem 6vw 1.2rem;box-shadow:0 20px 30px -20px rgba(0,0,0,.6);transform:translateY(-12px);opacity:0;visibility:hidden;transition:all .3s var(--ease)}
   .nav.open{transform:none;opacity:1;visibility:visible}
   .nav a{padding:.8rem 0;border-bottom:1px solid rgba(240,195,74,.15);font-size:1.1rem}
-  .top .status{display:none}
   .burger[aria-expanded=true] span:nth-child(1){transform:translateY(8px) rotate(45deg)}
   .burger[aria-expanded=true] span:nth-child(2){opacity:0}
   .burger[aria-expanded=true] span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
@@ -504,4 +503,10 @@ dialog[open]::backdrop{animation:fade .35s}
 @media (prefers-reduced-motion:reduce){.hero-dish{animation:none}}
 
 /* header: the controls keep their size; only the brand may shrink (EN was clipped at 375px) */
-.top .wrap>*{flex:none}.top .wrap>.brand{flex:0 1 auto;min-width:0}
+.top .wrap>*{flex:none}.top .wrap>.brand{flex:none}
+
+@media (max-width:1100px){.dishes .rail{--n:3}}
+@media (max-width:600px){.dishes .rail{gap:.7rem;grid-auto-columns:calc((100% - 1.4rem) / 3)}.dish h3{font-size:.98rem;line-height:1.25}.dish .no,.dish .pr{font-size:.85rem}}
+.brand small{white-space:nowrap}
+@media (max-width:860px),(min-width:1181px){.top .status{display:none}} /* header shows it only beside the burger; the hero always shows it */
+@media (max-width:860px){.top .wrap>.brand{flex:0 1 auto;min-width:0}}

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pop-up-Editor</title>
+<link rel="stylesheet" href="popup.css">
+<link rel="stylesheet" href="theme.css">
+<style>
+/* the editor's own look – plain and large; only the preview uses the website's theme */
+:root{--ui:#1f2328;--ui-soft:#59636e;--line:#d1d9e0;--bg:#f6f8fa;--accent:#0969da;--ok:#1a7f37;--warn:#9a6700;--bad:#cf222e}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ui);background:var(--bg)}
+header{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:.8rem 1.2rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:1.25rem;margin:0 auto 0 0}
+button,.btn,select,input{font:inherit}
+.btn{display:inline-flex;align-items:center;gap:.4rem;min-height:42px;padding:.45rem .9rem;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ui);cursor:pointer;text-decoration:none}
+.btn:hover{background:#f3f4f6}
+.btn.primary{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.primary:hover{filter:brightness(.92)}
+.uilang{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.uilang button{border:0;background:#fff;min-height:42px;padding:0 .7rem;cursor:pointer;font-weight:700}
+.uilang button[aria-pressed=true]{background:var(--ui);color:#fff}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem;padding:1.2rem;max-width:1500px;margin:auto}
+section.panel{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.panel h2{font-size:1rem;margin:0;padding:.7rem 1rem;border-bottom:1px solid var(--line);background:var(--bg)}
+.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem 1rem;padding:1rem;border-bottom:1px solid var(--line)}
+.settings label{display:grid;gap:.25rem;font-size:.92rem;color:var(--ui-soft);font-weight:600}
+.settings input,.settings select{min-height:42px;padding:.4rem .6rem;border:1px solid var(--line);border-radius:6px;color:var(--ui);background:#fff}
+.switch{grid-column:1/-1;display:flex!important;align-items:center;gap:.8rem;font-size:1.05rem!important;color:var(--ui)!important}
+.switch input{width:54px;height:30px;appearance:none;background:#c3cad1;border-radius:15px;position:relative;cursor:pointer;border:0;min-height:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.switch input:checked{background:var(--ok)} .switch input:checked::after{left:27px}
+.toolbar{display:flex;flex-wrap:wrap;gap:.35rem;padding:.6rem 1rem;border-bottom:1px solid var(--line);align-items:center}
+.toolbar button{min-width:42px;min-height:40px;padding:.25rem .55rem;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+.toolbar button:hover{background:#f3f4f6}
+.toolbar .sep{width:1px;align-self:stretch;background:var(--line);margin:0 .2rem}
+.swatch{width:40px;height:40px;border-radius:6px!important}
+.toolbar input[type=color]{width:44px;height:40px;border:1px solid var(--line);border-radius:6px;padding:2px;background:#fff;cursor:pointer}
+textarea{flex:1;min-height:440px;width:100%;border:0;padding:1rem;font:16px/1.55 ui-monospace,Consolas,"Cascadia Mono",monospace;resize:vertical;color:var(--ui);background:#fff}
+textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent)}
+.status{margin:1rem 1rem 0;padding:.8rem 1rem;border-radius:8px;font-weight:600}
+.status.on{background:#dafbe1;color:var(--ok)} .status.off{background:#eff2f5;color:var(--ui-soft)}
+.status.planned{background:#fff8c5;color:var(--warn)} .status.ended{background:#eff2f5;color:var(--ui-soft)} .status.error{background:#ffebe9;color:var(--bad)}
+.msgs{margin:.6rem 1rem 0;padding:0 0 0 1.2rem;color:var(--bad);font-size:.95rem} .msgs li.warn{color:var(--warn)}
+.view{display:flex;gap:.5rem;flex-wrap:wrap;padding:.8rem 1rem 0}
+.view button[aria-pressed=true]{background:var(--ui);color:#fff;border-color:var(--ui)}
+.stage{margin:1rem;border-radius:10px;padding:3.4rem 1.2rem 2rem;display:grid;place-items:center;min-height:420px;transition:background .3s}
+.stage.red{background:#7d0d10 radial-gradient(120% 90% at 50% 0%,#951316,#6f0b0e)} .stage.paper{background:#f1e2c4}
+.stage .pp{display:block;position:static;width:100%;max-width:560px}
+.empty{color:#fff;opacity:.85;text-align:center} .stage.paper .empty{color:var(--ui-soft)}
+.help{max-width:1500px;margin:0 auto;padding:0 1.2rem 2rem}
+.help details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:.8rem 1.1rem;margin-bottom:.8rem}
+.help summary{font-weight:700;cursor:pointer}
+.help code{background:var(--bg);padding:.05rem .3rem;border-radius:4px}
+.tabs{display:none}
+.toast{position:fixed;left:50%;bottom:1.2rem;translate:-50% 0;background:var(--ui);color:#fff;padding:.7rem 1.1rem;border-radius:8px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:92vw}
+.toast.show{opacity:1}
+@media (max-width:900px){
+  main{grid-template-columns:1fr}
+  .tabs{display:flex;gap:.4rem;padding:.8rem 1.2rem 0}
+  .tabs button[aria-selected=true]{background:var(--ui);color:#fff}
+  main[data-tab=write] #previewPanel,main[data-tab=preview] #writePanel{display:none}
+  .settings{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 data-t="h1">Pop-up-Editor</h1>
+  <div class="uilang" role="group" aria-label="Sprache · Language · Ngôn ngữ">
+    <button type="button" data-ui="de" aria-pressed="true">DE</button><button type="button" data-ui="en" aria-pressed="false">EN</button><button type="button" data-ui="vi" aria-pressed="false">VI</button>
+  </div>
+  <label class="btn"><span data-t="open">Datei öffnen</span><input type="file" id="fileIn" accept=".txt,.md,text/plain" hidden></label>
+  <button class="btn" id="loadLive" type="button" data-t="live">Aktuellen Stand laden</button>
+  <button class="btn" id="copy" type="button" data-t="copy">Text kopieren</button>
+  <button class="btn primary" id="save" type="button" data-t="save">Speichern (popup.txt)</button>
+</header>
+
+<div class="tabs" role="tablist">
+  <button class="btn" role="tab" aria-selected="true" data-tab="write" type="button" data-t="tabWrite">Schreiben</button>
+  <button class="btn" role="tab" aria-selected="false" data-tab="preview" type="button" data-t="tabPreview">Vorschau</button>
+</div>
+
+<main data-tab="write">
+  <section class="panel" id="writePanel">
+    <h2 data-t="h2a">1 · Einstellungen</h2>
+    <div class="settings">
+      <label class="switch"><input type="checkbox" id="fShow"> <span data-t="show">Pop-up auf der Website anzeigen</span></label>
+      <label><span data-t="from">Von (leer = sofort)</span><input type="date" id="fFrom"></label>
+      <label><span data-t="until">Bis (leer = ohne Ende)</span><input type="date" id="fUntil"></label>
+      <label><span data-t="titleDe">Titel (Deutsch)</span><input type="text" id="fTitle" placeholder="Betriebsferien"></label>
+      <label><span data-t="titleEn">Titel (Englisch, optional)</span><input type="text" id="fTitleEn" placeholder="Holiday closure"></label>
+      <label><span data-t="repeat">Wie oft zeigen?</span><select id="fRepeat"><option value="einmal pro Besuch" data-t="repVisit">Einmal pro Besuch</option><option value="jedes Mal" data-t="repAlways">Bei jedem Seitenaufruf</option></select></label>
+      <label><span data-t="button">Knopf-Text (optional)</span><input type="text" id="fButton" placeholder="Verstanden"></label>
+    </div>
+    <h2 data-t="h2b">2 · Text (ganze Datei – wie in Notepad)</h2>
+    <div class="toolbar" role="toolbar">
+      <button type="button" data-wrap="**|**" data-tt="bold"><b>B</b></button>
+      <button type="button" data-wrap="*|*" data-tt="italic"><i>I</i></button>
+      <button type="button" data-wrap="__|__" data-tt="underline"><u>U</u></button>
+      <button type="button" data-wrap="&lt;groß&gt;|&lt;/groß&gt;" data-tt="bigger">A+</button>
+      <button type="button" data-wrap="&lt;klein&gt;|&lt;/klein&gt;" data-tt="smaller">A−</button>
+      <span class="sep"></span>
+      <button type="button" class="swatch" data-wrap="&lt;rot&gt;|&lt;/rot&gt;" data-tt="red" style="background:#b3191c"></button>
+      <button type="button" class="swatch" data-wrap="&lt;gold&gt;|&lt;/gold&gt;" data-tt="gold" style="background:#8a5a00"></button>
+      <button type="button" class="swatch" data-wrap="&lt;grün&gt;|&lt;/grün&gt;" data-tt="green" style="background:#2f6d55"></button>
+      <button type="button" class="swatch" data-wrap="&lt;blau&gt;|&lt;/blau&gt;" data-tt="blue" style="background:#1d4f8f"></button>
+      <button type="button" class="swatch" data-wrap="&lt;grau&gt;|&lt;/grau&gt;" data-tt="grey" style="background:#5e5e5e"></button>
+      <input type="color" id="customColor" value="#b3191c" data-tt="custom">
+      <span class="sep"></span>
+      <button type="button" id="btnList" data-t="list">• Liste</button>
+      <button type="button" id="btnLink" data-t="link">Link</button>
+      <button type="button" id="btnTel" data-t="tel">Tel.</button>
+      <button type="button" id="btnEn" data-t="addEn">+ Englisch</button>
+    </div>
+    <textarea id="src" spellcheck="true" aria-label="popup.txt"></textarea>
+  </section>
+
+  <section class="panel" id="previewPanel">
+    <h2 data-t="h2c">3 · Vorschau – so sieht es auf der Website aus</h2>
+    <div class="status off" id="status" role="status"></div>
+    <ul class="msgs" id="msgs"></ul>
+    <div class="view">
+      <button class="btn" type="button" data-lang="de" aria-pressed="true" data-t="pvDe">Text Deutsch</button>
+      <button class="btn" type="button" data-lang="en" aria-pressed="false" data-t="pvEn">Text Englisch</button>
+      <button class="btn" type="button" data-bg="red" aria-pressed="true" data-t="bgRed">Hintergrund rot</button>
+      <button class="btn" type="button" data-bg="paper" aria-pressed="false" data-t="bgPaper">Hintergrund Papier</button>
+    </div>
+    <div class="stage red" id="stage"></div>
+  </section>
+</main>
+
+<div class="help">
+  <details><summary data-t="help1">So kommt der Hinweis auf die Website</summary><div data-t-html="help1b"></div></details>
+  <details><summary data-t="help2">Text gestalten</summary><div data-t-html="help2b"></div></details>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="popup.js" data-auto="off"></script>
+<script>
+(() => {
+  const K = window.PopupKit, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const src = $('#src'), DRAFT = 'popup-editor-draft', UILANG = 'popup-editor-lang';
+
+  /* ---------- editor language: Deutsch / English / Tiếng Việt ---------- */
+  const FMT_HELP = `<p><code>**…**</code> / <code>&lt;b&gt;…&lt;/b&gt;</code> · <code>*…*</code> · <code>__…__</code> · <code>&lt;groß&gt;…&lt;/groß&gt;</code> · <code>&lt;klein&gt;…&lt;/klein&gt;</code><br>
+    <code>&lt;rot&gt;</code> <code>&lt;gold&gt;</code> <code>&lt;grün&gt;</code> <code>&lt;blau&gt;</code> <code>&lt;grau&gt;</code> … <code>&lt;/rot&gt;</code> · <code>&lt;#b3191c&gt;…&lt;/#&gt;</code><br>
+    <code>[Text](https://…)</code> · <code>[0511 …](tel:+49…)</code> · <code>- </code> …</p>`;
+  const I18N = {
+    de: { h1: 'Pop-up-Editor', open: 'Datei öffnen', live: 'Aktuellen Stand laden', copy: 'Text kopieren', save: 'Speichern (popup.txt)',
+      tabWrite: 'Schreiben', tabPreview: 'Vorschau', h2a: '1 · Einstellungen', show: 'Pop-up auf der Website anzeigen',
+      from: 'Von (leer = sofort)', until: 'Bis (leer = ohne Ende)', titleDe: 'Titel (Deutsch)', titleEn: 'Titel (Englisch, optional)',
+      repeat: 'Wie oft zeigen?', repVisit: 'Einmal pro Besuch', repAlways: 'Bei jedem Seitenaufruf', button: 'Knopf-Text (optional)',
+      h2b: '2 · Text (ganze Datei – wie in Notepad)', list: '• Liste', link: 'Link', tel: 'Tel.', addEn: '+ Englisch',
+      bold: 'Fett (Strg+B)', italic: 'Kursiv (Strg+I)', underline: 'Unterstrichen (Strg+U)', bigger: 'Größer', smaller: 'Kleiner',
+      red: 'Rot', gold: 'Gold', green: 'Grün', blue: 'Blau', grey: 'Grau', custom: 'Eigene Farbe für den markierten Text',
+      h2c: '3 · Vorschau – so sieht es auf der Website aus', pvDe: 'Text Deutsch', pvEn: 'Text Englisch', bgRed: 'Hintergrund rot', bgPaper: 'Hintergrund Papier',
+      now: 'ab sofort', fromD: 'vom {d}', untilD: ' bis einschließlich {d}', noEnd: ', ohne Enddatum',
+      st_on: '✔ Wird auf der Website angezeigt – {r}.', st_off: 'Aus – das Pop-up wird nicht angezeigt.', st_planned: '⏳ Geplant – erscheint {r}.',
+      st_ended: 'Abgelaufen – das Enddatum ({d}) ist vorbei, das Pop-up erscheint nicht mehr.', st_error: '✖ Bitte korrigieren – so würde das Pop-up nicht erscheinen:',
+      empty: 'Noch kein Titel und kein Text.', noEn: 'Kein englischer Text – englische Besucher sehen den deutschen.',
+      hasEn: 'Es gibt schon einen englischen Text (unter „Text EN:“).', opened: '„{f}“ geöffnet.', liveOk: 'Aktueller Stand der Website geladen.',
+      liveFail: 'Konnte popup.txt nicht laden – bitte „Datei öffnen“ benutzen.', saved: 'popup.txt gespeichert – jetzt auf die Website laden (siehe Anleitung unten).',
+      copied: 'Text kopiert – bei GitHub einfügen.', restored: 'Ihr letzter Entwurf wurde wiederhergestellt.', askSave: 'Es gibt noch Fehler (siehe Vorschau). Trotzdem speichern?',
+      askLink: 'Adresse des Links (https://…):', askTel: 'Telefonnummer:', linkText: 'Linktext', listDemo: 'Punkt eins\nPunkt zwei', enDemo: 'Your notice in English.',
+      help1: 'So kommt der Hinweis auf die Website',
+      help1b: `<ol><li>Hier fertig schreiben und oben <b>Speichern</b> drücken – die Datei <code>popup.txt</code> wird heruntergeladen.</li>
+        <li><b>Über GitHub (empfohlen):</b> im Projekt die Datei <code>popup.txt</code> öffnen → Stift-Symbol (Bearbeiten) → alles markieren und durch den hier kopierten Text ersetzen (<b>Text kopieren</b>) → <b>Commit changes</b>. Nach etwa einer Minute ist der Hinweis online.</li>
+        <li><b>Oder über den Webhoster:</b> im Datei-Manager des Hosters die alte <code>popup.txt</code> durch die neue ersetzen.</li>
+        <li><b>Ausschalten:</b> „Pop-up anzeigen“ ausschalten (in der Datei: <code>Popup: nein</code>) und wieder hochladen. Mit „Bis“ geht er auch von selbst aus.</li></ol>`,
+      help2: 'Text gestalten (auch direkt in der Datei möglich)',
+      help2b: FMT_HELP + '<p>Fett, kursiv, unterstrichen, größer, kleiner · Farben rot, gold, grün, blau, grau oder jede Farbe · Link · Anrufen · Liste (Zeilen mit „- “) · leere Zeile = neuer Absatz. Ohne Markierung gelten Schrift und Farbe der Website; die Überschrift ist immer rot.</p>' },
+    en: { h1: 'Pop-up editor', open: 'Open file', live: 'Load current version', copy: 'Copy text', save: 'Save (popup.txt)',
+      tabWrite: 'Write', tabPreview: 'Preview', h2a: '1 · Settings', show: 'Show the pop-up on the website',
+      from: 'From (empty = right away)', until: 'Until (empty = no end)', titleDe: 'Title (German)', titleEn: 'Title (English, optional)',
+      repeat: 'How often?', repVisit: 'Once per visit', repAlways: 'On every page view', button: 'Button text (optional)',
+      h2b: '2 · Text (whole file – like Notepad)', list: '• List', link: 'Link', tel: 'Phone', addEn: '+ English',
+      bold: 'Bold (Ctrl+B)', italic: 'Italic (Ctrl+I)', underline: 'Underline (Ctrl+U)', bigger: 'Bigger', smaller: 'Smaller',
+      red: 'Red', gold: 'Gold', green: 'Green', blue: 'Blue', grey: 'Grey', custom: 'Own colour for the selected text',
+      h2c: '3 · Preview – how it looks on the website', pvDe: 'German text', pvEn: 'English text', bgRed: 'Red background', bgPaper: 'Paper background',
+      now: 'right away', fromD: 'from {d}', untilD: ' until {d} (inclusive)', noEnd: ', with no end date',
+      st_on: '✔ Showing on the website – {r}.', st_off: 'Off – the pop-up is not shown.', st_planned: '⏳ Scheduled – appears {r}.',
+      st_ended: 'Ended – the end date ({d}) has passed, the pop-up no longer appears.', st_error: '✖ Please fix – the pop-up would not appear like this:',
+      empty: 'No title and no text yet.', noEn: 'No English text – English visitors see the German one.',
+      hasEn: 'There is already an English text (under “Text EN:”).', opened: '“{f}” opened.', liveOk: 'Current version of the website loaded.',
+      liveFail: 'Could not load popup.txt – please use “Open file”.', saved: 'popup.txt saved – now upload it to the website (see instructions below).',
+      copied: 'Text copied – paste it on GitHub.', restored: 'Your last draft was restored.', askSave: 'There are still errors (see preview). Save anyway?',
+      askLink: 'Link address (https://…):', askTel: 'Phone number:', linkText: 'Link text', listDemo: 'Point one\nPoint two', enDemo: 'Your notice in English.',
+      help1: 'How the notice gets onto the website',
+      help1b: `<ol><li>Finish writing here and press <b>Save</b> at the top – the file <code>popup.txt</code> is downloaded.</li>
+        <li><b>Via GitHub (recommended):</b> open <code>popup.txt</code> in the project → pencil icon (edit) → select everything and replace it with the text copied here (<b>Copy text</b>) → <b>Commit changes</b>. About a minute later the notice is online.</li>
+        <li><b>Or via the web host:</b> in the host's file manager, replace the old <code>popup.txt</code> with the new one.</li>
+        <li><b>Switch off:</b> turn off “Show the pop-up” (in the file: <code>Popup: nein</code>) and upload again. With “Until” it also switches off by itself.</li></ol>`,
+      help2: 'Formatting the text (also works directly in the file)',
+      help2b: FMT_HELP + '<p>Bold, italic, underline, bigger, smaller · colours red, gold, green, blue, grey or any colour · link · phone call · list (lines starting with “- ”) · empty line = new paragraph. Without markup the website\'s font and colour apply; the title is always red.</p>' },
+    vi: { h1: 'Trình sửa pop-up', open: 'Mở tệp', live: 'Tải bản hiện tại', copy: 'Sao chép nội dung', save: 'Lưu (popup.txt)',
+      tabWrite: 'Soạn', tabPreview: 'Xem trước', h2a: '1 · Cài đặt', show: 'Hiện pop-up trên trang web',
+      from: 'Từ ngày (trống = ngay bây giờ)', until: 'Đến ngày (trống = không có ngày kết thúc)', titleDe: 'Tiêu đề (tiếng Đức)', titleEn: 'Tiêu đề (tiếng Anh, không bắt buộc)',
+      repeat: 'Hiện bao nhiêu lần?', repVisit: 'Một lần mỗi lượt truy cập', repAlways: 'Mỗi lần mở trang', button: 'Chữ trên nút (không bắt buộc)',
+      h2b: '2 · Nội dung (cả tệp – như Notepad)', list: '• Danh sách', link: 'Liên kết', tel: 'Điện thoại', addEn: '+ Tiếng Anh',
+      bold: 'Đậm (Ctrl+B)', italic: 'Nghiêng (Ctrl+I)', underline: 'Gạch dưới (Ctrl+U)', bigger: 'To hơn', smaller: 'Nhỏ hơn',
+      red: 'Đỏ', gold: 'Vàng', green: 'Xanh lá', blue: 'Xanh dương', grey: 'Xám', custom: 'Màu tự chọn cho chữ đang đánh dấu',
+      h2c: '3 · Xem trước – trên trang web sẽ trông như thế này', pvDe: 'Nội dung tiếng Đức', pvEn: 'Nội dung tiếng Anh', bgRed: 'Nền đỏ', bgPaper: 'Nền giấy',
+      now: 'ngay bây giờ', fromD: 'từ ngày {d}', untilD: ' đến hết ngày {d}', noEnd: ', không có ngày kết thúc',
+      st_on: '✔ Đang hiện trên trang web – {r}.', st_off: 'Tắt – pop-up không hiện.', st_planned: '⏳ Đã hẹn – sẽ hiện {r}.',
+      st_ended: 'Đã hết hạn – ngày kết thúc ({d}) đã qua, pop-up không còn hiện.', st_error: '✖ Cần sửa – nếu để vậy pop-up sẽ không hiện:',
+      empty: 'Chưa có tiêu đề và nội dung.', noEn: 'Chưa có nội dung tiếng Anh – khách nói tiếng Anh sẽ thấy bản tiếng Đức.',
+      hasEn: 'Đã có nội dung tiếng Anh (dưới “Text EN:”).', opened: 'Đã mở “{f}”.', liveOk: 'Đã tải bản hiện tại trên trang web.',
+      liveFail: 'Không tải được popup.txt – hãy dùng “Mở tệp”.', saved: 'Đã lưu popup.txt – bây giờ hãy tải lên trang web (xem hướng dẫn bên dưới).',
+      copied: 'Đã sao chép – dán vào GitHub.', restored: 'Bản nháp lần trước đã được khôi phục.', askSave: 'Vẫn còn lỗi (xem phần xem trước). Vẫn lưu?',
+      askLink: 'Địa chỉ liên kết (https://…):', askTel: 'Số điện thoại:', linkText: 'Chữ của liên kết', listDemo: 'Ý thứ nhất\nÝ thứ hai', enDemo: 'Your notice in English.',
+      help1: 'Cách đưa thông báo lên trang web',
+      help1b: `<ol><li>Soạn xong ở đây rồi bấm <b>Lưu</b> ở trên – tệp <code>popup.txt</code> sẽ được tải về máy.</li>
+        <li><b>Qua GitHub (nên dùng):</b> mở tệp <code>popup.txt</code> trong dự án → biểu tượng bút chì (sửa) → chọn hết và thay bằng nội dung đã sao chép ở đây (<b>Sao chép nội dung</b>) → <b>Commit changes</b>. Khoảng một phút sau thông báo sẽ hiện trên mạng.</li>
+        <li><b>Hoặc qua nhà cung cấp hosting:</b> trong trình quản lý tệp của hosting, thay tệp <code>popup.txt</code> cũ bằng tệp mới.</li>
+        <li><b>Tắt:</b> tắt “Hiện pop-up” (trong tệp: <code>Popup: nein</code>) rồi tải lên lại. Nếu điền “Đến ngày” thì thông báo cũng tự tắt.</li></ol>`,
+      help2: 'Định dạng chữ (cũng có thể viết thẳng trong tệp)',
+      help2b: FMT_HELP + '<p>Đậm, nghiêng, gạch dưới, to hơn, nhỏ hơn · màu đỏ, vàng, xanh lá, xanh dương, xám hoặc bất kỳ màu nào · liên kết · gọi điện · danh sách (dòng bắt đầu bằng “- ”) · dòng trống = đoạn mới. Không đánh dấu thì dùng phông chữ và màu của trang web; tiêu đề luôn màu đỏ.</p>' }
+  };
+  let ui = 'de';
+  try { ui = localStorage.getItem(UILANG) || (/^vi/i.test(navigator.language) ? 'vi' : /^de/i.test(navigator.language) ? 'de' : 'en'); } catch (e) {}
+  const t = (k, vars) => { let s = (I18N[ui] && I18N[ui][k]) || I18N.de[k] || k; for (const v in (vars || {})) s = s.replace('{' + v + '}', vars[v]); return s; };
+  function applyUi() {
+    document.documentElement.lang = ui;
+    $$('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+    $$('[data-t-html]').forEach(el => el.innerHTML = t(el.dataset.tHtml));
+    $$('[data-tt]').forEach(el => { el.title = t(el.dataset.tt); el.setAttribute('aria-label', t(el.dataset.tt)); });
+    $$('[data-ui]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ui === ui));
+    update();
+  }
+  $$('[data-ui]').forEach(b => b.onclick = () => { ui = b.dataset.ui; try { localStorage.setItem(UILANG, ui); } catch (e) {} applyUi(); });
+
+  /* ---------- header lines <-> setting fields ---------- */
+  const LABEL = { show: 'Popup', from: 'Von', until: 'Bis', repeat: 'Wiederholen', title: 'Titel', titleEn: 'Titel EN', button: 'Knopf' };
+  const ALIASES = { show: 'popup|pop-up|anzeigen|show', from: 'von|ab|from|start', until: 'bis|until|to|ende|end', repeat: 'wiederholen|repeat',
+                    title: 'titel|title|überschrift', titleEn: 'titel en|title en|titel-en|title-en', button: 'knopf|button' };
+  const iso2de = d => d ? d.split('-').reverse().join('.') : '';
+  function setLine(key, value) {
+    const lines = src.value.split('\n');
+    const textAt = lines.findIndex(l => /^\s*text\s*:/i.test(l));
+    const end = textAt < 0 ? lines.length : textAt;
+    const re = new RegExp('^\\s*(' + ALIASES[key] + ')\\s*:', 'i');
+    const i = lines.slice(0, end).findIndex(l => re.test(l));
+    const line = LABEL[key] + ': ' + value;
+    if (i >= 0) lines[i] = line;
+    else { let at = end; while (at > 0 && !lines[at - 1].trim()) at--; lines.splice(at, 0, line); }
+    src.value = lines.join('\n'); update();
+  }
+  $('#fShow').onchange = e => setLine('show', e.target.checked ? 'ja' : 'nein');
+  $('#fFrom').onchange = e => setLine('from', iso2de(e.target.value));
+  $('#fUntil').onchange = e => setLine('until', iso2de(e.target.value));
+  $('#fRepeat').onchange = e => setLine('repeat', e.target.value);
+  $('#fTitle').oninput = e => setLine('title', e.target.value);
+  $('#fTitleEn').oninput = e => setLine('titleEn', e.target.value);
+  $('#fButton').oninput = e => setLine('button', e.target.value);
+
+  /* ---------- toolbar: wrap the selection ---------- */
+  function wrap(before, after, placeholder) {
+    const s = src.selectionStart, e = src.selectionEnd, sel = src.value.slice(s, e) || placeholder || 'Text';
+    src.setRangeText(before + sel + after, s, e, 'end');
+    src.selectionStart = s + before.length; src.selectionEnd = s + before.length + sel.length;
+    src.focus(); update();
+  }
+  $$('[data-wrap]').forEach(b => b.onclick = () => { const [a, z] = b.dataset.wrap.split('|'); wrap(a, z); });
+  $('#customColor').onchange = e => wrap('<' + e.target.value + '>', '</#>');
+  $('#btnLink').onclick = () => { const u = prompt(t('askLink'), 'https://'); if (u) wrap('[', '](' + u.trim() + ')', t('linkText')); };
+  $('#btnTel').onclick = () => { const n = prompt(t('askTel'), '0511 98 45 76 82'); if (n) wrap('[', '](tel:' + n.replace(/[^\d+]/g, '').replace(/^0/, '+49') + ')', n); };
+  $('#btnList').onclick = () => {
+    const s = src.selectionStart, e = src.selectionEnd, txt = src.value.slice(s, e) || t('listDemo');
+    src.setRangeText(txt.split('\n').map(l => l.replace(/^\s*[-•*]?\s*/, '- ')).join('\n'), s, e, 'end'); src.focus(); update();
+  };
+  $('#btnEn').onclick = () => {
+    if (/^\s*text en\s*:/im.test(src.value)) return toast(t('hasEn'));
+    src.value = src.value.replace(/\s*$/, '') + '\n\nText EN:\n' + t('enDemo') + '\n'; update(); src.scrollTop = src.scrollHeight;
+  };
+  src.addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    const k = e.key.toLowerCase(), map = { b: ['**', '**'], i: ['*', '*'], u: ['__', '__'] };
+    if (map[k]) { e.preventDefault(); wrap(...map[k]); }
+  });
+
+  /* ---------- preview (same popup.js / popup.css / theme.css as the website) ---------- */
+  let lang = 'de';
+  const fmt = d => d ? d.split('-').reverse().join('.') : '';
+  function update() {
+    const c = K.parse(src.value), st = K.status(c);
+    $('#fShow').checked = c.show;
+    $('#fFrom').value = c.from || ''; $('#fUntil').value = c.until || '';
+    $('#fRepeat').value = c.repeat === 'always' ? 'jedes Mal' : 'einmal pro Besuch';
+    if (document.activeElement !== $('#fTitle')) $('#fTitle').value = c.title;
+    if (document.activeElement !== $('#fTitleEn')) $('#fTitleEn').value = c.titleEn;
+    if (document.activeElement !== $('#fButton')) $('#fButton').value = c.button;
+    const r = (c.from ? t('fromD', { d: fmt(c.from) }) : t('now')) + (c.until ? t('untilD', { d: fmt(c.until) }) : t('noEnd'));
+    $('#status').className = 'status ' + st; $('#status').textContent = t('st_' + st, { r, d: fmt(c.until) });
+    $('#msgs').innerHTML = '';
+    c.errors.forEach(x => { const li = document.createElement('li'); li.textContent = K.message(x, ui); $('#msgs').append(li); });
+    c.warnings.forEach(x => { const li = document.createElement('li'); li.className = 'warn'; li.textContent = K.message(x, ui); $('#msgs').append(li); });
+    const en = lang === 'en', pick = (a, b) => (en && b ? b : a);
+    const title = pick(c.title, c.titleEn), text = pick(c.text, c.textEn);
+    const stage = $('#stage'); stage.innerHTML = '';
+    if (!title && !text) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = t('empty'); stage.append(p); }
+    else {
+      const box = document.createElement('div'); box.className = 'pp'; box.lang = en ? 'en' : 'de';
+      box.innerHTML = '<div class="pp-card"><span class="pp-stamp" aria-hidden="true">告</span><button class="pp-x" type="button" tabindex="-1" aria-hidden="true">×</button>' +
+        '<h2 class="pp-title"></h2><div class="pp-body"></div><button class="pp-ok" type="button" tabindex="-1"></button></div>';
+      box.querySelector('.pp-title').textContent = title; box.querySelector('.pp-title').hidden = !title;
+      box.querySelector('.pp-body').innerHTML = K.render(text);
+      box.querySelector('.pp-ok').textContent = pick(c.button, c.buttonEn) || (en ? 'Got it' : 'Verstanden');
+      stage.append(box);
+      if (en && !c.textEn) { const p = document.createElement('p'); p.className = 'empty'; p.style.marginTop = '1rem'; p.textContent = t('noEn'); stage.append(p); }
+    }
+    try { localStorage.setItem(DRAFT, src.value); } catch (e) {}
+  }
+  src.addEventListener('input', update);
+  $$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; $$('[data-lang]').forEach(x => x.setAttribute('aria-pressed', x === b)); update(); });
+  $$('[data-bg]').forEach(b => b.onclick = () => { $('#stage').className = 'stage ' + b.dataset.bg; $$('[data-bg]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  $$('.tabs [data-tab]').forEach(b => b.onclick = () => { $('main').dataset.tab = b.dataset.tab; $$('.tabs [data-tab]').forEach(x => x.setAttribute('aria-selected', x === b)); });
+
+  /* ---------- open / load / save / copy ---------- */
+  function toast(m) { const el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('show'), 2800); }
+  $('#fileIn').onchange = async e => { const f = e.target.files[0]; if (!f) return; src.value = await f.text(); update(); toast(t('opened', { f: f.name })); e.target.value = ''; };
+  async function loadLive(quiet) {
+    try { const r = await fetch('../popup.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; src.value = await r.text(); update(); if (!quiet) toast(t('liveOk')); return true; }
+    catch (e) { if (!quiet) toast(t('liveFail')); return false; }
+  }
+  $('#loadLive').onclick = () => loadLive(false);
+  $('#save').onclick = () => {
+    if (K.parse(src.value).errors.length && !confirm(t('askSave'))) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([src.value.replace(/\r?\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' }));
+    a.download = 'popup.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast(t('saved'));
+  };
+  $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(src.value); } catch (e) { src.select(); document.execCommand('copy'); } toast(t('copied')); };
+
+  /* ---------- start: unsaved draft > file of the website > template ---------- */
+  const TEMPLATE = 'Popup: nein\nVon:\nBis:\nWiederholen: einmal pro Besuch\n\nTitel: Hinweis\nTitel EN:\n\nText:\nHier steht Ihr Hinweis.\n';
+  (async () => {
+    applyUi();
+    let draft = null; try { draft = localStorage.getItem(DRAFT); } catch (e) {}
+    if (draft) { src.value = draft; update(); toast(t('restored')); return; }
+    if (!(await loadLive(true))) { src.value = TEMPLATE; update(); }
+  })();
+})();
+</script>
+</body>
+</html>

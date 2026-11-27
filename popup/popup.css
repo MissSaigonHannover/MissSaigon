@@ -1,0 +1,36 @@
+/* Popup kit v1 – look of the pop-up. Every colour, font and size comes from a variable;
+   set them per site in theme.css (this file stays the same on every site). */
+.pp{
+  --pp-bg:#fffdf8; --pp-text:#2a2a2a; --pp-border:#c9a227; --pp-radius:18px;
+  --pp-title-font:Georgia,serif; --pp-title-color:#b3191c; --pp-title-size:2rem;
+  --pp-body-font:Georgia,serif; --pp-body-size:1.12rem;
+  --pp-button-bg:#b3191c; --pp-button-text:#fff; --pp-link:#b3191c;
+  --pp-stamp-bg:#b3191c; --pp-stamp-color:#f0c34a;
+  --pp-red:#b3191c; --pp-gold:#9a6b00; --pp-green:#2f6d55; --pp-blue:#1d4f8f; --pp-grey:#5e5e5e; --pp-black:#111;
+  border:0; padding:0; background:transparent; overflow:visible; max-width:min(560px,92vw); color:var(--pp-text);
+}
+.pp::backdrop{background:rgba(20,0,0,.6)}
+.pp[open]{animation:pp-in .4s cubic-bezier(.22,1,.36,1)}
+@keyframes pp-in{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.pp-card{position:relative;background:var(--pp-bg);border:3px solid var(--pp-border);border-radius:var(--pp-radius);
+  padding:2.6rem clamp(1.2rem,5vw,2.2rem) 2rem;text-align:center;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
+.pp-stamp{position:absolute;top:-34px;left:50%;translate:-50% 0;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;
+  background:var(--pp-stamp-bg);color:var(--pp-stamp-color);font:700 2rem/1 var(--pp-stamp-font,var(--pp-title-font));box-shadow:0 0 0 4px var(--pp-border)}
+.pp-x{position:absolute;top:.6rem;right:.6rem;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.06);
+  color:inherit;font-size:1.4rem;line-height:1;cursor:pointer}
+.pp-x:hover{background:rgba(0,0,0,.12)}
+.pp-title{font-family:var(--pp-title-font);font-size:var(--pp-title-size);line-height:1.15;color:var(--pp-title-color);margin:.3rem 2rem .7rem;font-weight:600}
+.pp-body{font-family:var(--pp-body-font);font-size:var(--pp-body-size);line-height:1.6;text-align:center}
+.pp-body p{margin:0 0 .9rem}
+.pp-body ul{display:inline-block;text-align:left;margin:0 0 .9rem;padding-left:1.3rem}
+.pp-body li{margin:.15rem 0}
+.pp-body a{color:var(--pp-link);font-weight:700}
+.pp-body .pp-big{font-size:1.35em;font-weight:700}
+.pp-body .pp-center{display:block;text-align:center}
+.pp-c-red{color:var(--pp-red)} .pp-c-gold{color:var(--pp-gold)} .pp-c-green{color:var(--pp-green)}
+.pp-c-blue{color:var(--pp-blue)} .pp-c-grey{color:var(--pp-grey)} .pp-c-black{color:var(--pp-black)}
+.pp-ok{margin-top:.6rem;min-height:48px;padding:.8rem 1.6rem;border:0;border-radius:4px;background:var(--pp-button-bg);color:var(--pp-button-text);
+  font:700 1.05rem var(--pp-body-font);cursor:pointer}
+.pp-ok:hover{filter:brightness(.92)}
+.pp :focus-visible{outline:3px solid var(--pp-title-color);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.pp[open]{animation:none}}

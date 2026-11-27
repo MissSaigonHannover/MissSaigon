@@ -1,0 +1,14 @@
+/* Popup kit – Miss Saigon theme (the only popup file that differs between sites). */
+@import url(../css/fonts.css?v=2);
+.pp{
+  --pp-bg:#fbf3e3 url(../assets/paper/paper-tile.jpg) 0 0/500px;
+  --pp-text:#2a1d18; --pp-border:#f0c34a; --pp-radius:20px;
+  --pp-title-font:'Fraunces','Book Antiqua','Palatino Linotype',Palatino,Georgia,serif; --pp-title-color:#b3191c; --pp-title-size:2.2rem;
+  --pp-body-font:'Book Antiqua','Palatino Linotype',Palatino,Georgia,serif; --pp-body-size:1.12rem;
+  --pp-button-bg:#b3191c; --pp-button-text:#fff; --pp-link:#b3191c;
+  --pp-stamp-bg:#b3191c; --pp-stamp-color:#f0c34a; --pp-stamp-font:'Miss Saigon Brush','LXGW WenKai TC',serif;
+  --pp-red:#b3191c; --pp-gold:#8a5a00; --pp-green:#2f6d55;
+}
+.pp-card{background:var(--pp-bg)}
+.pp-title{font-variation-settings:'SOFT' 100,'WONK' 1,'wght' 600}
+.pp::backdrop{background:rgba(40,0,0,.6);backdrop-filter:blur(3px)}

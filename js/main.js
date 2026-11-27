@@ -45,6 +45,7 @@ function status(now = berlinNow()) {
 function renderStatus() {
   const [cls, txt] = status(), el = $('#status');
   el.className = 'status ' + cls; el.lastElementChild.textContent = txt;
+  $$('.js-status').forEach(e => e.textContent = txt); // also under the hours in the hero (no room in the desktop header)
   // lunch card: say plainly whether there is lunch today; greyed out on weekends, closed days and after it ends
   const now = berlinNow(), n = now.getHours() * 60 + now.getMinutes(), L = S.lunch;
   const lunchDay = d => L.days.includes(d.getDay()) && dayHours(d);
@@ -258,7 +259,8 @@ $$('.chip[data-f]').forEach(b => b.addEventListener('click', () => {
 }));
 
 /* ---------- featured dishes rail ---------- */
-const FEATURED = ['42','V1','V5B','S10','11C','39A','V7','70B','24','11B','V6','90A','22','S2'];
+// 15 dishes: 14 (十四, sounds like 'certain death') and 4 are avoided on purpose
+const FEATURED = ['42','V1','V5B','S10','11C','39A','V7','70B','24','11B','V6','90A','22','S2','47'];
 const WASH = ['#f8de97','#efc9a0','#f4b9a6','#f6d98a','#f0c34a'];
 function renderRail() {
   $('#rail').innerHTML = FEATURED.map((nr, k) => {
@@ -288,7 +290,7 @@ if (!reduce) addEventListener('load', () => {
   }, 7000);
 });
 $$('.rail-nav button').forEach(b => b.addEventListener('click', () => {
-  const r = $('#rail'); r.scrollBy({ left: b.dataset.dir * r.clientWidth * .8, behavior: reduce ? 'auto' : 'smooth' });
+  const r = $('#rail'); r.scrollBy({ left: b.dataset.dir * r.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
 }));
 
 /* ---------- lightbox ---------- */
@@ -303,22 +305,6 @@ document.addEventListener('click', e => {
   lb.showModal();
 });
 $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
-
-/* ---------- notice pop-up ---------- */
-const N = S.notice;
-const noticeActive = () => { if (!N || !N.show) return false; const t = ymd(berlinNow()); return (!N.from || t >= N.from) && (!N.until || t <= N.until); };
-function openNotice() {
-  $('#noticeTitle').textContent = T(N.titleDe, N.titleEn);
-  $('#noticeText').textContent = T(N.textDe, N.textEn);
-  $('#notice').showModal();
-}
-if (noticeActive()) {
-  const key = 'ms-notice-' + N.from + N.titleDe;
-  $('#reopenNotice').hidden = false;
-  $('#reopenNotice').addEventListener('click', e => { e.preventDefault(); openNotice(); });
-  if (!safe(() => sessionStorage.getItem(key))) setTimeout(openNotice, 900);
-  $('#notice').addEventListener('close', () => safe(() => sessionStorage.setItem(key, '1')));
-}
 
 /* ---------- map (two-click, loads Google only after consent) ---------- */
 $('#loadMap').addEventListener('click', () => {
@@ -381,10 +367,9 @@ $$('a', nav).forEach(a => a.addEventListener('click', () => { nav.classList.remo
 const secObs = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
   $$('a', nav).forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
-  // chapter rail: 'gerichte' has no mark of its own, so the previous mark stays on
-  if (e.target.id !== 'gerichte') $$('.chapters a').forEach(a => a.getAttribute('href') === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  $$('.chapters a').forEach(a => a.getAttribute('href') === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
 }), { rootMargin: '-40% 0px -55% 0px' });
-['hero','gerichte','speisekarte','mittagstisch','besuch'].forEach(id => secObs.observe(document.getElementById(id)));
+['hero','gut-zu-wissen','gerichte','speisekarte','mittagstisch','besuch'].forEach(id => secObs.observe(document.getElementById(id)));
 
 /* back-to-top: only once the hero is out of view */
 const toTop = $('#toTop');

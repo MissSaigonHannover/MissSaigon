@@ -47,6 +47,30 @@
         ],
         "createdAt": "2026-11-27T13:53:50.036Z",
         "reason": "Claude: flagged shadow is --shadow rgba(30,0,0,.55) 0 14px 34px -14px, a near-black offset elevation shadow, not a coloured glow"
+      },
+      {
+        "rule": "overused-font",
+        "value": "fraunces",
+        "createdAt": "2026-11-27T14:48:40.053Z",
+        "reason": "Claude: picked as closest free Google Font to the flyer's Benguiat (owner asked for similarity + readability); side-by-side compared with Young Serif, Gloock, Rosarivo, Lora"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "404.html"
+        ],
+        "createdAt": "2026-11-27T14:51:01.496Z",
+        "reason": "Claude: same near-black offset card shadow (--shadow) as the legal pages, not a coloured glow"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "404.html"
+        ],
+        "createdAt": "2026-11-27T18:10:48.891Z",
+        "reason": "Claude (measured): p.small is #5e4b41 on the cream card #fbf3e3, about 7:1"
       }
     ]
   }

@@ -15,8 +15,10 @@ light (paper) / dark (red) mode.
 | `index.html` | The one page: header, hero, lunch band, dish rail, menu scroll, hours & directions, footer, dialogs, SVG sprite (icons, lantern, filters) |
 | `impressum.html`, `datenschutz.html` | Legal pages (German). Yellow `ph-fill` spans = owner data still missing. They follow the stored light/dark choice |
 | `css/style.css` | All styles; tokens at the top; light mode overrides in the `[data-theme=light]` block |
-| `css/fonts.css` | Benguiat, Miss Saigon Brush (Chinese only), LXGW WenKai TC fallback. No CDN fonts (GDPR) |
-| `js/site-config.js` | **Owner-editable**: pop-up notice, phone, address, opening hours, closed days |
+| `css/fonts.css` | Fraunces (self-hosted Google Font, OFL), Miss Saigon Brush (Chinese only), LXGW WenKai TC fallback. No CDN fonts (GDPR) |
+| `js/site-config.js` | **Owner-editable**: phone, address, opening hours, lunch, closed days |
+| `popup.txt` | **Owner-editable pop-up notice** (on/off, dates, title, text, DE/EN) – instructions inside in DE / EN / VI |
+| `popup/` | Reusable pop-up kit: `popup.js`, `popup.css`, `theme.css` (Miss Saigon look), `editor.html` (owner's editor with preview, DE/EN/VI), `popup.test.js`, `README.md` (how to reuse on other sites) |
 | `js/menu-data.js` | **The menu** (DE + EN): dishes, prices, tags, add-ons (`extras`), Chinese seal names (`zh`, traditional), list of dishes with photos (`PHOTOS`) |
 | `js/main.js` | Open-now status (Hannover time), menu scroll (pages, roll animation, swipe, search, filters), language, theme toggle, hero crossfade, notice, map consent, opening-hours self-check |
 | `RESTAURANT_INFO.md` | Questionnaire for the owner |
@@ -24,19 +26,21 @@ light (paper) / dark (red) mode.
 | `assets/paper/` | `paper-tile.jpg`, `paper-tile-dark.jpg` (owner's paper #03, tiling), `grain.jpg` / `grain-soft.jpg` (paper #11, red background), `ink-splash.webp` (alpha mask behind dish photos) |
 | `assets/otherImages/` | Gemini originals (`Gemini_Generated_Image_*.jpg`: ink-wash scenes and the 8 calligraphy sheets), cut-outs `ink-*.webp`, `ink-splash-source.webp` (owner's splash for the dish backgrounds) |
 | `assets/glyphs/` | 58 brush characters cut from the calligraphy sheets (`<hex>.webp`), source of Miss Saigon Brush |
-| `assets/fonts/` | `Benguiat-Book.woff`, `MissSaigonBrush.woff`, `LXGWWenKaiTC-zh.woff` |
-| `assets/pdf/` | Printed menus DE/EN for download |
+| `assets/fonts/` | `fraunces-{latin,latin-ext,vietnamese}.woff2` + `Fraunces-OFL.txt`, `MissSaigonBrush.woff`, `LXGWWenKaiTC-zh.woff` |
+| `assets/pdf/` | Menus DE/EN for download – **web copies** (pages rendered at 170 dpi, ~2.3 MB each). Print originals stay in `D:\SAI shiet\Miss Saigon\MissSaigon_PDFPrint\` |
 | `assets/logo.svg`, `assets/corner.svg` | Logo; lattice corner (vector from the flyer PDF) |
 | `tools/slice_glyphs.py`, `tools/build_font.py` | Rebuild Miss Saigon Brush from calligraphy sheets |
 | `js/ink-ripple.js` | Faint ink-wash ripple on click (canvas, no library) |
 | `PRODUCT.md` | Product facts for design work (impeccable `init`) |
 | `design/` | Xiaohongshu research notes, `direction-approved.md` (Style A chosen; drafts deleted after the comparison) |
-| `.htaccess` | Apache hosts: don't cache `site-config.js` |
+| `404.html` | "Page not found" in the site's style (GitHub Pages serves it automatically) |
+| `robots.txt`, `favicon.ico`, `apple-touch-icon.png` | Search engines; tab icon for old browsers; iPhone home-screen icon (180 px, from `assets/logo.svg`) |
+| `.htaccess` | Apache hosts: don't cache `site-config.js` | – ignored by GitHub Pages, kept for a later Apache/WordPress host |
 | `LICENSE-template.txt` | MIT licence of the 8b.com restaurant template the layout started from |
 
 ## Rules
 
-- **Fonts**: Latin text only in Benguiat and Book Antiqua (restaurant identity since day one).
+- **Fonts**: Latin text only in Fraunces (headings, replaces Benguiat – no web licence) and Book Antiqua (body).
   Chinese only in Miss Saigon Brush (LXGW WenKai TC as fallback), always **traditional** characters.
 - **AI-generated images**: sparingly, faint background atmosphere only, never noticeable, never
   over food. Sky/mountains/birds high, water/boats low. Real food photos everywhere else.
@@ -47,14 +51,16 @@ light (paper) / dark (red) mode.
   notice (all described in datenschutz.html).
 - **Accessibility**: `prefers-reduced-motion` respected; text contrast ≥ 4.5:1 in both modes;
   every control reachable by keyboard (menu scroll: arrow keys).
+- **Feng shui**: never 4 or 14 of anything on the page (see DESIGN.md §9).
 - **Check both modes** (light and dark) at 375 / 768 / 1440 px after every visual change.
 - **Git (owner's rule)**: write the commit message for the owner, but **never commit or push**, and
   **never add a Claude co-author / "Generated with" line**. The owner reviews and commits manually.
 
 ## Common tasks
 
-**Pop-up notice (closure etc.)** – in `js/site-config.js` set `notice.show: true`, dates and texts.
-After uploading, raise `?v=` on the `site-config.js` script tag in `index.html`.
+**Pop-up notice (closure etc.)** – edit `popup.txt` (`Popup: ja`, `Von`, `Bis`, `Titel`, `Text`) or open
+`popup/editor.html` for buttons and a live preview. No `?v=` bump needed. A closure also needs its dates in
+`closedDates` (site-config.js), otherwise the header says "open". Test: `node popup/popup.test.js`.
 
 **Change a dish or price** – edit the line in `js/menu-data.js`
 (`[Nr, Name DE, Name EN, Beschreibung DE, Description EN, Preis, Tags]`). Update the PDFs too.
@@ -89,13 +95,30 @@ stroked paths at x/y 31–68 pt), inlined as SVG data URI in `--fret` and `.page
   `style.css`, `main.js` and `ink-ripple.js` tags in `index.html` before uploading.
 - Console must be clean; it runs a small self-check of the opening-hours logic.
 
-## Open items
+## Publishing (German host, deployed from GitHub)
+
+Decided 2026-11-27: the site runs on a German web host (EU servers, data-processing contract),
+the code stays on GitHub (`MissSaigonHannover/MissSaigon`). `.github/workflows/deploy.yml` uploads
+every push to `main` over FTPS – only changed files; notes, `design/`, `tools/` and source images stay
+in GitHub.
+
+One-time setup:
+1. Order the hosting package and the .de domain; sign the data-processing contract (AV-Vertrag) in the
+   host's customer panel.
+2. In the host panel: create an FTP user for the web folder, switch on the free Let's Encrypt
+   certificate for the domain.
+3. On GitHub: Settings -> Secrets and variables -> Actions -> secrets `FTP_SERVER`, `FTP_USERNAME`,
+   `FTP_PASSWORD`; variable `DEPLOY_ENABLED` = `true` (optional `FTP_SERVER_DIR` if the web folder is
+   not the FTP root). Then Actions -> "Deploy website" -> Run workflow.
+4. Fill in Datenschutz §3 (host name + address, log retention) and the domain items below.
+
+
 
 - Impressum / Datenschutz placeholders: host, log retention, Datenschutz "Stand" date. USt-IdNr. / Wirtschafts-ID only if the owner has one.
-- Web-font licence for Benguiat (Bitstream / MyFonts).
 - Featured dish per category is "first dish with a photo" – replace with the owner's real
   recommendations once named (no "Empfehlung" label until then).
-- `og:image` in index.html is relative – make it absolute once the domain is known (social previews).
+- Once the domain is known: make `og:image` absolute, add `<link rel="canonical">`, a `sitemap.xml` and its line in `robots.txt`.
+- Datenschutz: hosting company (GitHub Pages = GitHub Inc., USA), log retention, "Stand" date.
 - Bún dishes are still spelled "Bun" (Phở is fixed) – ask the owner about Bún Gà, Bún Tôm, Bún Chả Lụa …
 - "Über uns" section waits for the owner's story.
 - Not yet tested: real iPhone/Safari, real Android phone, screen readers.
@@ -116,7 +139,7 @@ Before doing anything:
    and dark mode at 375 px, 768 px and 1440 px before changing anything.
 
 Hard rules (from the owner):
-- Latin text only in Benguiat (headings) and Book Antiqua (body). Chinese only in the site's own
+- Latin text only in Fraunces (headings) and Book Antiqua (body). Chinese only in the site's own
   "Miss Saigon Brush" font, always traditional characters.
 - AI-generated images only as faint background atmosphere, never noticeable, never over food;
   sky/mountains/birds high, water/boats low.

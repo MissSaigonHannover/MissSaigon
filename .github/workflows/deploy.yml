@@ -1,0 +1,44 @@
+# Deploy the website to the German web host on every push to main.
+# Setup (once, on GitHub): Settings -> Secrets and variables -> Actions
+#   Secrets:   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD   (from the host's customer panel)
+#   Variable:  DEPLOY_ENABLED = true                     (until then this workflow does nothing)
+# Uses FTPS (FTP over TLS), which every host in the comparison offers; only changed files are uploaded.
+name: Deploy website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Upload changed files (FTPS)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./
+          server-dir: ${{ vars.FTP_SERVER_DIR || './' }}
+          # project notes, design sources and tools stay in GitHub, not on the public server
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            .claude/**
+            .impeccable/**
+            design/**
+            tools/**
+            assets/glyphs/**
+            assets/otherImages/Gemini_Generated_Image_*
+            assets/otherImages/ink-splash-source.webp
+            **/*.md
+            popup/*.test.js

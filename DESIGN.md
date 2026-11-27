@@ -1,7 +1,7 @@
 # Miss Saigon – Design System
 
 The website follows the restaurant's printed menu flyer: deep red and gold, cream paper, the
-lattice corner, Benguiat headings. Chinese flair (国风 / 新中式) is a finishing layer, never the
+lattice corner, soft Art-Nouveau serif headings (Fraunces). Chinese flair (国风 / 新中式) is a finishing layer, never the
 subject. **The food is the hero.**
 
 How the site is built and run: see [PROJECT.md](PROJECT.md). Owner facts: [RESTAURANT_INFO.md](RESTAURANT_INFO.md).
@@ -57,18 +57,18 @@ Rules:
 
 ## 3. Typography
 
-The restaurant's identity fonts for Latin text, since day one. **No other Latin font, ever.**
+Latin text uses exactly two fonts. **No other Latin font.** (Benguiat from the flyer was replaced by Fraunces on 2026-11-27 – licence.)
 
 | Font | Use | File / source |
 |---|---|---|
-| **Benguiat** (`--serif`) | Headings, dish names, prices, numbers | `assets/fonts/Benguiat-Book.woff` (owner's Bitstream file – needs a web-font licence before going live) |
+| **Fraunces** (`--serif`) | Headings, dish names, prices, numbers | `assets/fonts/fraunces-*.woff2` (Google Fonts, SIL OFL – `Fraunces-OFL.txt`), self-hosted. Axes `SOFT 100`, `WONK 1`, one weight **600** (set on `html`). Replaces the flyer's Benguiat, which had no web licence; closest free match in shape (soft Art-Nouveau, large x-height) |
 | **Book Antiqua** (`--sans`) | Body text, buttons, labels | Not embedded (Monotype licence); falls back to Palatino Linotype / Palatino |
 | **Miss Saigon Brush** | **Chinese characters only** – seals, cover column, page numbers, hero seal, lantern 福, pop-up stamp 告 | `assets/fonts/MissSaigonBrush.woff` – the site's own font: 58 traditional characters drawn by Gemini in one brush hand, traced to outlines (`tools/`). `unicode-range` CJK only |
 | LXGW WenKai TC | Fallback for a Chinese character not yet in Miss Saigon Brush | `assets/fonts/LXGWWenKaiTC-zh.woff` (only downloads if needed) |
 
 - Chinese is always **traditional** (西貢小姐, 菜譜, 脆皮鴨 …) to match the restaurant name.
   Zhi Mang Xing / Ma Shan Zheng were rejected: simplified only.
-- Vietnamese **ở** (Phở) is missing from Benguiat and Book Antiqua → falls back to Palatino Linotype.
+- Vietnamese **ở** (Phở) is in Fraunces (Vietnamese subset); Book Antiqua lacks it → Palatino Linotype.
 - Small-caps labels: Book Antiqua 700, at least `.85rem`, letter-spacing `.06–.12em`, uppercase.
 - **Readable for older guests**: body 17px; dish descriptions, notes and small print at least
   16–17px; nothing a guest must read below 14px; tap targets ≥ 40px (44px for the main ones).
@@ -120,11 +120,11 @@ The restaurant's identity fonts for Latin text, since day one. **No other Latin 
 | **Menu scroll** | Wooden rods with gold caps, red silk mount. Desktop: handscroll, 2 pages. Phone: hanging scroll, 1 page. Cover = contents + vertical 西貢小姐 · 菜譜 · 請慢用 (horizontal row on phones) |
 | Category page | Seal + title + other-language subtitle (small caps) + gold divider + note + photo card + add-ons box + dish rows; page number 第X頁 + digit |
 | Photo card `.feat` | First dish with a photo per category; double gold frame, cut corners, ink splash behind the plate |
-| Add-ons box `.extras` | Red border, one line per extra, `+x,xx €` in red Benguiat |
+| Add-ons box `.extras` | Red border, one line per extra, `+x,xx €` in red Fraunces |
 | Dish row | Number · name + tag icons + photo thumb · price; description below. **Hover/focus: light red tint + 3px red bar left.** Phone: number above name |
 | Search + filters | Search field, chips (Vegetarisch, Tofu, Garnelen, Scharf, Mit Foto), category bar with faded edges |
 | Panels | Cream paper, lattice corner: opening hours (today highlighted), phone, address (map loads only on click) |
-| Notice pop-up | Cream card, red stamp 告, once per session while active |
+| Notice pop-up | Popup kit (`popup/`): cream paper card, gold border, red seal 告, title in Fraunces red, body in Book Antiqua, red button; once per visit while active (owner file `popup.txt`) |
 | Gut zu wissen | Three boxes under the hero: pre-order by phone (10–15 min), no delivery, cash only. Two-tone line icons (lines in text colour, details in gold/red): phone + sound waves (Lucide), crossed-out delivery scooter and cash-over-hand with € (redrawn after Magnific / Flaticon, credited in the Impressum). Each moves once when the strip appears and on hover: ring, ride-in + strike, notes drop + € pulse |
 | Lunch card | Title + today's state; Wann / Preis / Inklusive blocks; greyed (not see-through) on days without lunch |
 | Icons | Line icons only, round caps, never filled shapes. Lucide (ISC) where it has one; anything taken from Flaticon must be credited in the Impressum |
@@ -157,3 +157,17 @@ brush stroke on every heading, pill buttons, falling petals, giant faded charact
 sections, pulsing dots, invented maps, blurred reveals, marketing slogans, stretched paper,
 full-screen blend layers, any other Latin font, simplified Chinese, AI images a visitor would
 notice, ink elements cut off at random edges or over the food, cream/white hover text on paper.
+
+## 9. Feng shui (owner, 2026-11-27)
+
+- **Numbers**: never show 4 of anything or 14 (四 sounds like 死; 十四 like "certain death").
+  Counts on the page: nav 5, chapter rail 5 (首 午 品 菜 訪), hero dishes 5, featured dishes 15
+  (5 / 3 / 3 per view), filter chips 5, "Gut zu wissen" 3, lunch facts 3, thumb bar 3. Check any new
+  list against this rule. Prices and dish numbers are facts and are never changed for this.
+- **Five elements**: Fire (red) leads – it suits a kitchen and fame. Earth (cream paper, gold) is fed
+  by Fire and steadies it. Metal (gold lines, round plates) for clarity. Wood (jade green of the
+  vegetarian marks, plum branch) feeds Fire – keep these small touches. Water (dark ink, lake & boat)
+  puts out Fire – only faint, low on the page.
+- **Yin / yang**: light paper (yin) and red (yang) modes; both complete, neither an afterthought.
+- **Qi flow**: one clear path from the hero (bright, open "entrance") to info, lunch, dishes, menu,
+  visit. No clutter, nothing blocks the main buttons; ornaments stay in corners and margins.

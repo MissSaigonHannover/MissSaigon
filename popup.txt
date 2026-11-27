@@ -1,0 +1,51 @@
+# ===================== POP-UP-HINWEIS · POP-UP NOTICE · THÔNG BÁO POP-UP =====================
+#
+# DEUTSCH
+#   1. Hinter "Popup:" ja oder nein schreiben.  ja = Hinweis erscheint,  nein = aus.
+#   2. Von / Bis: an welchen Tagen er erscheint (TT.MM.JJJJ). Leer lassen = sofort / ohne Ende.
+#      Tipp: Urlaub schon vorher eintragen – der Hinweis geht von selbst an und aus.
+#   3. Titel und Text ändern, speichern, hochladen. Einfacher mit Vorschau: popup/editor.html
+#
+# ENGLISH
+#   1. After "Popup:" write ja (yes) or nein (no).  ja = the notice shows,  nein = off.
+#   2. Von (from) / Bis (until): the days it shows (DD.MM.YYYY). Empty = right away / no end.
+#      Tip: enter a holiday in advance – the notice switches itself on and off.
+#   3. Change Titel (title) and Text, save, upload. Easier, with preview: popup/editor.html
+#
+# TIẾNG VIỆT
+#   1. Sau "Popup:" viết ja (có) hoặc nein (không).  ja = thông báo hiện,  nein = tắt.
+#   2. Von (từ ngày) / Bis (đến ngày): những ngày thông báo hiện (NN.TT.NNNN). Để trống = hiện ngay / không có ngày kết thúc.
+#      Mẹo: ghi ngày nghỉ trước – thông báo sẽ tự bật và tự tắt.
+#   3. Sửa Titel (tiêu đề) và Text (nội dung), lưu, tải lên. Dễ hơn, có xem trước: popup/editor.html
+#
+# Text gestalten · Formatting · Định dạng chữ:
+#   **fett / bold / đậm**   *kursiv / italic / nghiêng*   __unterstrichen / underline / gạch dưới__
+#   <groß>…</groß> = größer / bigger / to hơn          <klein>…</klein> = kleiner / smaller / nhỏ hơn
+#   <rot>…</rot>  <gold>…</gold>  <grün>…</grün>  <blau>…</blau>  <grau>…</grau>   oder/or/hoặc  <#b3191c>…</#>
+#   [Speisekarte](https://www.beispiel.de)      [0511 – 98 45 76 82](tel:+4951198457682)
+#   - Liste / list / danh sách      leere Zeile = neuer Absatz / empty line = new paragraph / dòng trống = đoạn mới
+#   Text EN: = englischer Text (optional) / English text (optional) / nội dung tiếng Anh (không bắt buộc)
+#
+# Zeilen mit # erscheinen nie auf der Website · Lines starting with # never appear on the website ·
+# Dòng bắt đầu bằng # không bao giờ hiện trên trang web.
+# ================================================================================================
+
+Popup: nein
+Von: 24.12.2026
+Bis: 26.12.2026
+Wiederholen: einmal pro Besuch
+
+Titel: Betriebsferien
+Titel EN: Holiday closure
+
+Text:
+Vom **24.12. bis 26.12.** bleibt unser Restaurant geschlossen.
+Ab dem **27.12.** sind wir wieder wie gewohnt für Sie da.
+
+<rot>Wir wünschen frohe Feiertage!</rot>
+
+Text EN:
+Our restaurant is closed from **24 to 26 December**.
+From **27 December** we are open as usual.
+
+<rot>Happy holidays!</rot>

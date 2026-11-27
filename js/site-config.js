@@ -7,21 +7,7 @@
    ================================================================ */
 window.SITE = {
 
-  /* ---------- POP-UP NOTICE (Hinweis vom Inhaber) ----------
-     show: true  = pop-up is on,  false = off.
-     from / until: the pop-up only appears between these dates (YYYY-MM-DD).
-     Leave from/until empty ("") to show it whenever show is true.
-     CLOSED on those days? Also add each date to closedDates at the bottom,
-     otherwise the header still says "Jetzt geöffnet".                      */
-  notice: {
-    show: false,
-    from: "2026-12-24",
-    until: "2026-12-27",
-    titleDe: "Betriebsferien",
-    textDe: "Vom 24.12. bis 26.12. bleibt unser Restaurant geschlossen. Ab dem 27.12. sind wir wieder wie gewohnt für Sie da. Wir wünschen frohe Feiertage!",
-    titleEn: "Holiday closure",
-    textEn: "Our restaurant is closed from 24 to 26 December. From 27 December we are open as usual. Happy holidays!"
-  },
+  /* POP-UP NOTICE: now in popup.txt (or open popup/editor.html) */
 
   /* ---------- CONTACT ---------- */
   phoneDisplay: "0511 – 98 45 76 82",
