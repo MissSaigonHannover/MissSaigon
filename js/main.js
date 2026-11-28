@@ -111,12 +111,26 @@ function rowHTML(i) {
     <span class="pr">${price}</span>${desc ? `<p>${descHTML(desc)}</p>` : ''}</li>`;
 }
 function cpHTML(i) {
-  return i.nr === '+' ? '' : `<button class="cp" type="button" aria-label="${T('Kopieren', 'Copy')}: ${esc(i.nr)} ${esc(T(i.de, i.en))}"><svg class="li li-copy" viewBox="0 0 24 24" aria-hidden="true"><rect class="front" width="14" height="14" x="8" y="8" rx="2"/><path class="back" d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/><path class="tick" d="m11 15 3 3 6-6"/></svg></button>`;
+  return i.nr === '+' ? '' : `<button class="cp" type="button" aria-label="${T('Kopieren', 'Copy')}: ${esc(i.nr)} ${esc(T(i.de, i.en))}"><svg class="li li-copy" viewBox="0 0 24 24" aria-hidden="true"><rect class="front" width="14" height="14" x="8" y="8" rx="2"/><path class="back" d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/><path class="tick" d="M20 6 9 17l-5-5"/></svg></button>`;
 }
 
 /* ---------- flip-book ---------- */
 const spread = $('#spread'), book = $('#book');
-const isSpread = () => matchMedia('(min-width: 981px)').matches;
+const perView = () => matchMedia('(min-width: 1600px)').matches ? 3 : matchMedia('(min-width: 981px)').matches ? 2 : 1;
+const isSpread = () => perView() > 1;
+// desktop pages are cut to fit the screen height, so reading a page never needs scrolling
+let pageH = 0; // desktop: every page of the book has this height, so the scroll keeps one size while turning
+const pageMax = () => pageH || Math.max(520, innerHeight - 250);
+let measure; // hidden page used to measure how many dishes fit
+function measureH(p) {
+  if (!measure) { measure = document.createElement('div'); measure.className = 'spread measure'; measure.setAttribute('aria-hidden', 'true'); book.appendChild(measure); }
+  const cs = getComputedStyle(spread);
+  measure.style.width = (spread.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / perView() + 'px';
+  measure.innerHTML = pageHTML(p, 0, 'left');
+  return measure.firstElementChild.offsetHeight;
+}
+const fits = p => measureH(p) <= pageMax();
+const split = (list, n) => Array.from({ length: n }, (_, k) => list.slice(Math.round(k * list.length / n), Math.round((k + 1) * list.length / n)));
 let pages = [], idx = 0, busy = false;
 
 function buildPages() {
@@ -124,6 +138,8 @@ function buildPages() {
   const match = i => [...filters].every(f => f === 'p' ? i.photo : i.tags.has(f)) &&
     (!q || norm([i.nr, i.de, i.en, i.dde, i.den].join(' ')).includes(q));
   pages = searching ? [] : [{ cover: true }];
+  pageH = 0;
+  if (isSpread()) pageH = Math.max(pageMax(), measureH({ cover: true }));
   found = searching ? items.filter(match).length : -1;
   MENU.forEach(c => {
     let list = items.filter(i => i.cat === c.id && match(i));
@@ -131,52 +147,89 @@ function buildPages() {
     // the first dish with a photo opens the category as a large framed card
     const feat = searching ? null : list.find(i => i.photo);
     if (feat) list = list.filter(i => i !== feat);
-    // greedy fill: a row with description takes more room; note, add-ons and the photo card eat space on the first page
-    const chunks = [[]]; let w = (T(c.noteDe, c.noteEn) ? 2 : 0) + (c.extras ? 1.5 + c.extras.length * .8 : 0) + (feat ? 5 : 0);
-    list.forEach(i => {
-      const iw = 1 + ((T(i.dde, i.den).length > 60) ? 1.15 : T(i.dde, i.den) ? .6 : 0); // descriptions are 17px now
-      // phones: one long page per category (scrolling beats turning); desktop: fill the paper page
-      if (isSpread() && w + iw > 17 && chunks.at(-1).length) { chunks.push([]); w = 0; }
-      chunks.at(-1).push(i); w += iw;
-    });
-    if (chunks.length > 1 && chunks.at(-1).length <= 2) chunks.at(-2).push(...chunks.pop()); // no page with only one or two dishes
-    // a category with an even number of pages starts on a left page, so its pages face each other on one spread
-    if (isSpread() && chunks.length % 2 === 0 && pages.length % 2 === 1) pages.push({ blank: true });
+    // phones: one long page per category (scrolling beats turning); desktop: fill each page up to the screen height
+    let chunks = [list];
+    if (isSpread()) {
+      chunks = [[]];
+      list.forEach(i => {
+        const cur = chunks.at(-1); cur.push(i);
+        if (cur.length > 1 && !fits({ cat: c, items: cur, part: chunks.length, parts: 2, feat: chunks.length === 1 ? feat : null })) { cur.pop(); chunks.push([i]); }
+      });
+      // no lonely last page with one or two dishes: share the last two pages evenly
+      if (chunks.length > 1 && chunks.at(-1).length <= 2) { const two = split([...chunks.at(-2), ...chunks.pop()], 2); chunks.splice(-1, 1, ...two); }
+      // a category that fits in one view starts at a view's first page, so all its pages are seen together.
+      // The gap is filled by spreading the category before it over more pages; never with empty pages.
+      const pv = perView(), pos = pages.length % pv;
+      if (chunks.length <= pv && pos && pos + chunks.length > pv) {
+        const gap = pv - pos, prev = pages.at(-1), first = prev?.cat ? pages.findIndex(x => x.cat === prev.cat) : -1;
+        const items = first >= 0 ? pages.slice(first).flatMap(x => x.items) : [];
+        const n = first >= 0 ? pages.length - first + gap : 0;
+        if (first >= pages.length - pos && items.length >= 2 * n) {
+          const pf = pages[first].feat;
+          pages.splice(first);
+          split(items, n).forEach((part, k) => pages.push({ cat: prev.cat, items: part, part: k + 1, parts: n, feat: k ? null : pf }));
+        } // too small to spread out: no blank pages, the next category just continues on the next page
+      }
+    }
     chunks.forEach((part, k) => pages.push({ cat: c, items: part, part: k + 1, parts: chunks.length, feat: k ? null : feat }));
   });
+  if (isSpread()) pageH = Math.max(pageH, ...pages.map(measureH));
+  book.style.setProperty('--page-h', isSpread() ? pageH + 'px' : '');
 }
 const CN = '〇一二三四五六七八九';
-// printed page numbers skip 4 and 14 (四 / 十四 sound like death), like floor numbers in Chinese buildings
-const PN = i => { let n = 0; for (let c = -1; c < i;) { n++; if (n !== 4 && n !== 14) c++; } return n; };
+// printed page numbers skip every number with a 4 (四 sounds like 死, death: 4, 14, 24, 44 …), like floors in Chinese buildings
+const PN = i => { let n = 0; for (let c = -1; c < i;) { n++; if (!String(n).includes('4')) c++; } return n; };
+console.assert([0, 2, 3, 12, 22].map(PN).join() === '1,3,5,15,26', 'PN skips numbers with a 4');
 const cn = n => n < 10 ? CN[n] : (n >= 20 ? CN[Math.floor(n / 10)] : '') + '十' + (n % 10 ? CN[n % 10] : '');
 function pageHTML(p, n, side) {
   if (!p || p.blank) return `<div class="page ${side} blank"></div>`;
-  const folio = `<span class="folio">第${cn(PN(n))}頁<small>${PN(n)}</small></span>`;
+  const folio = folioHTML(n);
   if (p.cover) {
     const toc = pages.filter(x => x.part === 1).map(x => `<li class="row" style="grid-template-columns:1fr auto"><h4><button type="button" class="toc" data-goto="${x.cat.id}" style="all:unset;cursor:pointer">${esc(T(x.cat.de, x.cat.en))}</button></h4><span class="pr" style="font-family:var(--sans);font-size:1rem">${T('S.', 'p.')} ${PN(pages.indexOf(x))}</span></li>`).join('');
     return `<div class="page ${side} cover-page"><div class="cover"><div><div class="pg-h"><h3>${T('Speisekarte', 'Menu')}</h3><span class="cont">${T('gültig ab Dez. 2026', 'valid from Dec 2026')}</span></div>
       <p class="pg-note">${T('Inhalt – tippen Sie auf eine Kategorie.', 'Contents – tap a category.')}</p><ul class="rows">${toc}</ul></div>
       <div class="cover-v" lang="zh" aria-hidden="true">西貢小姐<small>菜譜</small><span class="stamp">請慢用</span></div></div>${folio}</div>`;
   }
+  return `<div class="page ${side}">${pageHead(p)}${pageBody(p)}${folio}</div>`;
+}
+// category heading; a page that continues a category from the previous view says so (no "1 / 4" counters: feng shui)
+function pageHead(p) {
+  const c = p.cat;
+  return `<div class="pg-h"><span class="seal-c" lang="zh" aria-hidden="true">${c.zh.length === 4 ? esc(c.zh.slice(0, 2)) + '<br>' + esc(c.zh.slice(2)) : esc(c.zh)}</span><div><h3>${esc(T(c.de, c.en))}</h3>${c.en !== c.de ? `<p class="pg-sub" lang="${T('en', 'de')}">${esc(T(c.en, c.de))}</p>` : ''}</div>${p.part > 1 ? `<span class="cont">${T('Fortsetzung', 'continued')}</span>` : ''}</div>
+    <div class="orn" aria-hidden="true"><span></span><i></i><span></span></div>`;
+}
+function pageBody(p) {
   const c = p.cat, note = p.part === 1 ? T(c.noteDe, c.noteEn) : '';
   const extras = p.part === 1 && c.extras ? `<div class="extras"><h4>${T('Extras & Aufpreise', 'Add-ons')}</h4><ul>${c.extras.map(([de, en, pr]) => `<li><span>${esc(T(de, en))}</span><b>+${pr} €</b></li>`).join('')}</ul></div>` : '';
   const f = p.feat;
   const feat = f ? `<figure class="feat" data-nr="${esc(f.nr)}"><button class="feat-img" type="button" data-photo="${esc(f.photo)}" aria-label="${T('Foto ansehen', 'View photo')}: ${esc(T(f.de, f.en))}"><img src="${FOOD(esc(f.photo))}" alt="" loading="lazy"></button>
     <figcaption><span class="feat-no">${esc(f.nr)}</span><h4>${esc(T(f.de, f.en))}</h4>${f.en !== f.de ? `<small lang="${T('en', 'de')}">${esc(T(f.en, f.de))}</small>` : ''}${T(f.dde, f.den) ? `<p>${esc(T(f.dde, f.den))}</p>` : ''}<b class="pr">${fmt(f.price)}</b>${cpHTML(f)}</figcaption></figure>` : '';
-  const orn = '<div class="orn" aria-hidden="true"><span></span><i></i><span></span></div>';
-  return `<div class="page ${side}"><div class="pg-h"><span class="seal-c" lang="zh" aria-hidden="true">${c.zh.length === 4 ? esc(c.zh.slice(0, 2)) + '<br>' + esc(c.zh.slice(2)) : esc(c.zh)}</span><div><h3>${esc(T(c.de, c.en))}</h3>${c.en !== c.de ? `<p class="pg-sub" lang="${T('en', 'de')}">${esc(T(c.en, c.de))}</p>` : ''}</div>${p.parts > 1 ? `<span class="cont">${p.part} / ${p.parts}</span>` : ''}</div>
-    ${orn}${note ? `<p class="pg-note">${esc(note)}</p>` : ''}${feat}${extras}<ul class="rows">${p.items.map(rowHTML).join('')}</ul>${folio}</div>`;
+  return `${note ? `<p class="pg-note">${esc(note)}</p>` : ''}${feat}${extras}<ul class="rows">${p.items.map(rowHTML).join('')}</ul>`;
+}
+const folioHTML = n => `<span class="folio">第${cn(PN(n))}頁<small>${PN(n)}</small></span>`;
+// pages of one category side by side in a view read as one big page: one heading across, dish columns below
+function groupHTML(ps, n0, start, pv) {
+  const span = ps.length, bx = pv === span ? 0 : start / (pv - span) * 100;
+  const cnr = (start === 0 ? '<i class="cnr tl"></i><i class="cnr bl"></i>' : '') + (start + span === pv ? '<i class="cnr tr"></i><i class="cnr br"></i>' : '');
+  return `<div class="page group" style="grid-column:span ${span};--span:${span};--bx:${bx}%">${cnr}${pageHead(ps[0])}<div class="cols">${ps.map((p, j) => `<div class="col">${pageBody(p)}${folioHTML(n0 + j)}</div>`).join('')}</div></div>`;
 }
 function renderBook() {
   if (!pages.length) {
     spread.innerHTML = `<div class="page left empty" style="grid-column:1/-1">${T('Nichts gefunden – versuchen Sie ein anderes Wort oder schalten Sie einen Filter aus.', 'Nothing found – try another word or turn off a filter.')}</div>`;
     $('#pageInfo').textContent = ''; updateNav(); return;
   }
-  const two = isSpread();
-  if (two) idx -= idx % 2;
-  spread.innerHTML = pageHTML(pages[idx], idx, 'left') + (two ? pageHTML(pages[idx + 1], idx + 1, 'right') : '');
-  const last = two ? Math.min(idx + 2, pages.length) : idx + 1;
-  $('#pageInfo').textContent = T('Seite ', 'Page ') + PN(idx) + (two && last > idx + 1 ? '–' + PN(last - 1) : '') + T(' von ', ' of ') + PN(pages.length - 1);
+  const pv = perView();
+  idx -= idx % pv;
+  let html = '';
+  for (let k = 0; k < pv;) {
+    const p = pages[idx + k]; let span = 1;
+    while (p?.cat && k + span < pv && pages[idx + k + span]?.cat === p.cat) span++;
+    html += span > 1 ? groupHTML(pages.slice(idx + k, idx + k + span), idx + k, k, pv) : pageHTML(p, idx + k, k === 0 ? 'left' : k === pv - 1 ? 'right' : 'mid');
+    k += span;
+  }
+  spread.innerHTML = html;
+  const last = Math.min(idx + pv, pages.length);
+  $('#pageInfo').textContent = T('Seite ', 'Page ') + PN(idx) + (last > idx + 1 ? '–' + PN(last - 1) : '') + T(' von ', ' of ') + PN(pages.length - 1);
   const shown = new Set(pages.slice(idx, last).map(p => p.cat?.id));
   $$('#cats button').forEach(b => {
     const on = shown.has(b.dataset.goto);
@@ -186,7 +239,7 @@ function renderBook() {
   updateNav();
 }
 function updateNav() {
-  const step = isSpread() ? 2 : 1, atEnd = idx + step >= pages.length;
+  const atEnd = idx + perView() >= pages.length;
   $('#prevPage').disabled = idx === 0;
   $('#nextPage').disabled = atEnd || !pages.length;
 }
@@ -201,18 +254,27 @@ function rebuild(keepIdx) {
 
 // roll the scroll up onto its first rod (right-to-left on desktop, bottom-to-top on phones) or unroll it again
 function roll(open, duration) {
-  const two = isSpread(), rb = $$('.rod', book)[1];
-  const shut = two ? { clip: 'inset(0 100% 0 0)', b: `translateX(${-spread.offsetWidth}px)` }
-                   : { clip: 'inset(0 0 100% 0)', b: `translateY(${-spread.offsetHeight}px)` };
-  const wide = { clip: 'inset(0 0 0 0)', b: 'none' };
-  const [f, t] = open ? [shut, wide] : [wide, shut];
-  // rolling up eases in and out (no hard stop before it reverses); unrolling glides out
-  const opt = { duration, easing: open ? 'cubic-bezier(.22,1,.36,1)' : 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' };
-  const anims = [spread.animate([{ clipPath: f.clip }, { clipPath: t.clip }], opt), rb.animate([{ transform: f.b }, { transform: t.b }], opt)];
-  return Promise.all(anims.map(a => a.finished)).then(() => { if (open) [spread, rb].forEach(el => el.getAnimations().forEach(a => a.cancel())); });
+  const two = isSpread(), rb = $$('.rod', book)[1], size = two ? spread.offsetWidth : spread.offsetHeight;
+  // unrolling glides out (ease-out), rolling up eases in and out
+  const ease = open ? p => 1 - (1 - p) ** 4 : p => p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
+  const set = shut => { // shut 0 = open, 1 = rolled up onto the first rod
+    // the clip reaches past the paper on the fixed sides, so the drop shadow under the scroll stays while it rolls
+    spread.style.clipPath = two ? `inset(-30px ${shut * 100}% -80px -30px)` : `inset(-30px -30px ${shut * 100}% -30px)`;
+    rb.style.transform = shut ? (two ? `translateX(${-shut * size}px)` : `translateY(${-shut * size}px)`) : '';
+  };
+  return new Promise(done => {
+    if (!duration) { set(open ? 0 : 1); return done(); }
+    const t0 = performance.now();
+    const frame = now => {
+      const p = Math.min(1, (now - t0) / duration), e = ease(p);
+      set(open ? 1 - e : e);
+      if (p < 1) requestAnimationFrame(frame); else { if (open) spread.style.clipPath = ''; done(); }
+    };
+    requestAnimationFrame(frame);
+  });
 }
 async function turnTo(target) {
-  const two = isSpread(); if (two) target -= target % 2;
+  const two = isSpread(); target -= target % perView();
   if (busy || target === idx || target < 0 || target >= pages.length) return;
   // bring the top of the scroll back under the header, so a long page never leaves you at its bottom
   const y = book.getBoundingClientRect().top + scrollY - $('#top').offsetHeight - 8;
@@ -234,7 +296,7 @@ if (!reduce) {
     roll(true, isSpread() ? 1600 : 800).finally(() => { busy = false; unrolled = true; book.classList.remove('rolling'); });
   }, { threshold: .2 }).observe(book);
 }
-const step = () => isSpread() ? 2 : 1;
+const step = () => perView();
 $('#nextPage').onclick = () => turnTo(idx + step());
 $('#prevPage').onclick = () => turnTo(idx - step());
 book.addEventListener('keydown', e => {
@@ -269,8 +331,13 @@ document.addEventListener('click', e => {
   if (g.tagName === 'A') { if (query || filters.size) { query = ''; $('#q').value = ''; filters.clear(); $$('.chip').forEach(c => c.setAttribute('aria-pressed', false)); rebuild(); } }
   gotoCat(g.dataset.goto);
 });
-let wasSpread = isSpread();
-addEventListener('resize', () => { if (isSpread() !== wasSpread) { wasSpread = isSpread(); rebuild(true); } });
+// page breaks depend on the pages per view and the screen height: rebuild when either changes noticeably
+let wasPv = perView(), wasH = innerHeight, rz;
+document.fonts?.ready.then(() => { if (isSpread()) rebuild(true); });
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => {
+  if (perView() === wasPv && (perView() === 1 || Math.abs(innerHeight - wasH) < 100)) return;
+  wasPv = perView(); wasH = innerHeight; rebuild(true);
+}, 200); });
 $('#q').addEventListener('input', e => { query = e.target.value; rebuild(); });
 $$('.chip[data-f]').forEach(b => b.addEventListener('click', () => {
   const f = b.dataset.f, on = !filters.has(f);

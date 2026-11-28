@@ -199,3 +199,12 @@ notice, ink elements cut off at random edges or over the food, cream/white hover
 - **Options in a dish** ("a. … b. … c. …") show as lettered badges (V7 Sommerrollen).
 - **Arrows**: Lucide arrow-left / arrow-right, nudge 3 px on hover. Hero caption sits under the plate, never on it.
 - Miss Saigon Brush glyphs are centred in their em box (`tools/center_glyphs.py`, also run by `build_font.py`).
+
+## 12. Desktop menu: horizontal handscroll (2026-11-28)
+- 1 page per view on phones, 2 on laptops (981–1599 px), 3 side by side from 1600 px; the book may be wider than the text column (up to 2100 px, centred).
+- Pages are measured to fit the screen height; every page of the book gets the height of the tallest page (`--page-h`), so the scroll rolls at one size.
+- Pages of one category in a view render as one big page: one heading across, dish columns split by a rule that does not touch the heading. A category that continues from the previous view says "Fortsetzung".
+- A category that fits in one view starts at a view's first page; the gap is filled by spreading the category before it. Never blank pages.
+- Page numbers skip every number with a 4; no "1 / 4" part counters.
+- Page padding is the same left and right; the page arrows stick to the bottom of the screen while the menu is in view.
+- Rolling: paper clip and rod move from one requestAnimationFrame value (they cannot drift apart); the clip reaches past the paper so the shadow stays.
