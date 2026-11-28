@@ -14,7 +14,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/fonts.css?v=3">
-<link rel="stylesheet" href="css/style.css?v=42">
+<link rel="stylesheet" href="css/style.css?v=46">
 <link rel="stylesheet" href="popup/popup.css?v=1">
 <link rel="stylesheet" href="popup/theme.css?v=1">
 <script>/* light = paper, dark = red; follows the system unless the visitor chose */document.documentElement.classList.add('js');try{document.documentElement.dataset.theme=localStorage.getItem('ms-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}
@@ -142,7 +142,7 @@ if(on())lock();else{var o=new MutationObserver(function(){if(on()){lock();o.disc
   <div class="wrap">
     <div class="head center reveal">
       <h2 data-en="Menu">Speisekarte</h2>
-      <svg class="brush"><use href="#brush"/></svg>
+      <svg class="brush" aria-hidden="true"><use href="#brush"/></svg>
       <p data-en="Turn the pages or search for a dish. Order by phone or at the counter.">Blättern oder ein Gericht suchen. Bestellen Sie telefonisch oder an der Theke.</p>
     </div>
     <div class="tools">
@@ -152,10 +152,10 @@ if(on())lock();else{var o=new MutationObserver(function(){if(on()){lock();o.disc
       </label>
       <p class="sr-only" id="searchStatus" role="status"></p>
       <div class="filters" role="group" aria-label="Filter">
-        <button class="chip" type="button" data-f="v" aria-pressed="false"><svg><use href="#i-leaf"/></svg><span data-en="Vegetarian">Vegetarisch</span></button>
-        <button class="chip" type="button" data-f="t" aria-pressed="false"><svg><use href="#i-tofu"/></svg>Tofu</button>
-        <button class="chip" type="button" data-f="g" aria-pressed="false"><svg><use href="#i-shrimp"/></svg><span data-en="Shrimps">Garnelen</span></button>
-        <button class="chip" type="button" data-f="h" aria-pressed="false"><svg><use href="#i-chili"/></svg><span data-en="Spicy">Scharf</span></button>
+        <button class="chip" type="button" data-f="v" aria-pressed="false"><svg class="fi fi-leaf"><use href="#i-leaf"/></svg><span data-en="Vegetarian">Vegetarisch</span></button>
+        <button class="chip" type="button" data-f="t" aria-pressed="false"><svg class="fi fi-tofu"><use href="#i-tofu"/></svg>Tofu</button>
+        <button class="chip" type="button" data-f="g" aria-pressed="false"><svg class="fi fi-shrimp"><use href="#i-shrimp"/></svg><span data-en="Shrimps">Garnelen</span></button>
+        <button class="chip" type="button" data-f="h" aria-pressed="false"><svg class="fi fi-chili"><use href="#i-chili"/></svg><span data-en="Spicy">Scharf</span></button>
         <button class="chip" type="button" data-f="p" aria-pressed="false"><svg class="li li-camera" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle class="lens" cx="12" cy="13" r="3"/></svg><span data-en="With photo">Mit Foto</span></button>
       </div>
     </div>
@@ -174,13 +174,13 @@ if(on())lock();else{var o=new MutationObserver(function(){if(on()){lock();o.disc
     <p class="swipe-hint" data-en="Swipe left or right to turn the page">Zum Blättern nach links oder rechts wischen</p>
 
     <div class="legend">
-      <span><svg><use href="#i-leaf"/></svg><span data-en="vegetarian">vegetarisch</span></span>
-      <span><svg><use href="#i-tofu"/></svg>Tofu</span>
-      <span><svg><use href="#i-egg"/></svg><span data-en="egg">Ei</span></span>
-      <span><svg><use href="#i-shrimp"/></svg><span data-en="shrimps">Garnelen</span></span>
-      <span><svg><use href="#i-chili"/></svg><span data-en="spicy">scharf</span></span>
-      <span><svg><use href="#i-noodle"/></svg><span data-en="fried noodles">gebratene Nudeln</span></span>
-      <span><svg><use href="#i-soup"/></svg><span data-en="soup">Suppe</span></span>
+      <span><svg class="fi fi-leaf" aria-hidden="true"><use href="#i-leaf"/></svg><span data-en="vegetarian">vegetarisch</span></span>
+      <span><svg class="fi fi-tofu" aria-hidden="true"><use href="#i-tofu"/></svg>Tofu</span>
+      <span><svg class="fi fi-egg" aria-hidden="true"><use href="#i-egg"/></svg><span data-en="egg">Ei</span></span>
+      <span><svg class="fi fi-shrimp" aria-hidden="true"><use href="#i-shrimp"/></svg><span data-en="shrimps">Garnelen</span></span>
+      <span><svg class="fi fi-chili" aria-hidden="true"><use href="#i-chili"/></svg><span data-en="spicy">scharf</span></span>
+      <span><svg class="fi fi-noodle" aria-hidden="true"><use href="#i-noodle"/></svg><span data-en="fried noodles">gebratene Nudeln</span></span>
+      <span><svg class="fi fi-soup" aria-hidden="true"><use href="#i-soup"/></svg><span data-en="soup">Suppe</span></span>
     </div>
     <div class="menu-foot reveal">
       <div>
@@ -282,7 +282,7 @@ if(on())lock();else{var o=new MutationObserver(function(){if(on()){lock();o.disc
 
 <script src="js/site-config.js?v=4"></script>
 <script src="js/menu-data.js?v=3"></script>
-<script src="js/main.js?v=17"></script>
+<script src="js/main.js?v=18"></script>
 <script src="js/ink-ripple.js?v=3"></script>
 <!-- notice pop-up: the owner edits popup.txt (or popup/editor.html) -->
 <script src="popup/popup.js?v=2" data-src="popup.txt" data-stamp="告" defer></script>

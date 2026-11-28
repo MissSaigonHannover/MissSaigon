@@ -101,7 +101,7 @@ function descHTML(d) {
   return esc(m[1]) + '<span class="opts">' + opts.map(([, k, t]) => `<span class="opt"><b>${k.toUpperCase()}</b>${esc(t.replace(/\.$/, ''))}</span>`).join('') + '</span>' + (m[3] ? esc(m[3]) : '');
 }
 function rowHTML(i) {
-  const tags = [...i.tags].map(t => `<svg role="img" aria-label="${TAGNAME[t][lang === 'en' ? 1 : 0]}"><title>${TAGNAME[t][lang === 'en' ? 1 : 0]}</title><use href="#${ICON[t]}"/></svg>`).join('');
+  const tags = [...i.tags].map(t => `<svg class="fi fi-${ICON[t].slice(2)}" role="img" aria-label="${TAGNAME[t][lang === 'en' ? 1 : 0]}"><title>${TAGNAME[t][lang === 'en' ? 1 : 0]}</title><use href="#${ICON[t]}"/></svg>`).join('');
   const desc = T(i.dde, i.den);
   const price = Array.isArray(i.price) ? `${i.price[0]}<small> / </small>${i.price[1]} €` : i.price + ' €';
   const ph = i.photo ? `<button class="ph" type="button" data-photo="${esc(i.photo)}" aria-label="${T('Foto ansehen', 'View photo')}: ${esc(T(i.de, i.en))}"><img src="${FOOD(esc(i.photo))}" alt="" loading="lazy"></button>` : '';

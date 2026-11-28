@@ -71,6 +71,15 @@
         ],
         "createdAt": "2026-11-27T18:10:48.891Z",
         "reason": "Claude (measured): p.small is #5e4b41 on the cream card #fbf3e3, about 7:1"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-28T00:53:22.962Z",
+        "reason": "Claude triage: only shadows are offset near-black plate shadows (drop-shadow 0 34px rgba(30,0,0,.45)) grounding food photos, and zero-blur inset/spread rings for seals and the scroll frame; no zero-offset chromatic halo"
       }
     ]
   }
