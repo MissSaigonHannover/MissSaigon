@@ -146,12 +146,14 @@ function buildPages() {
   });
 }
 const CN = '〇一二三四五六七八九';
+// printed page numbers skip 4 and 14 (四 / 十四 sound like death), like floor numbers in Chinese buildings
+const PN = i => { let n = 0; for (let c = -1; c < i;) { n++; if (n !== 4 && n !== 14) c++; } return n; };
 const cn = n => n < 10 ? CN[n] : (n >= 20 ? CN[Math.floor(n / 10)] : '') + '十' + (n % 10 ? CN[n % 10] : '');
 function pageHTML(p, n, side) {
   if (!p || p.blank) return `<div class="page ${side} blank"></div>`;
-  const folio = `<span class="folio">第${cn(n + 1)}頁<small>${n + 1}</small></span>`;
+  const folio = `<span class="folio">第${cn(PN(n))}頁<small>${PN(n)}</small></span>`;
   if (p.cover) {
-    const toc = pages.filter(x => x.part === 1).map(x => `<li class="row" style="grid-template-columns:1fr auto"><h4><button type="button" class="toc" data-goto="${x.cat.id}" style="all:unset;cursor:pointer">${esc(T(x.cat.de, x.cat.en))}</button></h4><span class="pr" style="font-family:var(--sans);font-size:.85rem">${T('S.', 'p.')} ${pages.indexOf(x) + 1}</span></li>`).join('');
+    const toc = pages.filter(x => x.part === 1).map(x => `<li class="row" style="grid-template-columns:1fr auto"><h4><button type="button" class="toc" data-goto="${x.cat.id}" style="all:unset;cursor:pointer">${esc(T(x.cat.de, x.cat.en))}</button></h4><span class="pr" style="font-family:var(--sans);font-size:1rem">${T('S.', 'p.')} ${PN(pages.indexOf(x))}</span></li>`).join('');
     return `<div class="page ${side} cover-page"><div class="cover"><div><div class="pg-h"><h3>${T('Speisekarte', 'Menu')}</h3><span class="cont">${T('gültig ab Dez. 2026', 'valid from Dec 2026')}</span></div>
       <p class="pg-note">${T('Inhalt – tippen Sie auf eine Kategorie.', 'Contents – tap a category.')}</p><ul class="rows">${toc}</ul></div>
       <div class="cover-v" lang="zh" aria-hidden="true">西貢小姐<small>菜譜</small><span class="stamp">請慢用</span></div></div>${folio}</div>`;
@@ -174,7 +176,7 @@ function renderBook() {
   if (two) idx -= idx % 2;
   spread.innerHTML = pageHTML(pages[idx], idx, 'left') + (two ? pageHTML(pages[idx + 1], idx + 1, 'right') : '');
   const last = two ? Math.min(idx + 2, pages.length) : idx + 1;
-  $('#pageInfo').textContent = T('Seite ', 'Page ') + (idx + 1) + (two && last > idx + 1 ? '–' + last : '') + T(' von ', ' of ') + pages.length;
+  $('#pageInfo').textContent = T('Seite ', 'Page ') + PN(idx) + (two && last > idx + 1 ? '–' + PN(last - 1) : '') + T(' von ', ' of ') + PN(pages.length - 1);
   const shown = new Set(pages.slice(idx, last).map(p => p.cat?.id));
   $$('#cats button').forEach(b => {
     const on = shown.has(b.dataset.goto);
@@ -314,7 +316,11 @@ if (!reduce) addEventListener('load', () => {
   }, 7000);
 });
 $$('.rail-nav button').forEach(b => b.addEventListener('click', () => {
-  const r = $('#rail'); r.scrollBy({ left: b.dataset.dir * r.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+  // loops: "back" on the first view jumps to the last, "next" on the last view jumps to the first
+  const r = $('#rail'), d = +b.dataset.dir, max = r.scrollWidth - r.clientWidth;
+  const half = r.clientWidth / 2; // scroll-snap can stop a little short of either end
+  const left = d < 0 && r.scrollLeft < half ? max : d > 0 && r.scrollLeft > max - half ? 0 : r.scrollLeft + d * r.clientWidth;
+  r.scrollTo({ left, behavior: reduce ? 'auto' : 'smooth' });
 }));
 
 /* ---------- copy a dish ("Nr. 42 – Ente Bali-Art – 10,90 €") to send it to someone: tap the row or its copy button ---------- */

@@ -69,12 +69,12 @@ window.MENU = [
   items:[
   ["V1","Phở Gà","Phở Gà","Reisbandnudeln in vietnamesischer Brühe mit Sojasprossen, Lauchzwiebeln & Hühnerfleisch","Flat rice noodles in Vietnamese broth with bean sprouts, green onions & chicken","8,50","s"],
   ["V2","Phở Tofu","Phở Tofu","Reisbandnudeln in vietnamesischer Brühe mit Sojasprossen, Lauchzwiebeln & Tofu","Flat rice noodles in Vietnamese broth with bean sprouts, green onions & tofu","8,50","t v s"],
-  ["V5","Bun Ga","Bun Ga","Kalt servierte Reisnudeln mit frischem Salat, Ei, Hühnerfleisch, hausgemachten Frühlingsrollen & Soße","Cold-served rice noodles with fresh salad, egg, chicken, homemade spring rolls & sauce","12,00","e"],
-  ["V5A","Bun Tom","Bun Tom","Kalt servierte Reisnudeln mit frischem Salat, Ei, Garnelen, hausgemachten Frühlingsrollen & Soße","Cold-served rice noodles with fresh salad, egg, shrimps, homemade spring rolls & sauce","12,00","e g"],
+  ["V5","Bún Gà","Bún Gà","Kalt servierte Reisnudeln mit frischem Salat, Ei, Hühnerfleisch, hausgemachten Frühlingsrollen & Soße","Cold-served rice noodles with fresh salad, egg, chicken, homemade spring rolls & sauce","12,00","e"],
+  ["V5A","Bún Tôm","Bún Tôm","Kalt servierte Reisnudeln mit frischem Salat, Ei, Garnelen, hausgemachten Frühlingsrollen & Soße","Cold-served rice noodles with fresh salad, egg, shrimps, homemade spring rolls & sauce","12,00","e g"],
   ["V5B","Bún Chả Lụa","Bún Chả Lụa","Kalt servierte Reisnudeln mit frischem Salat, Ei, veg. vietnamesischer Wurst, hausgemachten Frühlingsrollen & Soße","Cold-served rice noodles with fresh salad, egg, vegetarian Vietnamese sausage, homemade spring rolls & sauce","12,00","e v"],
-  ["V5C","Bun Bo Vegan","Bun Bo Vegan","Kalt servierte Reisnudeln mit frischem Salat, Ei, veganem Rindfleisch (Beef Seitan), hausgemachten Frühlingsrollen & aromatischer Soße","Cold-served rice noodles with fresh salad, egg, vegan beef (seitan), homemade spring rolls & aromatic sauce","12,00","e v"],
-  ["V6","Bun Nem","Bun Nem","Kalt servierte Reisnudeln mit frischem Salat, hausgemachten Frühlingsrollen & Soße","Cold-served rice noodles with fresh salad, homemade spring rolls & sauce","11,50","v"],
-  ["V6A","Bun Tofu","Bun Tofu","Kalt servierte Reisnudeln mit frischem Salat, Tofu & hausgemachter Soße","Cold-served rice noodles with fresh salad, tofu & homemade sauce","12,00","t v"],
+  ["V5C","Bún Bò Vegan","Bún Bò Vegan","Kalt servierte Reisnudeln mit frischem Salat, Ei, veganem Rindfleisch (Beef Seitan), hausgemachten Frühlingsrollen & aromatischer Soße","Cold-served rice noodles with fresh salad, egg, vegan beef (seitan), homemade spring rolls & aromatic sauce","12,00","e v"],
+  ["V6","Bún Nem","Bún Nem","Kalt servierte Reisnudeln mit frischem Salat, hausgemachten Frühlingsrollen & Soße","Cold-served rice noodles with fresh salad, homemade spring rolls & sauce","11,50","v"],
+  ["V6A","Bún Tofu","Bún Tofu","Kalt servierte Reisnudeln mit frischem Salat, Tofu & hausgemachter Soße","Cold-served rice noodles with fresh salad, tofu & homemade sauce","12,00","t v"],
   ["V7","Sommerrollen (2 Stk.)","Summer Rolls (2 pcs)","Frisch gerollt aus Reispapier mit Reisnudeln, Salat, Ei und Füllung nach Wahl: a. Garnelen, b. Hühnerfleisch, c. Tofu (auch vegan ohne Ei). Mit hausgemachter Soja- oder Erdnuss-Soße","Fresh rice paper rolls with rice noodles, salad, egg and your choice: a. shrimps, b. chicken, c. tofu (also vegan without egg). With homemade soy or peanut sauce","7,00","e"]
 ]},
 { id:"vegan", zh:"純素", de:"Vegan Food", en:"Vegan Food",
