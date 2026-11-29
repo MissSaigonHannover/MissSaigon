@@ -67,8 +67,8 @@ window.MENU = [
 { id:"vietnam", zh:"越南風味", de:"Vietnamesische Gerichte", en:"Vietnamese Dishes",
   noteDe:"", noteEn:"",
   items:[
-  ["V1","Phở Gà","Phở Gà","Reisbandnudeln in vietnamesischer Brühe mit Sojasprossen, Lauchzwiebeln & Hühnerfleisch","Flat rice noodles in Vietnamese broth with bean sprouts, green onions & chicken","8,50","s"],
-  ["V2","Phở Tofu","Phở Tofu","Reisbandnudeln in vietnamesischer Brühe mit Sojasprossen, Lauchzwiebeln & Tofu","Flat rice noodles in Vietnamese broth with bean sprouts, green onions & tofu","8,50","t v s"],
+  ["V1","Phở Gà","Phở Gà","Reisbandnudeln in vietnamesischer Brühe mit Sojasprossen, Lauchzwiebeln & Hühnerfleisch","Flat rice noodles in Vietnamese broth with bean sprouts, green onions & chicken",["6,00","8,50"],"s"],
+  ["V2","Phở Tofu","Phở Tofu","Reisbandnudeln in vietnamesischer Brühe mit Sojasprossen, Lauchzwiebeln & Tofu","Flat rice noodles in Vietnamese broth with bean sprouts, green onions & tofu",["6,00","8,50"],"t v s"],
   ["V5","Bún Gà","Bún Gà","Kalt servierte Reisnudeln mit frischem Salat, Ei, Hühnerfleisch, hausgemachten Frühlingsrollen & Soße","Cold-served rice noodles with fresh salad, egg, chicken, homemade spring rolls & sauce","12,00","e"],
   ["V5A","Bún Tôm","Bún Tôm","Kalt servierte Reisnudeln mit frischem Salat, Ei, Garnelen, hausgemachten Frühlingsrollen & Soße","Cold-served rice noodles with fresh salad, egg, shrimps, homemade spring rolls & sauce","12,00","e g"],
   ["V5B","Bún Chả Lụa","Bún Chả Lụa","Kalt servierte Reisnudeln mit frischem Salat, Ei, veg. vietnamesischer Wurst, hausgemachten Frühlingsrollen & Soße","Cold-served rice noodles with fresh salad, egg, vegetarian Vietnamese sausage, homemade spring rolls & sauce","12,00","e v"],

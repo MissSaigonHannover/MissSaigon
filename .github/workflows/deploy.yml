@@ -35,6 +35,8 @@ jobs:
             .github/**
             .claude/**
             .impeccable/**
+            .hallmark/**
+            notes/**
             design/**
             tools/**
             assets/glyphs/**

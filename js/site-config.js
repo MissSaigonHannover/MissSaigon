@@ -1,9 +1,8 @@
 /* ================================================================
    MISS SAIGON – SITE SETTINGS
    Edit the values between the quotes. Save. Reload the page.
-   After uploading a change, raise the number in index.html:
-   <script src="js/site-config.js?v=1">  ->  ?v=2, ?v=3 …
-   so visitors' browsers fetch the new version instead of an old copy.
+   After uploading, visitors see the change on their next visit
+   (the server tells browsers to re-check this file, see .htaccess).
    ================================================================ */
 window.SITE = {
 

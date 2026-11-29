@@ -1,6 +1,4 @@
-# To do (state 2026-11-29)
-
-Work was stopped in the middle of the "everything in one pass" batch. Nothing below is done unless ticked.
+# To do (state 2026-11-29, after the audit + critique pass)
 Owner rule: never commit or push; give a commit message without a co-author line.
 
 ## Decisions already made by the owner (don't ask again)
@@ -8,6 +6,10 @@ Owner rule: never commit or push; give a commit message without a co-author line
 - **Feng shui "no 4 or 14":** count the dishes **per view** (everything the guest sees at once, a photo card counts, "+" add-on rows don't), **not per page**. Page numbers stay plain 1, 2, 3, 4 …
 - **Chapter rail** (西 午 品 菜 時 on the right): **keep as is**.
 - **Desktop menu:** fixed-size pages (34-35.5 × 39.5 rem), 1–3 pages per view, one category per view, contents on their own opening spread, the whole scroll + arrows fit a 1920 × 1080 Firefox window (~919 px inner height).
+- **Page arrows (2026-11-29):** back in the rounded bar under the scroll (sticky to the screen bottom), not at the screen sides; even padding around the round buttons.
+- **Icon order:** vegetarian – soup/noodles – ingredients (tofu/chicken/duck/shrimps, egg with them) – spicy. Lettered options (V7) carry their own ingredient icon; add-on icons don't count for the filters.
+- **Text breaks:** a long text breaks after a full stop, never one dangling word.
+- **Host:** netcup GmbH.
 - **Dish rows** follow the print menu (`assets/pdf/Speisekarte_DE.pdf`): number | name + food icons right after the text | photo + copy | price column(s), "Klein / Groß" columns for two-size dishes.
 
 ## Done since the last commit (needs the owner's commit)
@@ -26,28 +28,84 @@ New chicken and duck icons, swimming shrimp
 - Impressum credits updated
 ```
 
-## Open: audit (ponytail-audit 2026-11-28)
-1. [ ] **Must:** `.github/workflows/deploy.yml` exclude list misses `notes/**` and `.hallmark/**` — the personal skill zip `notes/dx5536-custom-webdesign.zip` is tracked in git and would be uploaded to the public host. Add both excludes; suggest the owner removes the zip from git.
-2. [ ] Search is slow on desktop: 0.3–0.5 s per keystroke, language switch 0.76 s (every rebuild re-measures every page). Debounce `#q` input (~200 ms) and cache `measureH(html)` results in a Map (clear it on `document.fonts.ready`).
-3. [ ] Add a self-check after `buildPages()` on desktop: every page fits `PH_R`, no view has 4 or 14 dishes (console.assert, like the opening-hours check).
-4. [ ] Merge duplicated CSS into one block per component (`.spread` ×6, `.page.left::after` ×4, `[data-theme=light] .book-nav` ×4, `.top .wrap` ×3, `.order-tip` ×2). Prove "no visual change" with a computed-style snapshot of all elements in both themes before/after.
-5. [ ] Text gutter 12.5 px on narrow desktop windows with a classic scrollbar: `css/style.css` line ~742 `:root{--wrap:calc(100vw - 2.5rem)}` → use `calc(100% - 2.5rem)` on `.wrap` / `.hero` instead of `100vw`.
-6. [ ] Dead code: `pageHTML` `side` parameter (always 'left'), `.page.right` / `.page.mid` / desktop `.page.left::after` rules.
+## Done 2026-11-29 (audit + critique pass, needs the owner's commit)
+- [x] Audit 1: deploy excludes `notes/**` and `.hallmark/**`. **Owner:** remove the zip from git: `git rm --cached notes/dx5536-custom-webdesign.zip` (and add `notes/*.zip` to `.gitignore`).
+- [x] Audit 2: search waits 200 ms after typing; page heights are cached (cleared when the fonts arrive). Language switch 760 ms -> ~11 ms.
+- [x] Audit 3: console self-check after every desktop build (every page fits, no view with 4/14 dishes).
+- [x] Audit 4: `.spread`, page corners, `.book-nav`, `.order-tip` each one rule set. Computed-style snapshot of all elements, both themes, 375 / 1366 / 1920: identical (only `.page.group::after`, which is `display:none`, moved 2 px). A dead phone padding rule (`≤560px .page`) went with it.
+- [x] Audit 5: phone gutter `--wrap:calc(100% - 2.5rem)` instead of `100vw`.
+- [x] Audit 6: dead code: `pageHTML` `side` parameter, `.page.right` / `.page.mid` / `.page.left::after` rules.
+- [x] P1 arrows at the scroll's edges; sticky category bar (`.cats-bar`) under the header, page turn scrolls below it.
+- [x] P2 feng shui per view (see DESIGN.md §12).
+- [x] P2 nav: "Beliebte Gerichte / Favourites", "Zeiten & Anfahrt / Hours & directions". They don't fit 1181–1300 px, so the burger now takes over at ≤ 1300 px and the desktop header row is wider than the text column.
+- [x] P2 desktop status in the header from 1520 px (no room below that next to the nav; the hero shows it).
+- [x] P3: commas instead of " · " in status/lunch texts, carousel "Nr."/"No.", legal text 17 px on phones, lunch button turns into the outline button when there is no lunch, order tip under a gold rule.
+- [x] Regression walk 1920×919 (dark + light), 1366×768, 375: every view equal height, no overflow, no overlap, folios on one line, contents rows full width, console clean.
+- [x] DESIGN.md §12 updated.
 
-## Open: critique (30/40)
-1. [ ] **P1** Page arrows: attach them to the scroll's left/right edges (JS sets CSS vars from `book.getBoundingClientRect()` on render/resize) instead of the screen edges; make the category bar `#cats` sticky under the header while the menu is on screen (phone + desktop; needs a background) and adjust the `turnTo` scroll offset by its height.
-2. [ ] **P2** Feng shui per view (see decisions): replace the per-page rule in `buildPages()` (early close at 3 + per-page repair loop) with a per-view rule: greedy-fill pages, then choose a split of the category's pages into views (≤ pvMax pages each, fewest views first) whose dish totals are not 4/14; if none, move single dishes between neighbouring pages (keep fit) and retry; last resort split a page. Then remove the "share free height" CSS if pages fill again.
-3. [ ] **P2** Nav names: "Gerichte" vs "Speisekarte" confuse; "Anfahrt" hides the hours. Proposal: nav "Beliebte Gerichte" / "Favourites" and "Zeiten & Anfahrt" / "Hours & directions" (check the desktop header still fits at 1181–1366 px).
-4. [ ] **P2** Open/closed status on desktop: `.top .status` is hidden ≥ 1181 px (`css/style.css` ~564). Show it in the desktop header (check fit at 1366 px).
-5. [ ] **P3** Polish: status/lunch texts use " · " which renders as "Geschlossen ·öffnet" → use a comma ("Geschlossen, öffnet morgen 11:30", "Heute kein Mittagstisch, wieder …"); carousel "Nr." → `T('Nr.', 'No.')` (main.js ~415); legal body text 17 px; lunch card button secondary style when `.off`; "order tip" under Gut zu wissen looks orphaned (give it a rule line / align with the boxes).
+## Open / for the owner to decide
+- Status in the desktop header only from 1520 px: at 1366 it needs ~100 px more than there is. Options: keep (hero shows it), shorter nav names, or burger up to 1520 px.
+- Categories with exactly 4 dishes (Glass Noodles 76–76C, Shrimps 55–58) now show as two views of 2 dishes. Phones show each category as one page, so those two still show 4 there.
+- Pre-existing: on phones the contents rows' hover background reaches ~6 px into the silk mount (cover grid slightly wider than the page).
 
-## Afterwards
-- [ ] Regression walk (desktop 1920×919 and 1366×768, phone 375): every view equal height, no overflow, no overlapping row boxes, no view with 4/14 dishes, folios on one line, contents rows full width, console clean. In a hidden preview pane shim `requestAnimationFrame` (`cb(performance.now()+1e6)`) and `Element.prototype.animate` for the walk.
-- [ ] Update DESIGN.md §12 (feng shui per view, arrows at the scroll edges, sticky category bar).
-- [ ] Commit message for the owner.
+Suggested commit message for the 2026-11-29 owner's list (after the one below):
+```
+Menu icons, Phở sizes, text breaks, arrows back under the scroll, audit fixes
+
+- V7: egg in the title, shrimp/chicken/tofu icons on the A/B/C options
+- Fixed icon order, same drawn height; icons on photo cards and add-on boxes
+- Phở Gà / Phở Tofu in Klein 6,00 € / Groß 8,50 €; Klein/Groß centred over the prices
+- Long texts break after a full stop (sentence units, text-wrap pretty)
+- Page arrows back in the bar under the scroll; even padding in the category bar and phone lunch card
+- 21A photo recentred
+- Impressum credits as a list; Datenschutz names netcup as host
+- .htaccess makes browsers re-check HTML/CSS/JS/TXT, so no more ?v= numbers
+- Bottom bar on portrait tablets, filter chips on one line, ink-blur section reveal
+- Self-check for dish options; duplicate contents builder and CSS rules removed
+```
+
+Suggested commit message:
+```
+Audit and critique fixes: feng shui per view, arrows at the scroll, sticky categories
+
+- Feng shui counted per view: pages fill up, views are grouped so none shows 4 or 14 dishes
+- Console self-check: every desktop page fits, no 4/14 view
+- Search waits for a typing pause; page heights cached (language switch 760 ms -> 11 ms)
+- Page arrows sit at the scroll's edges; category bar sticks under the header
+- Nav "Beliebte Gerichte" / "Zeiten & Anfahrt"; burger up to 1300 px; status in the desktop header from 1520 px
+- Polish: commas in status texts, "No." in English, legal text 17 px, quieter lunch button on no-lunch days, order tip under a rule
+- CSS: one rule set per component, dead right/mid page rules and pageHTML side parameter removed
+- Deploy skips notes/ and .hallmark/
+```
+
+## Done 2026-11-29 (owner's list, needs the owner's commit)
+- [x] V7: only the egg in the title; A shrimps, B chicken, C tofu icons on the option badges. Chicken/duck detection ignores the a/b/c options; the filters still find V7 under Huhn/Garnelen/Tofu.
+- [x] Icons in a fixed order everywhere; photo cards (11, S1, V1, 21A, 39A, 70A, 90) now show their icons; add-on boxes show ingredient icons (not used by the filters); all icons drawn at the same height (tight viewBox per symbol).
+- [x] Phở Gà / Phở Tofu: Klein 6,00 € / Groß 8,50 € (`js/menu-data.js`). **Owner:** there is no "Phở Tôm" in the menu data – add it if it exists (Nr, price).
+- [x] "Klein / Groß" centred over both price columns.
+- [x] 21A photo recentred (it sat 156 px low on its canvas; near-invisible alpha noise removed). Other photos checked: centred.
+- [x] Sentence rule: `.snt` units + `text-wrap:pretty`; abbreviations ("inkl. MwSt.") excluded; console self-check.
+- [x] Category bar: 8 px above and below the buttons. Page arrows back under the scroll; phone lunch card padding 58/58.
+- [x] Impressum: "Quellen und Lizenzen" as a list (Grundgerüst / Schriften / Symbole); LXGW WenKai TC added (it is loaded but was not credited).
+- [x] Datenschutz §3: netcup GmbH, Emmy-Noether-Straße 10, 76131 Karlsruhe.
+- [x] Audits: impeccable padding audit 17/20 (`.impeccable/audit/2026-11-29T02-49-05Z__index-html.md`), ponytail-audit, design-wizard checklist, web review – open findings below.
+
+## Audit findings fixed 2026-11-29 (owner: fix all, accept 5)
+- [x] 1. Self-check: every dish with lettered options reads the same number of options in DE and EN.
+- [x] 2. `.htaccess`: HTML/CSS/JS/TXT re-checked on every visit (netcup/Apache); all `?v=` numbers on CSS/JS removed. Only dish photos keep `?v=` in `FOOD` (raised to 3 for the recentred 21A).
+- [x] 3. One contents-list builder (`tocRows`), `isSpread()` and the unused `left` page class removed, repeated CSS rules merged (menu computed styles identical before/after).
+- [x] 4. Bottom bar (Anrufen / Speisekarte / Anfahrt) on portrait tablets too (≤ 980 px).
+- [ ] 5. Absolute `og:image` + canonical: accepted, waits for the domain.
+- [x] 6. Filter chips on one scrolling line up to 980 px; section reveal is now an ink-blur focus instead of fade-in-up.
+- [x] Impeccable plugin updated 4.11.1 -> 4.12.0 (active after restarting Claude).
+
+## netcup (ground work)
+- The netcup invoice nc-5908232 (28.11.2026) is for the **domain only** (`.de`, 4,20 €/year, pay by 12.12.2026). No web hosting package is on it yet – order one (e.g. a Webhosting plan), then: AV-Vertrag in the netcup CCP, FTP user, Let's Encrypt, GitHub secrets (PROJECT.md "Publishing").
+- **The domain on the invoice is spelled `MissSaisonHannover.de` ("Saison", not "Saigon").** Check this before paying; if it is a typo, ask netcup to correct it or cancel.
+- Datenschutz still needs the log retention (netcup's value from the AV contract / panel) and the "Stand" date.
 
 ## Still waiting for the owner
-- Datenschutz: "Stand" date, hosting company + address, log retention (after the host is ordered).
+- Datenschutz: "Stand" date, log retention (netcup).
 - "Mini-Frühlingsrollen (4 Stk.)" in the lunch card: real portion size, owner decides.
 - Domain → absolute `og:image`, `<link rel="canonical">`, `sitemap.xml`.
 - Exact Google profile link for `googleReviews` in `js/site-config.js`.

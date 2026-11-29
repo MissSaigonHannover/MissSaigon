@@ -1,5 +1,8 @@
-# Apache hosts (IONOS, Strato, all-inkl …): always re-check the owner-edited settings file,
-# so a closure notice shows up immediately.
-<Files "site-config.js">
-  Header set Cache-Control "no-cache"
-</Files>
+# netcup (Apache): pages, styles, scripts and the owner-edited files are always re-checked with the server
+# ("no-cache" = use the stored copy only if it is still current), so a change shows up on the next visit
+# without ?v= numbers in the HTML. Photos and fonts keep the host's normal caching.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|css|js|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

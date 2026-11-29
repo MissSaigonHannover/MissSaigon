@@ -215,8 +215,9 @@ section{position:relative;padding:6.5rem 0}
 .brush{display:block;width:150px;height:14px;margin:.6rem 0 0}
 .center .brush{margin-inline:auto}
 
-.js .reveal{opacity:0;transform:translateY(12px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
-.js .reveal.in,.js .hero .reveal{opacity:1;transform:none}
+/* sections appear like ink settling into paper: a soft blur comes into focus, nothing slides */
+.js .reveal{opacity:0;filter:blur(6px);transition:opacity .7s var(--ease),filter .7s var(--ease)}
+.js .reveal.in,.js .hero .reveal{opacity:1;filter:none}
 
 /* ---------- lunch band ---------- */
 /* good to know: three facts guests ask on the phone, big and plain */
@@ -312,7 +313,6 @@ section{position:relative;padding:6.5rem 0}
 .cats button[aria-current=true]{background:var(--gold);color:var(--red-deep)}
 
 .book{position:relative;max-width:1180px;margin:2.8rem auto 2.4rem;display:grid;grid-template-columns:26px 1fr 26px}
-.spread{box-shadow:0 30px 40px -18px var(--shade-a60)} /* not filter:drop-shadow on .book: that re-painted the whole scroll on every hover */
 /* wooden rods with gold end caps (handscroll on desktop, hanging scroll on phones) */
 .rod{position:relative;z-index:5;margin:-26px 0;border-radius:13px;background:linear-gradient(90deg,var(--wood-dark),var(--wood-mid) 28%,var(--wood-light) 48%,var(--wood) 70%,var(--wood-dark))}
 .rod::before,.rod::after{content:"";position:absolute;left:-5px;right:-5px;height:30px;border-radius:7px;background:linear-gradient(90deg,var(--brass-dark),var(--gold-raw) 42%,var(--brass-shine) 52%,var(--brass) 80%,var(--brass-shadow))}
@@ -320,18 +320,14 @@ section{position:relative;padding:6.5rem 0}
 .book.rolling{filter:none}
 .book.rolling .spread{will-change:clip-path}
 .book.rolling .rod{will-change:transform}
-.spread{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:660px;touch-action:pan-y;padding:20px 0;background:var(--red-darker) repeating-linear-gradient(45deg,var(--gold-raw-a05) 0 2px,transparent 2px 9px);border-block:3px solid var(--gold-deep)}
-.page.right{border-left:1px solid var(--bark-a25)}
-.page{position:relative;background:var(--paper);color:var(--ink);padding:4.4rem 2.6rem 4.6rem 4.4rem;
-  background-image:url(../assets/otherImages/ink-mountains-veil.webp),var(--paper-img);background-repeat:no-repeat,repeat;background-position:left 0 top 0,0 0;background-size:200% auto,500px}
-.page::before,.page::after{content:"";position:absolute;width:58px;height:58px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 41.45 41.45'%3E%3Cpath d='M20.09 20.10h4.44v4.44h-4.44zM2.30 2.30h8.89v8.89h-8.89zM6.75 6.75h8.89v8.89h-8.89zM11.19 11.19h8.89v8.89h-8.89zM20.09 2.30h8.89v8.89h-8.89zM2.30 20.09h8.89v8.89h-8.89zM11.19 11.19h13.34v13.34h-13.34zM6.75 20.09L6.75 28.98M2.30 20.09L2.30 39.15M39.14 2.30L20.09 2.30M28.98 6.75L20.09 6.75M11.19 24.53L6.75 24.53M24.53 6.75L24.53 11.19' fill='none' stroke='%23b3191c' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.85}
-.page::before{top:10px;left:10px}
-.page::after{bottom:10px;right:10px;transform:rotate(180deg)}
-/* right-hand page mirrors the left one, like the printed card: corners top-right and bottom-left */
-.page.right{padding:4.4rem 4.4rem 4.6rem 2.6rem;background-position:right 0 top 0,0 0} /* left page shows the left half of the veil, right page the right half: one landscape across the spread */
-.page.right::before{left:auto;right:10px;transform:scaleX(-1)}
-.page.right::after{right:10px;left:auto;transform:rotate(180deg)}
-.page.left::after{right:auto;left:10px;transform:scaleY(-1)}
+/* scroll mount (裱): silk brocade with the qibao pattern (interlocking circles) around the paper; less empty paper inside, more silk outside.
+   box-shadow, not filter:drop-shadow on .book: that re-painted the whole scroll on every hover */
+.spread{position:relative;display:grid;grid-template-columns:repeat(var(--pv),minmax(0,1fr));min-height:660px;touch-action:pan-y;padding:44px 36px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cg fill='none' stroke='%23f0c34a' stroke-opacity='.16' stroke-width='1'%3E%3Ccircle cx='0' cy='0' r='17'/%3E%3Ccircle cx='34' cy='0' r='17'/%3E%3Ccircle cx='0' cy='34' r='17'/%3E%3Ccircle cx='34' cy='34' r='17'/%3E%3Ccircle cx='17' cy='17' r='17'/%3E%3Ccircle cx='17' cy='17' r='3' stroke-opacity='.22'/%3E%3C/g%3E%3C/svg%3E") 0 0/34px,var(--silk);border-block:3px solid var(--gold-deep);box-shadow:0 30px 40px -18px var(--shade-a60)}
+.page{position:relative;background:var(--paper);color:var(--ink);padding:3.4rem 2.2rem 3.8rem 3.6rem;
+  background-image:url(../assets/otherImages/ink-mountains-veil.webp),var(--paper-img);background-repeat:no-repeat,repeat;background-position:left 0 top 0,0 0;background-size:calc(var(--pv) * 100%) auto,500px}
+.page::before,.page::after{content:"";position:absolute;width:58px;height:58px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 41.45 41.45'%3E%3Cpath d='M20.09 20.10h4.44v4.44h-4.44zM2.30 2.30h8.89v8.89h-8.89zM6.75 6.75h8.89v8.89h-8.89zM11.19 11.19h8.89v8.89h-8.89zM20.09 2.30h8.89v8.89h-8.89zM2.30 20.09h8.89v8.89h-8.89zM11.19 11.19h13.34v13.34h-13.34zM6.75 20.09L6.75 28.98M2.30 20.09L2.30 39.15M39.14 2.30L20.09 2.30M28.98 6.75L20.09 6.75M11.19 24.53L6.75 24.53M24.53 6.75L24.53 11.19' fill='none' stroke='%23b3191c' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.85;width:46px;height:46px}
+.page::before{top:8px;left:8px}
+.page::after{bottom:8px;right:8px;transform:rotate(180deg)} /* corners top-left + bottom-right */
 .page.blank{display:grid;place-items:center;text-align:center}
 .pg-h{display:flex;align-items:center;gap:.8rem;margin-bottom:.3rem}
 .seal-c{flex:none;writing-mode:vertical-rl;font:1.35rem/1.05 var(--serif);color:var(--cream);background:var(--red);padding:.3rem .25rem;border-radius:4px;box-shadow:inset 0 0 0 2px var(--red),inset 0 0 0 3px var(--cream-a70);transform:rotate(-3deg);text-align:center}
@@ -342,7 +338,6 @@ section{position:relative;padding:6.5rem 0}
 .pg-h h3{font-size:clamp(1.7rem,3vw,2.3rem);color:var(--red)}
 .pg-h .cont{font:600 .8rem var(--sans);color:var(--ink-soft);margin-left:auto;white-space:nowrap}
 .pg-note{font-size:1rem;color:var(--ink-soft);margin:.2rem 0 1rem;line-height:1.45}
-.rows{list-style:none;margin:0;padding:0}
 .extras{border:2px solid var(--red);border-radius:6px;padding:.7rem 1rem .5rem;margin:0 0 1rem;background:var(--white-a45)}
 .extras h4{margin:0 0 .3rem;font:700 .85rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
 .extras ul{list-style:none;margin:0;padding:0}
@@ -407,7 +402,7 @@ dialog[open]::backdrop{animation:fade .35s}
 .lb-price{display:block;font:400 2rem var(--serif);color:var(--red);margin-top:.3rem}
 
 /* ---------- legal pages ---------- */
-.legal-page{padding:3rem 0 5rem}
+.legal-page{padding:3rem 0 5rem;font-size:17px} /* stays 17px on phones too (body drops to 16px there) */
 .legal-page .wrap{max-width:860px;background:var(--cream);color:var(--ink);border-radius:20px;padding:3rem clamp(1.2rem,5vw,3.4rem)}
 .legal-page a{color:var(--red)}
 .legal-page h1{font-size:clamp(2.6rem,6vw,3.6rem);color:var(--red);margin-bottom:1.4rem}
@@ -457,7 +452,7 @@ dialog[open]::backdrop{animation:fade .35s}
 [data-theme=light] body{background-blend-mode:normal}
 /* light header: its own darker paper with a gold edge, so it reads as a band */
 [data-theme=light] .top,[data-theme=light] .top.scrolled{background:var(--paper-3) url(../assets/paper/paper-tile-dark.jpg) 0 0/500px;border-bottom:2px solid var(--gold-deep);box-shadow:0 1px 0 var(--white-a50),0 8px 22px -14px var(--umber-3-a50)}
-@media (max-width:1180px){[data-theme=light] .nav{background:var(--paper-3) url(../assets/paper/paper-tile-dark.jpg) 0 0/500px}}
+@media (max-width:1300px){[data-theme=light] .nav{background:var(--paper-3) url(../assets/paper/paper-tile-dark.jpg) 0 0/500px}}
 [data-theme=light] .hero h1 .sub,[data-theme=light] .head h2,[data-theme=light] .lunch h2,[data-theme=light] .dish h3{color:var(--ink)}
 [data-theme=light] .lunch-state{color:var(--white);background:var(--red)}
 [data-theme=light] .mist{filter:none;opacity:.22;mix-blend-mode:multiply}
@@ -475,22 +470,20 @@ dialog[open]::backdrop{animation:fade .35s}
   .visit .grid{grid-template-columns:minmax(0,1fr)}
   .lunch-facts,.service-list{grid-template-columns:1fr}
   .service-list{gap:.55rem}.service-list li{padding:.8rem .9rem}.service-list b{font-size:1.15rem}
-  .lunch .card{padding-top:3.6rem}
+  .lunch .card{padding-block:3.6rem} /* same space above and below: both corner ornaments need it */
   footer .cols{grid-template-columns:1fr}
   .menu-foot{grid-template-columns:1fr}
   .book{grid-template-columns:1fr;grid-template-rows:22px 1fr 22px}
   .rod{margin:0 -12px;background:linear-gradient(180deg,var(--wood-dark),var(--wood-mid) 28%,var(--wood-light) 48%,var(--wood) 70%,var(--wood-dark))}
   .rod::before,.rod::after{top:-5px;bottom:-5px;height:auto;width:24px;background:linear-gradient(180deg,var(--brass-dark),var(--gold-raw) 42%,var(--brass-shine) 52%,var(--brass) 80%,var(--brass-shadow))}
   .rod::before{left:-10px;right:auto}.rod::after{right:-10px;left:auto}
-  .spread{grid-template-columns:1fr;min-height:0;padding:0 12px;border-block:0;border-inline:3px solid var(--gold-deep)}
-  .page.right{display:none}
-  .page.left::after{left:auto;right:10px;transform:rotate(180deg)} /* one page: corners back to top-left + bottom-right */
-  .page{background-size:100% auto,500px}
+  .spread{min-height:0;padding:22px 16px;border-block:0;border-inline:3px solid var(--gold-deep)}
+  .page{padding:3.2rem 1rem 3.6rem}
   .swipe-hint{display:block}
   .cover-v{font-size:2.4rem}
 }
-/* five nav links: the burger menu takes over below 1180px */
-@media (max-width:1180px){
+/* five nav links: the burger menu takes over at 1300px and below (the nav needs ~1250px) */
+@media (max-width:1300px){
   .burger{display:block}
   .js .nav{position:fixed;inset:76px 0 auto 0;flex-direction:column;gap:0;background:var(--red-deep);padding:.6rem 6vw 1.2rem;box-shadow:0 20px 30px -20px var(--black-a60);transform:translateY(-12px);opacity:0;visibility:hidden;transition:transform .3s var(--ease),opacity .3s var(--ease),visibility .3s}
   .nav.open{transform:none;opacity:1;visibility:visible}
@@ -503,8 +496,6 @@ dialog[open]::backdrop{animation:fade .35s}
   body{font-size:16px}
   section{padding:4.5rem 0}
   .brand small{display:none}
-  .page{padding:4.2rem 1.2rem 4.4rem}
-  .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 100%;min-width:0}
   .search{flex-basis:100%}
   .top .wrap{gap:.55rem}
   .brand b{font-size:1.3rem}
@@ -541,7 +532,9 @@ dialog[open]::backdrop{animation:fade .35s}
   .facts{gap:.9rem 1.8rem}
 }
 /* portrait only: in landscape a phone is too short for a second fixed bar */
-@media (max-width:760px) and (orientation:portrait){
+/* phones and tablets: the filter chips stay on one line and scroll sideways (no chip left alone on a second row) */
+@media (max-width:980px){.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 100%;min-width:0}}
+@media (max-width:980px) and (orientation:portrait){ /* phones and portrait tablets: call, menu and directions always one tap away */
   .thumbbar{display:grid;grid-template-columns:1.2fr 1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--red-deep);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
   .thumbbar a{min-height:56px;display:flex;align-items:center;justify-content:center;gap:.45rem;font:700 .92rem var(--sans);color:var(--gold);text-decoration:none}
   .thumbbar a+a{border-left:1px solid var(--rule)}
@@ -561,7 +554,10 @@ dialog[open]::backdrop{animation:fade .35s}
 @media (max-width:1100px){.dishes .rail{--n:3}}
 @media (max-width:600px){.dishes .rail{gap:.7rem;grid-auto-columns:calc((100% - 1.4rem) / 3)}.dish h3{font-size:.98rem;line-height:1.25}.dish .no,.dish .pr{font-size:.85rem}}
 .brand small{white-space:nowrap}
-@media (max-width:860px),(min-width:1181px){.top .status{display:none}} /* header shows it only beside the burger; the hero always shows it */
+/* desktop header: wider than the text column so the nav fits; the open/closed status joins it where there is room (the hero always shows it) */
+@media (min-width:1301px){.top .wrap{width:min(1640px,calc(100% - 2rem))}}
+@media (max-width:860px),(min-width:1301px) and (max-width:1519px){.top .status{display:none}} /* phones show it in the header's second row */
+@media (min-width:1520px){.top .wrap>.status{flex:0 1 auto;min-width:0;white-space:normal;line-height:1.25}} /* a long status wraps to two lines */
 @media (max-width:860px){.top .wrap>.brand{flex:0 1 auto;min-width:0}}
 
 /* wood grain on the scroll rods: an SVG noise stretched along the rod, under the round shading */
@@ -597,11 +593,8 @@ button:hover>.arw-r,a:hover>.arw-r{transform:translateX(3px)} button:hover>.arw-
 .opt{display:inline-flex;align-items:center;gap:.4rem;padding:.15rem .6rem .15rem .2rem;border:1px solid var(--red-a35);border-radius:4px;background:var(--red-a05);color:var(--ink);font-weight:700}
 .opt b{display:grid;place-items:center;width:1.4em;height:1.4em;border-radius:3px;background:var(--red);color:var(--white);font:700 .85em var(--sans)}
 
-/* scroll mount (裱): silk brocade with the qibao pattern (interlocking circles) around the paper, a thin gold
-   line where paper meets silk – like a real mounted scroll */
-.spread{padding:30px 26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cg fill='none' stroke='%23f0c34a' stroke-opacity='.16' stroke-width='1'%3E%3Ccircle cx='0' cy='0' r='17'/%3E%3Ccircle cx='34' cy='0' r='17'/%3E%3Ccircle cx='0' cy='34' r='17'/%3E%3Ccircle cx='34' cy='34' r='17'/%3E%3Ccircle cx='17' cy='17' r='17'/%3E%3Ccircle cx='17' cy='17' r='3' stroke-opacity='.22'/%3E%3C/g%3E%3C/svg%3E") 0 0/34px,var(--silk)}
+/* a thin gold line where paper meets silk – like a real mounted scroll */
 .spread .page{box-shadow:0 0 0 1px var(--gold-raw-a55),0 0 0 4px var(--silk),0 0 0 5px var(--gold-raw-a30)}
-@media (max-width:980px){.spread{padding:16px 14px}}
 /* tassels (流苏): only on the phone's hanging scroll, swaying gently */
 .tassel{display:none}
 @media (max-width:980px){
@@ -617,17 +610,6 @@ button:hover>.arw-r,a:hover>.arw-r{transform:translateX(3px)} button:hover>.arw-
   .tassel{animation:tassel 3.8s ease-in-out infinite} .tassel.r{animation-delay:-1.9s}
 }
 @keyframes tassel{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-4deg)}}
-/* less empty paper inside the page, more silk mount outside – proportions of a real mounted scroll */
-.page{padding:3.4rem 2.2rem 3.8rem 3.6rem}
-.page.right{padding:3.4rem 3.6rem 3.8rem 2.2rem}
-.page::before,.page::after{width:46px;height:46px}
-.page::before{top:8px;left:8px} .page::after{bottom:8px}
-.page.right::before{right:8px} .page.right::after{right:8px}
-.page.left::after{left:8px}
-.spread{padding:44px 36px}
-@media (max-width:980px){.page{padding:3.2rem 1rem 3.6rem}.spread{padding:22px 16px}.page.left::after{right:8px}}
-/* phone: single page, corners top-left + bottom-right (the 8px rule above had put the bottom one bottom-left) */
-@media (max-width:980px){.page.left::after{left:auto;right:8px;transform:rotate(180deg)}}
 /* tassels: long (down to the legend), colours follow the theme – gold on the red (dark) page, red on paper */
 @media (max-width:980px){
   .tassel{width:30px;height:170px}
@@ -699,7 +681,7 @@ button:hover>.arw-r,a:hover>.arw-r{transform:translateX(3px)} button:hover>.arw-
 section{padding-block:clamp(3rem,6vw,4.5rem)}
 
 /* food icons: each one moves in its own way when its dish (or legend entry) is hovered, focused or copied */
-.fi{transform-origin:50% 60%}
+.fi{transform-origin:50% 60%;overflow:visible} /* the icons share one drawn height; a wide one (soup, tofu) reaches a little past its box */
 @media (prefers-reduced-motion:no-preference){
   :is(.row:hover,.row:focus-within,.copied,.feat:hover,.legend>span:hover,.chip:hover,.chip[aria-pressed=true]) .fi-leaf{animation:fi-sway .9s ease-in-out}
   :is(.row:hover,.row:focus-within,.copied,.feat:hover,.legend>span:hover,.chip:hover,.chip[aria-pressed=true]) .fi-tofu{animation:fi-squish .6s ease-out}
@@ -739,7 +721,7 @@ html:not(.js) .top:has(.burger){height:auto;position:relative} /* the wrapped no
 }
 @media (max-width:600px){
   .hero h1 .sub .sep{display:none} .hero h1 .sub .nw{display:block}
-  :root{--wrap:calc(100vw - 2.5rem)} /* 20px text gutter on phones (was 15px) */
+  :root{--wrap:calc(100% - 2.5rem)} /* 20px text gutter on phones; % of the parent, not 100vw (that includes a classic scrollbar) */
 }
 /* numbers guests say on the phone: never the smallest text on the row */
 .dish .no{font-size:1rem} .dish .pr{font-size:1.05rem}
@@ -760,35 +742,29 @@ p,li{text-wrap:pretty}
 @media (min-width:1600px){.book{--pv:3;--bw:min(2100px,94vw)}}
 @media (min-width:981px){.book{width:var(--bw);max-width:none;margin-inline:calc((100% - var(--bw)) / 2)}} /* wider than the text column, centred on it */
 @media (max-width:980px){.book{--pv:1}}
-.spread{grid-template-columns:repeat(var(--pv),minmax(0,1fr))}
-.page{background-size:calc(var(--pv) * 100%) auto,500px}
 .spread.measure{position:absolute;left:-9999px;top:0;visibility:hidden;display:block;padding:0;min-height:0;box-shadow:none;border:0;pointer-events:none}
-/* desktop: the page arrows stay on screen while the menu is in view (the open scroll fills the screen height) */
-@media (min-width:981px){.book-nav{position:sticky;bottom:.8rem;z-index:6;width:max-content;margin-inline:auto;padding:.4rem .8rem;border-radius:999px;background:var(--red-deep-a94);box-shadow:0 8px 24px -10px var(--shade-a60)}[data-theme=light] .book-nav{background:var(--cream);box-shadow:0 8px 24px -10px var(--umber-a40)}}
 
 /* one category over several pages of a view = one big page: heading once across, columns split by a free-standing rule */
-.page.group{padding:3.4rem 3.6rem 1.2rem;background-size:calc(var(--pv) / var(--span) * 100%) auto,500px;background-position:var(--bx) top,0 0}
+/* folios of every page sit on one line, 1rem above the page edge */
+.page.group{display:flex;flex-direction:column;padding:3.4rem 3.6rem 0;background-size:calc(var(--pv) / var(--span) * 100%) auto,500px;background-position:var(--bx) top,0 0}
 .page.group::before,.page.group::after{display:none}
 .page.group:not(:first-child){border-left:1px solid var(--bark-a25)}
 .cols{display:grid;grid-template-columns:repeat(var(--span),minmax(0,1fr));column-gap:4.4rem}
-.col{position:relative;padding-bottom:2.8rem}
+.col{position:relative;padding-bottom:3.2rem}
 .col+.col::before{content:"";position:absolute;left:-2.2rem;top:.6rem;bottom:3.4rem;border-left:1px solid var(--bark-a25)}
-.col .folio{bottom:.2rem}
+.col .folio{bottom:1rem}
 .cnr{position:absolute;width:46px;height:46px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 41.45 41.45'%3E%3Cpath d='M20.09 20.10h4.44v4.44h-4.44zM2.30 2.30h8.89v8.89h-8.89zM6.75 6.75h8.89v8.89h-8.89zM11.19 11.19h8.89v8.89h-8.89zM20.09 2.30h8.89v8.89h-8.89zM2.30 20.09h8.89v8.89h-8.89zM11.19 11.19h13.34v13.34h-13.34zM6.75 20.09L6.75 28.98M2.30 20.09L2.30 39.15M39.14 2.30L20.09 2.30M28.98 6.75L20.09 6.75M11.19 24.53L6.75 24.53M24.53 6.75L24.53 11.19' fill='none' stroke='%23b3191c' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E") center/contain no-repeat}
 .cnr.tl{top:8px;left:8px} .cnr.bl{bottom:8px;left:8px;transform:scaleY(-1)}
 .cnr.tr{top:8px;right:8px;transform:scaleX(-1)} .cnr.br{bottom:8px;right:8px;transform:rotate(180deg)}
 /* desktop pages: same space left and right (no wider outer margin); the copy button stays on the dish line, a long name wraps instead */
 @media (min-width:981px){
-  .page,.page.left,.page.right,.page.mid,.page.group{padding-left:2.8rem;padding-right:2.8rem}
+  .page,.page.group{padding-left:2.8rem;padding-right:2.8rem}
 }
 
 /* ---- desktop book with fixed-size pages (34 x 38 rem): page breaks never change; one category per view, 1-3 pages ---- */
 :root{--pw:35.5rem;--ph:39.5rem}
 @media (min-width:981px){
   .book-port{width:var(--vw,100vw);margin-left:calc(50% - var(--vw,100vw) / 2);overflow-x:auto;overflow-y:hidden;padding:30px 24px 34px}
-  .book-nav{margin-top:.6rem}
-  .book-nav{position:static;background:none;box-shadow:none;padding:0}
-  [data-theme=light] .book-nav{background:none;box-shadow:none}
 }
 .book.desk{width:calc(var(--n) * var(--pw) + 124px);max-width:none;margin:0 auto}
 .book.desk .spread{grid-template-columns:repeat(var(--n),var(--pw));min-height:0}
@@ -797,11 +773,7 @@ p,li{text-wrap:pretty}
 .book.measure{position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;--n:1}
 .book.measure .spread{display:block;width:var(--pw);padding:0;min-height:0;box-shadow:none;border:0}
 .book.measure .page{min-height:0!important}
-/* folios of every page sit on one line, 1rem above the page edge */
-.page.group{display:flex;flex-direction:column;padding-bottom:0}
 .page.group .cols{flex:1}
-.col{padding-bottom:3.2rem}
-.col .folio{bottom:1rem}
 /* opening spread: contents in two columns, brush title on the right */
 .cover-view .cols{grid-template-columns:1fr 1fr auto}
 .cover-view .cover-v{align-self:start;margin-top:.4rem}
@@ -812,28 +784,19 @@ p,li{text-wrap:pretty}
 .toc-row .pr{font:600 1rem var(--sans)}
 /* page arrows: round, like the rounded bar they sit in */
 .book-nav button{border-radius:50%}
-/* the dish number is what guests say on the phone: a framed red badge */
-.order-tip{display:flex;align-items:center;justify-content:center;gap:.9rem;max-width:46rem;margin:1.6rem auto 0;font-size:1.12rem;line-height:1.45;text-align:left}
+/* order tip under "Gut zu wissen": two plain centred lines under a gold rule as wide as the boxes above */
+.order-tip{margin:1.8rem 0 0;padding-top:1.4rem;border-top:1px solid var(--gold-raw-a25);font-size:1.12rem;line-height:1.45;text-align:center}
+.order-tip b,.order-tip span{display:block}
 /* desktop book: compact photo card, so card + note + add-ons fit on one fixed-size page */
-.book.desk .feat{grid-template-columns:34% 1fr;padding:.7rem;margin-bottom:.8rem;gap:.8rem}
+.book.desk .feat{grid-template-columns:34% 1fr;padding:.7rem;margin-bottom:.5rem;gap:.8rem}
 .book.desk .feat h4{font-size:1.25rem}
-.book.desk .feat{margin-bottom:.5rem} .book.desk .pg-note{margin-bottom:.5rem} .book.desk .extras{margin-top:.4rem;margin-bottom:.6rem}
+.book.desk .pg-note{margin-bottom:.5rem}
 
 /* dish row, final: number as plain bold red text (no box), one shared baseline for number, name and price;
    a small copy button centred on the name line */
 .cp{width:26px;height:26px;border-radius:4px}
 .cp .li{width:14px;height:14px}
-/* order tip: two plain lines, centred */
-.order-tip{display:block;text-align:center}
-.order-tip b,.order-tip span{display:block}
-/* desktop: the page arrows travel with the menu (sticky to the screen bottom while the scroll is in view) */
-@media (min-width:981px){
-  .book-nav{position:sticky;bottom:.8rem;z-index:6;width:max-content;margin-inline:auto;padding:.4rem .8rem;border-radius:999px;background:var(--red-deep-a94);box-shadow:0 8px 24px -10px var(--shade-a60)}
-  [data-theme=light] .book-nav{background:var(--cream);box-shadow:0 8px 24px -10px var(--umber-a40)}
-}
 .folio{font:400 1.25rem/1 'Ma Shan Zheng',var(--serif);color:var(--ink-soft);letter-spacing:.02em}
-/* desktop book: denser dish rows so a page holds about five dishes */
-
 /* ---- dish row: one rule set (like the print menu) ----
    number | name with its food icons right after the text | photo + copy (fixed column) | price column(s)
    description under the name; two-size dishes show "Klein / Groß" columns with a heading */
@@ -858,7 +821,6 @@ p,li{text-wrap:pretty}
 @media (max-width:980px){
   .row{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"nr nr nr" "name act pr" "desc desc desc"}
   .row .act{min-width:0}
-  .row .pr span,.sizes span{min-width:3.9rem}
 }
 /* compact add-on box: it should never push dishes onto another page */
 .book.desk .extras{padding:.4rem .8rem .3rem;margin:0 0 .5rem}
@@ -878,18 +840,31 @@ p,li{text-wrap:pretty}
 @keyframes fi-lift{0%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(-4px) rotate(-18deg)}}
 @keyframes fi-waddle{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-1.5px) rotate(-10deg)}50%{transform:translateX(0) rotate(0)}75%{transform:translateX(1.5px) rotate(10deg)}}
 
-/* desktop: the two page arrows stay at the screen edges, beside the scroll, while the menu is in view (never over text) */
+/* desktop: arrows and page number in one rounded bar under the scroll; it sticks to the screen bottom while the menu
+   is on screen. The bar keeps the same space around the round buttons as between them */
 @media (min-width:981px){
-  .book-nav{position:static;width:auto;padding:0;background:none;box-shadow:none;border-radius:0}
-  [data-theme=light] .book-nav{background:none;box-shadow:none}
-  .book-nav button{position:fixed;top:50%;z-index:6;translate:0 -50%;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;background:var(--red-deep);box-shadow:0 6px 18px -6px var(--shade-a60)}
-  [data-theme=light] .book-nav button{background:var(--cream)}
-  #prevPage{left:12px} #nextPage{right:12px}
-  .menu-in-view .book-nav button{opacity:1;visibility:visible}
+  .book-nav{position:sticky;bottom:.8rem;z-index:6;width:max-content;margin:.6rem auto 0;padding:.5rem;gap:1.1rem;border:1px solid var(--gold-raw-a25);border-radius:999px;background:var(--red-deep-a94);box-shadow:0 8px 24px -10px var(--shade-a60)}
+  [data-theme=light] .book-nav{background:var(--cream);border-color:var(--bark-a25);box-shadow:0 8px 24px -10px var(--umber-a40)}
   .book-nav button:disabled{opacity:.35}
-  .menu-in-view .book-nav button:disabled{opacity:.35}
 }
-/* while the menu is on screen its page arrows take the screen edges: the chapter rail steps aside */
-@media (min-width:981px){.chapters{transition:opacity .25s,visibility .25s}.menu-in-view .chapters{opacity:0;visibility:hidden}}
+/* the category bar sticks under the header while the menu is on screen; its background runs the full window width */
+.cats-bar{position:sticky;top:var(--top-h,76px);z-index:8;padding-block:.5rem;margin-inline:calc(50% - var(--vw,100vw) / 2);padding-inline:calc(var(--vw,100vw) / 2 - 50%);background:var(--red-deep-a94);backdrop-filter:blur(8px)}
+[data-theme=light] .cats-bar{background:var(--paper-3) url(../assets/paper/paper-tile-dark.jpg) 0 0/500px}
+/* category buttons centred in the bar: same space above and below */
+.cats-bar .cats{padding-block:0}
+/* two-size dishes: "Klein / Groß" and both prices centred in the same columns */
+.sizes span,.row .pr:has(span+span)>span{text-align:center}
+/* text breaks: one sentence is one unit (a long text breaks after a full stop); no single word alone on the last line */
+.snt{display:inline-block}
+p,li,dd,figcaption,h2,h3,h4{text-wrap:pretty}
+/* icons after a lettered option (V7: A shrimps, B chicken, C tofu) */
+.opt .tags{display:inline-flex;gap:.2rem}
+.extras li .tags{display:inline-flex;gap:.2rem;margin-left:.35rem;vertical-align:-.15em}
+.feat h4 .tags{display:inline-flex;gap:.2rem;margin-left:.35rem;vertical-align:-.1em;white-space:nowrap}
 /* shrimp swims: darts backwards with a tail flick, glides back */
 @keyframes fi-swim{0%,100%{transform:translateX(0) rotate(0)}18%{transform:translateX(-4px) rotate(-12deg)}32%{transform:translateX(-5px) rotate(4deg)}55%{transform:translateX(1px) rotate(-3deg)}75%{transform:translateX(2px) rotate(2deg)}}
+/* Impressum: sources and licences as a short list – the work in bold, who made it · licence · changes below */
+.credits{list-style:none;margin:0 0 1rem;padding:0}
+.credits li{display:grid;gap:.1rem;padding:.55rem 0;border-bottom:1px dotted var(--ink-a25)}
+.credits li:last-child{border-bottom:0}
+.credits span{font-size:.95rem;color:var(--ink-soft)}

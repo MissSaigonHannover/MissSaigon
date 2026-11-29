@@ -35,7 +35,7 @@ light (paper) / dark (red) mode.
 | `design/` | Xiaohongshu research notes, `direction-approved.md` (Style A chosen; drafts deleted after the comparison) |
 | `404.html` | "Page not found" in the site's style (GitHub Pages serves it automatically) |
 | `robots.txt`, `favicon.ico`, `apple-touch-icon.png` | Search engines; tab icon for old browsers; iPhone home-screen icon (180 px, from `assets/logo.svg`) |
-| `.htaccess` | Apache hosts: don't cache `site-config.js` | – ignored by GitHub Pages, kept for a later Apache/WordPress host |
+| `.htaccess` | netcup (Apache): browsers re-check HTML, CSS, JS and TXT on every visit, so no `?v=` numbers are needed |
 | `LICENSE-template.txt` | MIT licence of the 8b.com restaurant template the layout started from |
 
 ## Rules
@@ -93,13 +93,14 @@ stroked paths at x/y 31–68 pt), inlined as SVG data URI in `--fret` and `.page
 
 - `python -m http.server 8765` in this folder, open http://localhost:8765 (or open `index.html`
   directly). In Claude Code use the preview config `.claude/launch.json` (name `misssaigon`) in this folder.
-- Browsers cache hard: after CSS/JS changes reload with the cache bypassed, and raise `?v=` on the
-  `style.css`, `main.js` and `ink-ripple.js` tags in `index.html` before uploading.
-- Console must be clean; it runs a small self-check of the opening-hours logic.
+- No `?v=` numbers on CSS/JS: `.htaccess` makes browsers re-check HTML, CSS, JS and TXT files with the server
+  on every visit (netcup/Apache). Only after replacing a dish photo raise `?v=` in `FOOD` (`js/main.js`).
+  Locally, reload with the cache bypassed (Ctrl+F5).
+- Console must be clean; it runs self-checks (opening hours, menu pages and feng shui, sentence breaks, dish options).
 
 ## Publishing (German host, deployed from GitHub)
 
-Decided 2026-11-27: the site runs on a German web host (EU servers, data-processing contract),
+Decided 2026-11-27: the site runs on a German web host (EU servers, data-processing contract); 2026-11-29: netcup GmbH,
 the code stays on GitHub (`MissSaigonHannover/MissSaigon`). `.github/workflows/deploy.yml` uploads
 every push to `main` over FTPS – only changed files; notes, `design/`, `tools/` and source images stay
 in GitHub.

@@ -6,7 +6,7 @@ const safe = f => { try { return f(); } catch { return null; } }; // storage thr
 let lang = safe(() => localStorage.getItem('ms-lang')) === 'en' ? 'en' : 'de';
 const T = (de, en) => lang === 'en' ? en : de;
 // raise ?v= after replacing dish photos, so browsers drop their cached copy
-const FOOD = nr => 'assets/food/' + nr + '.webp?v=2';
+const FOOD = nr => 'assets/food/' + nr + '.webp?v=3';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- contact from config ---------- */
@@ -33,13 +33,13 @@ function status(now = berlinNow()) {
   const h = dayHours(now), n = now.getHours() * 60 + now.getMinutes();
   if (h && n >= mins(h.open) && n < mins(h.close)) {
     if (n >= mins(S.takeawayOnlyFrom)) return ['soon', T('Nur noch Abholung bis ' + h.close, 'Takeaway only until ' + h.close)];
-    return ['open', T('Jetzt geöffnet · bis ' + h.close, 'Open now · until ' + h.close)];
+    return ['open', T('Jetzt geöffnet, bis ' + h.close, 'Open now, until ' + h.close)];
   }
   if (h && n < mins(h.open)) return ['closed', T('Öffnet heute um ' + h.open, 'Opens today at ' + h.open)];
   for (let i = 1; i < 8; i++) {
     const d = new Date(now); d.setDate(d.getDate() + i);
     const x = dayHours(d);
-    if (x) return ['closed', T('Geschlossen · öffnet ' + (i === 1 ? 'morgen' : DAYS.de[d.getDay()]) + ' ' + x.open, 'Closed · opens ' + (i === 1 ? 'tomorrow' : DAYS.en[d.getDay()]) + ' ' + x.open)];
+    if (x) return ['closed', T('Geschlossen, öffnet ' + (i === 1 ? 'morgen' : DAYS.de[d.getDay()]) + ' ' + x.open, 'Closed, opens ' + (i === 1 ? 'tomorrow' : DAYS.en[d.getDay()]) + ' ' + x.open)];
   }
   return ['closed', T('Geschlossen', 'Closed')];
 }
@@ -57,9 +57,10 @@ function renderStatus() {
   else {
     let i = 1, d; do { d = new Date(now); d.setDate(d.getDate() + i); } while (!lunchDay(d) && ++i < 8);
     const when = i === 1 ? T('morgen', 'tomorrow') : DAYS[lang][d.getDay()];
-    lt = T('Heute kein Mittagstisch · wieder ' + when + ' ab ' + L.from + ' Uhr', 'No lunch deal today · back ' + when + ' from ' + L.from);
+    lt = T('Heute kein Mittagstisch, wieder ' + when + ' ab ' + L.from + ' Uhr', 'No lunch deal today, back ' + when + ' from ' + L.from);
   }
   $('#lunchCard').classList.toggle('off', !today);
+  $$('#lunchCard .btn').forEach(b => { b.classList.toggle('btn-gold', !!today); b.classList.toggle('btn-line', !today); }); // no lunch today: the button steps back
   $('#lunchState').textContent = lt;
 }
 function renderHours() {
@@ -84,26 +85,53 @@ function renderHours() {
 /* ---------- menu data ---------- */
 const ICON = { v: 'i-leaf', t: 'i-tofu', e: 'i-egg', g: 'i-shrimp', h: 'i-chili', n: 'i-noodle', s: 'i-soup', c: 'i-chicken', d: 'i-duck' };
 const TAGNAME = { v: ['vegetarisch','vegetarian'], t: ['Tofu','tofu'], e: ['Ei','egg'], g: ['Garnelen','shrimps'], h: ['scharf','spicy'], n: ['gebratene Nudeln','fried noodles'], s: ['Suppe','soup'], c: ['Huhn','chicken'], d: ['Ente','duck'] };
+// icon order (owner rule): vegetarian – soup / noodles – ingredients (egg, tofu, chicken, duck, shrimps) – spicy
+const ORDER = 'vsnetcdgh';
+const sortTags = t => [...t].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+// ingredients named in a German text (add-ons, the a/b/c options of a dish)
+const ingr = s => sortTags(new Set([/Tofu/.test(s) && 't', /Huhn|Hühner|Hähnchen/.test(s) && 'c', /\bEnte/.test(s) && 'd', /Garnele/.test(s) && 'g'].filter(Boolean)));
+// "…nach Wahl: a. Garnelen, b. Huhn, c. Tofu (…). Mit …" -> text before, the lettered options, text after (or null)
+function splitOpts(d) {
+  const m = d.match(/^(.*?:)\s*(a\.\s.*?)(?:(?<!\b[a-z])\.\s+([A-ZÄÖÜ].*))?$/); // an option letter ("b.") is not a sentence end
+  if (!m || !/\bb\.\s/.test(m[2])) return null;
+  return { head: m[1], opts: m[2].split(/,\s*(?=[a-z]\.\s)/).map(o => o.match(/^([a-z])\.\s+(.*)$/)).filter(Boolean).map(([, k, t]) => [k, t.replace(/\.$/, '')]), tail: m[3] || '' };
+}
 const items = MENU.flatMap(c => c.items.map(([nr, de, en, dde, den, price, tags]) => {
-  const t = new Set(tags.split(' ').filter(Boolean));
+  const t = new Set(tags.split(' ').filter(Boolean)), o = splitOpts(dde), base = de + ' ' + (o ? o.head + ' ' + o.tail : dde);
   if (/scharf/i.test(dde + ' ' + de)) t.add('h');
-  if (/Huhn|Hühner|Hähnchen/.test(de + ' ' + dde)) t.add('c'); // chicken and duck come from the German name/description
-  if (/\bEnte/.test(de + ' ' + dde)) t.add('d');
-  return { cat: c.id, nr, de, en, dde, den, price, tags: t, photo: PHOTOS.has(nr) ? nr : null };
+  if (/Huhn|Hühner|Hähnchen/.test(base)) t.add('c'); // chicken and duck come from the German name/description (not from the a/b/c options)
+  if (/\bEnte/.test(base)) t.add('d');
+  const opt = o ? o.opts.map(([, x]) => ingr(x)) : null; // icons shown after each option
+  return { cat: c.id, nr, de, en, dde, den, price, tags: sortTags(t), ftags: new Set([...t, ...(opt || []).flat()]), opt, photo: PHOTOS.has(nr) ? nr : null };
 }));
 const filters = new Set(); let query = '', found = -1;
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const fmt = p => Array.isArray(p) ? p.map(x => x + ' €').join(' / ') : p + ' €';
 
-// "…nach Wahl: a. Garnelen, b. Huhn, c. Tofu (…). Mit …" -> text, a list of lettered options, rest of the text
-function descHTML(d) {
-  const m = d.match(/^(.*?:)\s*(a\.\s.*?)(?:(?<!\b[a-z])\.\s+([A-ZÄÖÜ].*))?$/); // an option letter (\"b.\") is not a sentence end
-  if (!m || !/\bb\.\s/.test(m[2])) return esc(d);
-  const opts = m[2].split(/,\s*(?=[a-z]\.\s)/).map(o => o.match(/^([a-z])\.\s+(.*)$/)).filter(Boolean);
-  return esc(m[1]) + '<span class="opts">' + opts.map(([, k, t]) => `<span class="opt"><b>${k.toUpperCase()}</b>${esc(t.replace(/\.$/, ''))}</span>`).join('') + '</span>' + (m[3] ? esc(m[3]) : '');
+// text with more than one sentence: each sentence is one unit, so a long text breaks after a full stop,
+// never with the first word of the next sentence left dangling at the line end (owner rule 2026-11-29)
+const SENT = /(?<=[.!?])(?<!\b(?:inkl|incl|ca|bzw|Nr|No|Str|Tel|Veg|ggf|evtl|z\. B|e\.g|i\.e)\.)\s+(?=[A-ZÄÖÜ„"(])/; // an abbreviation ("inkl. MwSt.") is no sentence end
+console.assert('Preise inkl. MwSt. Alle Gerichte. Mit Reis.'.split(SENT).length === 3, 'sentence split: an abbreviation is no sentence end');
+const sentHTML = s => { const p = s.split(SENT); return p.length < 2 ? esc(s) : p.map(x => `<span class="snt">${esc(x)}</span>`).join(' '); };
+// the same for the page's own paragraphs (run again after every language switch: it replaces their text)
+function sentences() {
+  $$('main p, .legal-page p, .legal-page li').forEach(p => [...p.childNodes].forEach(n => {
+    if (n.nodeType !== 3 || n.parentElement.classList.contains('snt')) return;
+    const parts = n.textContent.split(SENT); if (parts.length < 2) return;
+    const f = document.createDocumentFragment();
+    parts.forEach((x, k) => { if (k) f.append(' '); const s = document.createElement('span'); s.className = 'snt'; s.textContent = x; f.append(s); });
+    n.replaceWith(f);
+  }));
+}
+const tagsHTML = list => list.length ? `<span class="tags">${list.map(t => `<svg class="fi fi-${ICON[t].slice(2)}" role="img" aria-label="${TAGNAME[t][lang === 'en' ? 1 : 0]}"><title>${TAGNAME[t][lang === 'en' ? 1 : 0]}</title><use href="#${ICON[t]}"/></svg>`).join('')}</span>` : '';
+// description; lettered options (V7) become badges, each with its ingredient icon (the German text names the ingredients)
+function descHTML(i) {
+  const d = T(i.dde, i.den), o = i.opt && splitOpts(d);
+  if (!o) return sentHTML(d);
+  return esc(o.head) + '<span class="opts">' + o.opts.map(([k, t], j) => `<span class="opt"><b>${k.toUpperCase()}</b>${esc(t)}${tagsHTML(i.opt[j] || [])}</span>`).join('') + '</span>' + (o.tail ? sentHTML(o.tail) : '');
 }
 function rowHTML(i) {
-  const tags = [...i.tags].map(t => `<svg class="fi fi-${ICON[t].slice(2)}" role="img" aria-label="${TAGNAME[t][lang === 'en' ? 1 : 0]}"><title>${TAGNAME[t][lang === 'en' ? 1 : 0]}</title><use href="#${ICON[t]}"/></svg>`).join('');
+  const tags = tagsHTML(i.tags);
   const desc = T(i.dde, i.den);
   const price = Array.isArray(i.price)
     ? i.price.map((p, k) => `<span><span class="sr-only">${k ? T('Groß', 'Large') : T('Klein', 'Small')} </span>${p} €</span>`).join('')
@@ -111,8 +139,8 @@ function rowHTML(i) {
   const ph = i.photo ? `<button class="ph" type="button" data-photo="${esc(i.photo)}" aria-label="${T('Foto ansehen', 'View photo')}: ${esc(T(i.de, i.en))}"><img src="${FOOD(esc(i.photo))}" alt="" loading="lazy"></button>` : '';
   const cp = cpHTML(i);
   return `<li class="row" data-nr="${esc(i.nr)}"><span class="nr">${i.nr === '+' ? '+' : esc(i.nr)}</span>
-    <h4>${esc(T(i.de, i.en))}${tags ? `<span class="tags">${tags}</span>` : ''}</h4><span class="act">${ph}${cp}</span>
-    <span class="pr">${price}</span>${desc ? `<p>${descHTML(desc)}</p>` : ''}</li>`;
+    <h4>${esc(T(i.de, i.en))}${tags}</h4><span class="act">${ph}${cp}</span>
+    <span class="pr">${price}</span>${desc ? `<p>${descHTML(i)}</p>` : ''}</li>`;
 }
 function cpHTML(i) {
   return i.nr === '+' ? '' : `<button class="cp" type="button" title="${T('Nummer, Name und Preis kopieren', 'Copy number, name and price')}" aria-label="${T('Kopieren', 'Copy')}: ${esc(i.nr)} ${esc(T(i.de, i.en))}"><svg class="li li-copy" viewBox="0 0 24 24" aria-hidden="true"><rect class="front" width="14" height="14" x="8" y="8" rx="2"/><path class="back" d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/><path class="tick" d="M20 6 9 17l-5-5"/></svg></button>`;
@@ -126,7 +154,6 @@ const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSi
 const isDesk = () => matchMedia('(min-width: 981px)').matches;
 let desk = isDesk(), pvMax = 3;
 const dpr0 = devicePixelRatio;
-const isSpread = () => desk;
 // pages per view (1–3): as many as fit the window when the page loads
 function fitPv() { pvMax = document.documentElement.clientWidth - 48 >= 3 * PW_R * remPx() + 124 ? 3 : 2; }
 // a narrower window shrinks the book to fit; browser zoom is left alone, so zoomed text really gets bigger
@@ -135,26 +162,40 @@ function fitPv() { pvMax = document.documentElement.clientWidth - 48 >= 3 * PW_R
 function fitScale() {
   const cw = document.documentElement.clientWidth;
   document.documentElement.style.setProperty('--vw', cw + 'px');
+  document.documentElement.style.setProperty('--top-h', $('#top').offsetHeight + 'px'); // the category bar sticks under the header
   if (!desk) { book.style.zoom = ''; return; }
   const s = Math.min(1, (cw - 48) * (devicePixelRatio / dpr0) / (pvMax * PW_R * remPx() + 124));
   book.style.zoom = s < .999 ? s : '';
 }
 let measure; // hidden one-page copy of the book, to measure how many dishes fit on a page
+const measured = new Map(); // page HTML -> height; cleared when the web fonts arrive (they change every height)
 function measureH(html) {
+  if (measured.has(html)) return measured.get(html);
   if (!measure) {
     measure = document.createElement('div'); measure.className = 'book desk measure'; measure.setAttribute('aria-hidden', 'true');
     measure.innerHTML = '<div class="spread"></div>'; document.body.appendChild(measure);
   }
   measure.firstChild.innerHTML = html;
-  return measure.firstChild.firstElementChild.offsetHeight;
+  const h = measure.firstChild.firstElementChild.offsetHeight;
+  measured.set(html, h); return h;
 }
 const fits = p => measureH(groupHTML([p], 0)) <= PH_R * remPx();
 const split = (list, n) => Array.from({ length: n }, (_, k) => list.slice(Math.round(k * list.length / n), Math.round((k + 1) * list.length / n)));
 let pages = [], views = [], vi = 0, busy = false;
+// dishes on a page: real dishes plus the photo card (the '+' add-on rows are not dishes)
+const pageDishes = p => p.items.filter(i => i.nr !== '+').length + (p.feat ? 1 : 0);
+const bad = n => n === 4 || n === 14; // feng shui: 四 sounds like 死
+const viewDishes = v => v.reduce((n, i) => n + pageDishes(pages[i]), 0);
+// all ways to cut n pages into views of at most pvMax pages each, fewest views first, then the most even
+function cuts(n) {
+  const out = [], rec = (left, cur) => { if (!left) return out.push(cur); for (let s = Math.min(pvMax, left); s >= 1; s--) rec(left - s, [...cur, s]); };
+  rec(n, []);
+  return out.sort((a, b) => a.length - b.length || (Math.max(...a) - Math.min(...a)) - (Math.max(...b) - Math.min(...b)));
+}
 
 function buildPages() {
   const q = norm(query.trim()), searching = q || filters.size;
-  const match = i => [...filters].every(f => f === 'p' ? i.photo : i.tags.has(f)) &&
+  const match = i => [...filters].every(f => f === 'p' ? i.photo : i.ftags.has(f)) &&
     (!q || norm([i.nr, i.de, i.en, i.dde, i.den].join(' ')).includes(q));
   desk = isDesk();
   pages = []; views = [];
@@ -168,64 +209,67 @@ function buildPages() {
     const feat = searching ? null : list.find(i => i.photo);
     if (feat) list = list.filter(i => i !== feat);
     // phones: one long page per category (scrolling beats turning); desktop: fill each fixed-size page
-    // dishes on a page: real dishes plus the photo card (the '+' add-on rows are not dishes)
-    const dishes = (part, first) => part.filter(i => i.nr !== '+').length + (first && feat ? 1 : 0);
-    const bad = n => n === 4 || n === 14; // feng shui: 四 sounds like 死
+    const pg = (part, k) => ({ cat: c, items: part, part: k + 1, feat: k ? null : feat });
     let chunks = [list];
     if (desk) {
       chunks = [[]];
       list.forEach(i => {
         const cur = chunks.at(-1); cur.push(i);
         // a dish that does not fit moves on; under a big photo card even the first dish may move to the next page
-        if ((cur.length > 1 || (chunks.length === 1 && feat)) && !fits({ cat: c, items: cur, part: chunks.length, feat: chunks.length === 1 ? feat : null })) {
-          cur.pop(); const next = [i];
-          if (cur.length > 1 && bad(dishes(cur, chunks.length === 1))) next.unshift(cur.pop()); // feng shui: close with 3, not 4
-          chunks.push(next);
-        }
+        if ((cur.length > 1 || (chunks.length === 1 && feat)) && !fits(pg(cur, chunks.length - 1))) { cur.pop(); chunks.push([i]); }
       });
       // no lonely last page with one or two dishes: share the last two pages evenly
       // (only if the balanced first page still fits: under a photo card it may not)
       if (chunks.length > 1 && chunks.at(-1).length <= 2) {
         const two = split([...chunks.at(-2), ...chunks.at(-1)], 2), k = chunks.length - 2;
-        if (fits({ cat: c, items: two[0], part: k + 1, feat: k ? null : feat })) chunks.splice(-2, 2, ...two);
+        if (fits(pg(two[0], k))) chunks.splice(-2, 2, ...two);
       }
     }
-    // feng shui: no page shows 4 or 14 dishes (四 sounds like 死); a photo card counts as a dish. Fix it by moving
-    // single dishes between neighbouring pages, so the category keeps the same number of pages (no extra empty pages);
-    // only when nothing else works is the page split. Phones keep the whole category on one page (a menu fact).
-    if (desk) {
-      const cnt = (ch, k) => dishes(ch[k], k === 0);
-      const ok = (ch, k) => !bad(cnt(ch, k)) && ch[k].length && fits({ cat: c, items: ch[k], part: k + 1, feat: k ? null : feat });
-      const tryMove = (k, from, to, atStart) => { // move one dish from page `from` to page `to`
-        if (from < 0 || to < 0 || from >= chunks.length || to >= chunks.length) return false;
+    // feng shui: no view shows 4 or 14 dishes (四 sounds like 死); a photo card counts as a dish.
+    // Pick how the pages are grouped into views; if no grouping works, move single dishes between neighbouring
+    // pages (they must still fit); only when nothing else works is the fullest page split.
+    // Phones keep the whole category on one page (a menu fact).
+    const pick = ch => cuts(ch.length).find(sz => { let at = 0; return sz.every(s => !bad(ch.slice(at, at += s).reduce((n, part, j) => n + pageDishes(pg(part, at - s + j)), 0))); });
+    let sizes = desk ? pick(chunks) : chunks.map(() => 1);
+    for (let guard = 0; !sizes && guard < 20; guard++) {
+      for (let k = 0; !sizes && k + 1 < chunks.length; k++) for (const fwd of [true, false]) {
         const t = chunks.map(x => [...x]);
-        const d = atStart ? t[from].shift() : t[from].pop(); if (!d) return false;
-        atStart ? t[to].push(d) : t[to].unshift(d);
-        if (ok(t, from) && ok(t, to)) { chunks = t; return true; }
-        return false;
-      };
-      for (let guard = 0, k; guard < 40 && (k = chunks.findIndex((_, j) => bad(cnt(chunks, j)))) >= 0; guard++) {
-        if (tryMove(k, k, k + 1, false) || tryMove(k, k + 1, k, true) || tryMove(k, k, k - 1, true) || tryMove(k, k - 1, k, false)) continue;
-        chunks.splice(k, 1, ...split(chunks[k], 2).filter(x => x.length));
+        if ((fwd ? t[k] : t[k + 1]).length < 2) continue;
+        fwd ? t[k + 1].unshift(t[k].pop()) : t[k].push(t[k + 1].shift());
+        if (fits(pg(t[k], k)) && fits(pg(t[k + 1], k + 1)) && (sizes = pick(t))) { chunks = t; break; }
       }
+      if (sizes) break;
+      const big = chunks.reduce((b, x, k) => x.length > chunks[b].length ? k : b, 0);
+      if (chunks[big].length < 2) break; // shortcut: a category of single-dish pages stays as it is (none exists in the menu)
+      chunks.splice(big, 1, ...split(chunks[big], 2));
+      sizes = pick(chunks);
     }
+    sizes ||= chunks.map(() => 1);
     const first = pages.length;
-    chunks.forEach((part, k) => pages.push({ cat: c, items: part, part: k + 1, feat: k ? null : feat }));
-    // every view shows one category only (1–3 pages); a longer category is shared evenly over several views
-    const ids = chunks.map((_, k) => first + k);
-    if (desk) split(ids, Math.ceil(ids.length / pvMax)).forEach(v => views.push(v)); else ids.forEach(i => views.push([i]));
+    chunks.forEach((part, k) => pages.push(pg(part, k)));
+    // every view shows one category only (1–3 pages)
+    let at = first;
+    sizes.forEach(s => { views.push(Array.from({ length: s }, (_, j) => at + j)); at += s; });
+  });
+  // self-check: every desktop page fits its fixed size and no view shows 4 or 14 dishes
+  if (desk) views.forEach(v => {
+    if (pages[v[0]].cover) return;
+    console.assert(!bad(viewDishes(v)), 'feng shui: view of ' + pages[v[0]].cat.id + ' has ' + viewDishes(v) + ' dishes');
+    v.forEach(i => console.assert(fits(pages[i]), 'page ' + PN(i) + ' overflows'));
   });
 }
 const PN = i => i + 1; // printed page number of page index i
-function pageHTML(p, n, side) {
+// contents rows: one per category, with its first page number
+const tocRows = () => pages.filter(x => x.part === 1).map(x => `<li class="row toc-row"><h4><button type="button" class="toc" data-goto="${x.cat.id}">${esc(T(x.cat.de, x.cat.en))}</button></h4><span class="pr">${T('S.', 'p.')} ${PN(pages.indexOf(x))}</span></li>`);
+function pageHTML(p, n) {
   const folio = folioHTML(n);
   if (p.cover) {
-    const toc = pages.filter(x => x.part === 1).map(x => `<li class="row toc-row"><h4><button type="button" class="toc" data-goto="${x.cat.id}">${esc(T(x.cat.de, x.cat.en))}</button></h4><span class="pr">${T('S.', 'p.')} ${PN(pages.indexOf(x))}</span></li>`).join('');
-    return `<div class="page ${side} cover-page"><div class="cover"><div><div class="pg-h"><h3>${T('Speisekarte', 'Menu')}</h3><span class="cont">${T('gültig ab Dez. 2026', 'valid from Dec 2026')}</span></div>
+    const toc = tocRows().join('');
+    return `<div class="page cover-page"><div class="cover"><div><div class="pg-h"><h3>${T('Speisekarte', 'Menu')}</h3><span class="cont">${T('gültig ab Dez. 2026', 'valid from Dec 2026')}</span></div>
       <p class="pg-note">${T('Inhalt – tippen Sie auf eine Kategorie.', 'Contents – tap a category.')}</p><ul class="rows">${toc}</ul></div>
       <div class="cover-v" lang="zh" aria-hidden="true">西貢小姐<small>菜譜</small><span class="stamp">請慢用</span></div></div>${folio}</div>`;
   }
-  return `<div class="page ${side}">${pageHead(p)}${pageBody(p)}${folio}</div>`;
+  return `<div class="page">${pageHead(p)}${pageBody(p)}${folio}</div>`;
 }
 // category heading; a page that continues a category from the previous view says so (no "1 / 4" counters: feng shui)
 function pageHead(p) {
@@ -235,12 +279,12 @@ function pageHead(p) {
 }
 function pageBody(p) {
   const c = p.cat, note = p.part === 1 ? T(c.noteDe, c.noteEn) : '';
-  const extras = p.part === 1 && c.extras ? `<div class="extras"><h4>${T('Extras & Aufpreise', 'Add-ons')}</h4><ul>${c.extras.map(([de, en, pr]) => `<li><span>${esc(T(de, en))}</span><b>+${pr} €</b></li>`).join('')}</ul></div>` : '';
+  const extras = p.part === 1 && c.extras ? `<div class="extras"><h4>${T('Extras & Aufpreise', 'Add-ons')}</h4><ul>${c.extras.map(([de, en, pr]) => `<li><span>${esc(T(de, en))}${tagsHTML(ingr(de))}</span><b>+${pr} €</b></li>`).join('')}</ul></div>` : '';
   const f = p.feat;
   const feat = f ? `<figure class="feat" data-nr="${esc(f.nr)}"><button class="feat-img" type="button" data-photo="${esc(f.photo)}" aria-label="${T('Foto ansehen', 'View photo')}: ${esc(T(f.de, f.en))}"><img src="${FOOD(esc(f.photo))}" alt="" loading="lazy"></button>
-    <figcaption><span class="feat-no">${esc(f.nr)}</span><h4>${esc(T(f.de, f.en))}</h4>${f.en !== f.de ? `<small lang="${T('en', 'de')}">${esc(T(f.en, f.de))}</small>` : ''}${T(f.dde, f.den) ? `<p>${esc(T(f.dde, f.den))}</p>` : ''}<b class="pr">${fmt(f.price)}</b>${cpHTML(f)}</figcaption></figure>` : '';
+    <figcaption><span class="feat-no">${esc(f.nr)}</span><h4>${esc(T(f.de, f.en))}${tagsHTML(f.tags)}</h4>${f.en !== f.de ? `<small lang="${T('en', 'de')}">${esc(T(f.en, f.de))}</small>` : ''}${T(f.dde, f.den) ? `<p>${descHTML(f)}</p>` : ''}<b class="pr">${fmt(f.price)}</b>${cpHTML(f)}</figcaption></figure>` : '';
   const sizes = p.items.some(i => Array.isArray(i.price)) ? `<div class="sizes" aria-hidden="true"><span>${T('Klein', 'Small')}</span><span>${T('Groß', 'Large')}</span></div>` : '';
-  return `${note ? `<p class="pg-note">${esc(note)}</p>` : ''}${feat}${extras}${sizes}<ul class="rows" style="--nrw:${Math.max(2.4, .62 * Math.max(...p.items.map(i => i.nr.length))).toFixed(2)}rem">${p.items.map(rowHTML).join('')}</ul>`;
+  return `${note ? `<p class="pg-note">${sentHTML(note)}</p>` : ''}${feat}${extras}${sizes}<ul class="rows" style="--nrw:${Math.max(2.4, .62 * Math.max(...p.items.map(i => i.nr.length))).toFixed(2)}rem">${p.items.map(rowHTML).join('')}</ul>`;
 }
 const folioHTML = n => `<span class="folio">${T('Seite', 'Page')} ${PN(n)}</span>`;
 // pages of one category side by side in a view read as one big page: one heading across, dish columns below
@@ -251,7 +295,7 @@ function groupHTML(ps, n0) {
 }
 // the opening spread: the contents in two columns and the brush title
 function coverHTML(v) {
-  const toc = pages.filter(x => x.part === 1).map(x => `<li class="row toc-row"><h4><button type="button" class="toc" data-goto="${x.cat.id}">${esc(T(x.cat.de, x.cat.en))}</button></h4><span class="pr">${T('S.', 'p.')} ${PN(pages.indexOf(x))}</span></li>`);
+  const toc = tocRows();
   return `<div class="page group cover-view" style="grid-column:span 2;--span:2;--bx:0%">${CORNERS}
     <div class="pg-h"><div><h3>${T('Speisekarte', 'Menu')}</h3><p class="pg-sub">${T('gültig ab Dez. 2026', 'valid from Dec 2026')}</p></div></div>
     <div class="orn" aria-hidden="true"><span></span><i></i><span></span></div>
@@ -261,13 +305,13 @@ function coverHTML(v) {
 }
 function viewHTML(v) {
   const ps = v.map(i => pages[i]);
-  if (ps[0].cover) return desk ? coverHTML(v) : pageHTML(ps[0], v[0], 'left');
-  return desk ? groupHTML(ps, v[0]) : pageHTML(ps[0], v[0], 'left');
+  if (ps[0].cover) return desk ? coverHTML(v) : pageHTML(ps[0], v[0]);
+  return desk ? groupHTML(ps, v[0]) : pageHTML(ps[0], v[0]);
 }
 function renderBook() {
   if (!views.length) {
     book.style.setProperty('--n', 2);
-    spread.innerHTML = `<div class="page left empty" style="grid-column:1/-1">${T('Nichts gefunden – versuchen Sie ein anderes Wort oder schalten Sie einen Filter aus.', 'Nothing found – try another word or turn off a filter.')}</div>`;
+    spread.innerHTML = `<div class="page empty" style="grid-column:1/-1">${T('Nichts gefunden – versuchen Sie ein anderes Wort oder schalten Sie einen Filter aus.', 'Nothing found – try another word or turn off a filter.')}</div>`;
     $('#pageInfo').textContent = ''; updateNav(); return;
   }
   vi = Math.min(Math.max(vi, 0), views.length - 1);
@@ -303,7 +347,7 @@ function rebuild(keep) {
 
 // roll the scroll up onto its first rod (right-to-left on desktop, bottom-to-top on phones) or unroll it again
 function roll(open, duration) {
-  const two = isSpread(), rb = $$('.rod', book)[1], size = spread.offsetHeight;
+  const two = desk, rb = $$('.rod', book)[1], size = spread.offsetHeight;
   // unrolling glides out (ease-out), rolling up eases in and out
   const ease = open ? p => 1 - (1 - p) ** 4 : p => p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
   const set = shut => { // shut 0 = open, 1 = rolled up onto the first rod
@@ -326,7 +370,7 @@ function roll(open, duration) {
 async function turnTo(target) {
   if (busy || target === vi || target < 0 || target >= views.length) return;
   // bring the top of the scroll (with its rod caps) back under the header
-  const y = book.getBoundingClientRect().top + scrollY - $('#top').offsetHeight - 34;
+  const y = book.getBoundingClientRect().top + scrollY - $('#top').offsetHeight - $('.cats-bar').offsetHeight - 34;
   if (Math.abs(scrollY - y) > 30) scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
   if (reduce || !unrolled) { vi = target; renderBook(); return; }
   busy = true;
@@ -385,17 +429,16 @@ document.addEventListener('click', e => {
   if (g.tagName === 'A') { if (query || filters.size) { query = ''; $('#q').value = ''; filters.clear(); $$('.chip').forEach(c => c.setAttribute('aria-pressed', false)); rebuild(); } }
   gotoCat(g.dataset.goto);
 });
-// desktop: show the side arrows only while the scroll is on screen
-new IntersectionObserver(([e]) => document.body.classList.toggle('menu-in-view', e.isIntersecting), { threshold: .25 }).observe($('#bookPort'));
 // resizing or zooming never re-paginates the desktop book; only switching between phone and desktop layout does
 fitPv(); fitScale();
-document.fonts?.ready.then(() => { if (desk) rebuild(true); });
+document.fonts?.ready.then(() => { measured.clear(); if (desk) rebuild(true); });
 let rz;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => {
   if (isDesk() !== desk) { if (isDesk()) fitPv(); rebuild(true); }
   fitScale();
 }, 150); });
-$('#q').addEventListener('input', e => { query = e.target.value; rebuild(); });
+let qt; // wait until typing pauses: every rebuild re-paginates the whole menu
+$('#q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { query = e.target.value; rebuild(); }, 200); });
 $$('.chip[data-f]').forEach(b => b.addEventListener('click', () => {
   const f = b.dataset.f, on = !filters.has(f);
   on ? filters.add(f) : filters.delete(f);
@@ -412,7 +455,7 @@ function renderRail() {
     const i = items.find(x => x.nr === nr); if (!i) return '';
     return `<button class="dish" type="button" data-photo="${esc(nr)}" style="--c:${WASH[k % WASH.length]}">
       <div class="blob"><img src="${FOOD(esc(nr))}" alt="" loading="lazy"></div>
-      <span class="no">Nr. ${esc(nr)}</span><h3>${esc(T(i.de, i.en))}</h3><span class="pr">${fmt(i.price)}</span></button>`;
+      <span class="no">${T('Nr.', 'No.')} ${esc(nr)}</span><h3>${esc(T(i.de, i.en))}</h3><span class="pr">${fmt(i.price)}</span></button>`;
   }).join('');
   heroLabel();
 }
@@ -498,6 +541,7 @@ function setLang(l) {
   document.documentElement.lang = l;
   $$('[data-en]').forEach(e => e.textContent = l === 'en' ? e.dataset.en : e.dataset.de);
   $$('[data-en-html]').forEach(e => e.innerHTML = l === 'en' ? e.dataset.enHtml : e.dataset.deHtml);
+  sentences();
   $$('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
   $('#q').placeholder = T('z. B. Ente, Phở, 42 …', 'e.g. duck, phở, 42 …');
   $('#burger').setAttribute('aria-label', T('Menü öffnen', 'Open menu'));
@@ -566,6 +610,8 @@ $$('.reveal').forEach((el, k) => { el.style.transitionDelay = (el.closest('.hero
   console.assert(status(at(mins(h.open) + 1))[0] === (mins(h.open) + 1 >= mins(S.takeawayOnlyFrom) ? 'soon' : 'open'), 'status: just after opening');
   console.assert(status(at(mins(S.takeawayOnlyFrom) + 1))[0] === (mins(S.takeawayOnlyFrom) < mins(h.close) ? 'soon' : 'closed'), 'status: takeaway-only time');
   console.assert(status(at(mins(h.close) + 1))[0] === 'closed', 'status: after closing');
+  // menu: a dish with lettered options (V7) reads the same number of options in German and English
+  items.filter(i => /\ba\.\s.*\bb\.\s/.test(i.dde)).forEach(i => console.assert(i.opt?.length >= 2 && splitOpts(i.den)?.opts.length === i.opt.length, 'menu: options of ' + i.nr));
   [...FEATURED, ...heroImgs.map(i => i.dataset.nr)].forEach(nr => console.assert(items.some(x => x.nr === nr), 'dish ' + nr + ' (hero / featured) is not in menu-data.js'));
 })();
 
