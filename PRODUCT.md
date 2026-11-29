@@ -5,7 +5,9 @@ Durable product facts for design work (impeccable `init`). Design rules live in
 
 ## Platform
 
-web (static HTML/CSS/JS, no build step; to be hosted on GitHub Pages, possibly WordPress later)
+web
+
+Static HTML/CSS/JS, no build step. Hosted at netcup GmbH (Apache), deployed from GitHub over FTPS.
 
 ## Product
 

@@ -132,7 +132,7 @@ Latin text uses exactly two fonts. **No other Latin font.** (Benguiat from the f
 ## 7. Motion
 
 - Easing `--ease` = `cubic-bezier(.22,1,.36,1)`. No bounce / elastic.
-- Reveal: fade + 12px rise, .5s. No blur.
+- Reveal (owner, 2026-11-29): a soft 6px blur comes into focus with a fade, .7s, like ink settling into paper. No rise, no slide.
 - **Menu scroll**: unrolls on first view (left→right desktop 1.6s, top→bottom phone 1.3s).
   Page turn = roll up (in-out `cubic-bezier(.65,0,.35,1)`, .65s desktop / .56s phone), 90 ms pause,
   unroll with the new page (1.05s / .9s). Never a paper slide or 3D flip. During the roll the
@@ -154,7 +154,7 @@ traditional Chinese in Miss Saigon Brush, check both modes.
 
 **Don't** (these made earlier versions look AI-made or broke): eyebrow + italic gold word +
 brush stroke on every heading, pill buttons, falling petals, giant faded characters behind
-sections, pulsing dots, invented maps, blurred reveals, marketing slogans, stretched paper,
+sections, pulsing dots, invented maps, marketing slogans, stretched paper,
 full-screen blend layers, any other Latin font, simplified Chinese, AI images a visitor would
 notice, ink elements cut off at random edges or over the food, cream/white hover text on paper.
 
@@ -162,7 +162,7 @@ notice, ink elements cut off at random edges or over the food, cream/white hover
 
 - **Numbers**: never show 4 of anything or 14 (四 sounds like 死; 十四 like "certain death").
   Counts on the page: nav 5, chapter rail 5 (西 午 品 菜 時 – only characters that exist in Miss Saigon Brush), hero dishes 5, featured dishes 15
-  (5 / 3 / 3 per view), filter chips 5, "Gut zu wissen" 3, lunch facts 3, thumb bar 3. Check any new
+  (5 / 3 / 3 per view), filter chips 7 (vegetarian, tofu, shrimps, chicken, duck, spicy, with photo), "Gut zu wissen" 3, lunch facts 3, thumb bar 3. Check any new
   list against this rule. Prices and dish numbers are facts and are never changed for this.
 - **Five elements**: Fire (red) leads – it suits a kitchen and fame. Earth (cream paper, gold) is fed
   by Fire and steadies it. Metal (gold lines, round plates) for clarity. Wood (jade green of the
@@ -214,7 +214,9 @@ notice, ink elements cut off at random edges or over the food, cream/white hover
 - **Filter chips** stay on one line and scroll sideways up to 980 px (no chip alone on a second row).
 - **Section reveal**: a soft blur comes into focus (ink settling into paper), no slide-up; off with reduced motion.
 - **Two-size dishes** (soups, Phở): "Klein / Groß" heading and both prices centred in the same columns.
-- **Category bar** (`.cats-bar`) sticks under the header while the menu section is on screen (phone and desktop), full window width, header background; a page turn scrolls the scroll's top to just under it.
+- **Category bar** (`.cats-bar`) sticks under the header while the menu section is on screen (phone and desktop), full window width, header background; a page turn scrolls the scroll's top to just under it and centres the active category in the bar. On desktop, when the categories do not all fit, round Lucide chevron buttons sit at both ends (disabled at the ends).
+- **While the scroll is on screen** the chapter rail and the to-top button fade out (the menu's own pager leads); the desktop pager shows only then.
+- **Page numbers**: the phone contents lists categories without page numbers (pages differ between phone and desktop; guests order by dish number). The nav item for the dish rail is "Unsere Gerichte / Our dishes", the same as its heading ("Beliebte" would be an unproven claim).
 - **Dish numbers** are framed red badges; under "Gut zu wissen" a line asks guests to give the number when ordering (centred, under a gold rule as wide as the boxes).
-- **Header** (2026-11-29): nav "Gut zu wissen · Mittagstisch · Beliebte Gerichte · Speisekarte · Zeiten & Anfahrt"; on desktop the header row is wider than the text column (up to 1640 px). The burger takes over at ≤ 1300 px (the nav needs ~1250 px); the open/closed status shows in the header from 1520 px (and beside the burger on 861–1300 px, in a second row on phones); the hero always shows it.
+- **Header** (2026-11-29): nav "Gut zu wissen · Mittagstisch · Unsere Gerichte · Speisekarte · Zeiten & Anfahrt"; on desktop the header row is wider than the text column (up to 1640 px). The burger takes over at ≤ 1300 px (the nav needs ~1250 px); the open/closed status shows in the header from 1520 px (and beside the burger on 861–1300 px, in a second row on phones); the hero always shows it.
 - **Rolling**: one requestAnimationFrame value drives the paper clip and the rod (CSS variable `--shut`); the clip reaches past the paper so the shadow stays; between views of different width the rolled-up scroll glides to its new place.

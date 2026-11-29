@@ -99,6 +99,32 @@ Audit and critique fixes: feng shui per view, arrows at the scroll, sticky categ
 - [x] 6. Filter chips on one scrolling line up to 980 px; section reveal is now an ink-blur focus instead of fade-in-up.
 - [x] Impeccable plugin updated 4.11.1 -> 4.12.0 (active after restarting Claude).
 
+## Done 2026-11-29, round 3 (critique 28/40 + polish, tools; needs the owner's commit)
+- [x] Critique (dual-agent): 28/40, `.impeccable/critique/2026-11-29T03-11-52Z__index-html.md`. Polish, all 5 issues (owner's picks):
+  - desktop category bar: active category centred again (offsetLeft bug), round chevron arrows at both ends when the list overflows
+  - chapter rail and to-top button fade while the scroll is on screen; desktop pager shows only then
+  - abbreviations (versch., Stk., S. …) no longer split sentences
+  - nav "Unsere Gerichte / Our dishes" (= its heading; "Beliebte" would be an unproven claim); phone contents without page numbers
+  - dish names and icon labels separated for screen readers; DESIGN.md reveal / chip-count contradictions fixed
+- [x] modern-web-guidance installed (auto-update on). legacy-scan applied: lightbox and pop-up use `<dialog closedby="any">` with a pointer fallback; theme sets CSS `color-scheme` and follows other tabs; editor uses `replaceChildren()`. Kept on purpose: spread of a Set, the scrollspy observer and nth-child delays (the guide's own fallbacks; their modern versions are not Baseline yet). The scanner still lists the theme toggle because it looks for `<meta name="color-scheme">`; the CSS `color-scheme` per theme does the same job.
+- [x] unslop: audit found no slop beyond brand rules (uppercase tracked labels, bold Fraunces headings and the hero breathing are DESIGN.md rules, kept). Fixed: "Jetzt! Noch …" -> "Jetzt, noch …"; curry note ends with a full stop instead of "!".
+- [x] graphify: code-only graph, git hooks + silent Claude hook, `graphify-out/` ignored by git, deploy and impeccable; PROJECT.md reading order.
+- [x] Skill `dx5536-custom-webdesign`: tools table (modern-web-guidance, unslop, graphify), Phase A tools check, Phase D platform-first rule, Phase F unslop + legacy-scan checks, token rules, four new pitfalls; zip rebuilt in `notes/`.
+- Unslop suggestions, not applied (brand decisions for the owner): sentence-case nav links; hero plate breathing off by default; headings at 600 instead of 700.
+
+Suggested commit message for round 3:
+```
+Critique polish, modern web platform fixes, graphify setup
+
+- Category bar centres the active category; chevron arrows on desktop when it overflows
+- Chapter rail and back-to-top fade while the menu scroll is on screen; pager only then
+- Sentence breaks skip abbreviations; screen readers hear dish name and icons apart
+- Nav "Unsere Gerichte"; phone contents without page numbers
+- Dialogs use closedby="any" with a fallback; theme sets color-scheme and syncs tabs
+- Calmer copy (no exclamation marks)
+- graphify code graph with auto-update hooks; impeccable ignores graphify-out
+```
+
 ## netcup (ground work)
 - The netcup invoice nc-5908232 (28.11.2026) is for the **domain only** (`.de`, 4,20 €/year, pay by 12.12.2026). No web hosting package is on it yet – order one (e.g. a Webhosting plan), then: AV-Vertrag in the netcup CCP, FTP user, Let's Encrypt, GitHub secrets (PROJECT.md "Publishing").
 - **The domain on the invoice is spelled `MissSaisonHannover.de` ("Saison", not "Saigon").** Check this before paying; if it is a typo, ask netcup to correct it or cancel.

@@ -39,3 +39,6 @@ desktop.ini
 # Logs and scratch
 *.log
 tmp/
+
+# graphify code graph (rebuilt locally by the git hooks and the Claude hook; never committed or uploaded)
+graphify-out/

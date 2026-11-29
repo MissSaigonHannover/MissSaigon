@@ -97,8 +97,8 @@ window.MENU = [
   ["Vegan 13","Gemüse Malaysia-Art","Vegetables Malaysia Style","mit Laksa-Curry & Kokosmilch","with laksa curry & coconut milk","8,50","v"]
 ]},
 { id:"curry", zh:"咖喱", de:"Curry Spezialität", en:"Curry Specialty",
-  noteDe:"Frisches Gemüse mit der Curry-Soße gebraten, serviert mit weißem Reis oder Chinanudeln. Die Schärfe passen wir gern für Sie an!",
-  noteEn:"Fresh vegetables stir-fried with the curry sauce, served with white rice or stir-fried noodles. We can adjust the spice level for you!",
+  noteDe:"Frisches Gemüse mit der Curry-Soße gebraten, serviert mit weißem Reis oder Chinanudeln. Die Schärfe passen wir gern für Sie an.",
+  noteEn:"Fresh vegetables stir-fried with the curry sauce, served with white rice or stir-fried noodles. We can adjust the spice level for you.",
   extras:[["mit Tofu","with tofu","1,00"],["mit gebackenem oder gebratenem Huhn","with crispy or stir-fried chicken","2,00"],["mit Garnelen","with shrimps","3,00"],["mit gebackener Ente","with crispy duck","4,00"]],
   items:[
   ["Curry 1","Thailand Grün-Curry","Thai Green Curry","","","8,50","v"],

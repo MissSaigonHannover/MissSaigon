@@ -37,6 +37,8 @@ jobs:
             .impeccable/**
             .hallmark/**
             notes/**
+            graphify-out/**
+            .graphifyignore
             design/**
             tools/**
             assets/glyphs/**

@@ -140,6 +140,8 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:700;line-height:1.05;margin:0}
 /* ---------- hero: Style A 留白 – brush column · copy · dish (design/direction-approved.md) ---------- */
 :root{--rule:var(--gold-raw-a32)}
 [data-theme=light]{--rule:var(--gold-deep-a45)}
+/* native controls and scrollbars follow the site's own theme (red = dark, paper = light) */
+:root{color-scheme:dark} [data-theme=light]{color-scheme:light}
 .hero{position:relative;display:grid;grid-template-columns:5.5rem minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:0 3.2vw;width:min(1240px,88vw);margin-inline:auto;min-height:calc(100svh - 76px);padding:2rem 0 4rem}
 .hero-col{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3rem;border-right:1px solid var(--rule);margin:1rem 0}
 .hero-v{writing-mode:vertical-rl;font:400 2.4rem/1 'Miss Saigon Brush','LXGW WenKai TC',serif;letter-spacing:.35em;color:var(--on-red)}
@@ -852,6 +854,24 @@ p,li{text-wrap:pretty}
 [data-theme=light] .cats-bar{background:var(--paper-3) url(../assets/paper/paper-tile-dark.jpg) 0 0/500px}
 /* category buttons centred in the bar: same space above and below */
 .cats-bar .cats{padding-block:0}
+/* desktop: round arrow buttons at both ends of the bar when the categories do not all fit (Lucide chevrons) */
+.cats-arw{display:none}
+@media (min-width:981px){
+  .cats-bar.over{display:flex;align-items:center;gap:.5rem}
+  .cats-bar.over .cats{flex:1;min-width:0}
+  .cats-bar.over .cats-arw{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;transition:background .2s,color .2s,opacity .2s}
+  .cats-arw svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .cats-arw:hover:not(:disabled){background:var(--gold);color:var(--red-deep)}
+  .cats-arw:disabled{opacity:.3;cursor:default}
+  [data-theme=light] .cats-bar.over .cats-arw{border-color:var(--red);color:var(--red)}
+  [data-theme=light] .cats-arw:hover:not(:disabled){background:var(--red);color:var(--white)}
+}
+/* while the scroll is on screen: chapter rail and to-top button step aside; the pager shows only then */
+.chapters{transition:opacity .25s,visibility .25s}
+.menu-in-view .chapters,.menu-in-view .totop{opacity:0;visibility:hidden}
+@media (min-width:981px){.book-nav{transition:opacity .25s,visibility .25s}body:not(.menu-in-view) .book-nav{opacity:0;visibility:hidden}}
+/* phone contents: no page numbers (they differ from the desktop scroll; guests order by dish number) */
+.cover-page .toc-row .pr{display:none}
 /* two-size dishes: "Klein / Groß" and both prices centred in the same columns */
 .sizes span,.row .pr:has(span+span)>span{text-align:center}
 /* text breaks: one sentence is one unit (a long text breaks after a full stop); no single word alone on the last line */

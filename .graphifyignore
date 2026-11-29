@@ -1,0 +1,17 @@
+# graphify builds a code-only graph (AST, no LLM, no tokens). Docs are read directly (PROJECT.md says which).
+*.md
+*.txt
+*.pdf
+assets/
+notes/
+design/
+.impeccable/
+.hallmark/
+.claude/
+graphify-out/
+*.html
+*.png
+*.jpg
+*.webp
+*.ico
+*.svg

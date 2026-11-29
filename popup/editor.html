@@ -360,14 +360,14 @@ textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent)}
     if (document.activeElement !== $('#fButton')) $('#fButton').value = c.button;
     const r = (c.from ? t('fromD', { d: fmt(c.from) }) : t('now')) + (c.until ? t('untilD', { d: fmt(c.until) }) : t('noEnd'));
     $('#status').className = 'status ' + st; $('#status').textContent = t('st_' + st, { r, d: fmt(c.until) });
-    $('#msgs').innerHTML = '';
+    $('#msgs').replaceChildren();
     c.errors.forEach(x => { const li = document.createElement('li'); li.textContent = K.message(x, ui); $('#msgs').append(li); });
     c.warnings.forEach(x => { const li = document.createElement('li'); li.className = 'warn'; li.textContent = K.message(x, ui); $('#msgs').append(li); });
     const ph = [...new Set((c.title + ' ' + c.titleEn + ' ' + c.text + ' ' + c.textEn).match(/\b(TT\.MM\.|DD\.MM\.|HH:MM)/g) || [])];
     if (ph.length) { const li = document.createElement('li'); li.className = 'warn'; li.textContent = t('placeholder', { v: ph.join(', ') }); $('#msgs').append(li); }
     const en = lang === 'en', pick = (a, b) => (en && b ? b : a);
     const title = pick(c.title, c.titleEn), text = pick(c.text, c.textEn);
-    const stage = $('#stage'); stage.innerHTML = '';
+    const stage = $('#stage'); stage.replaceChildren();
     if (!title && !text) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = t('empty'); stage.append(p); }
     else {
       const box = document.createElement('div'); box.className = 'pp'; box.lang = en ? 'en' : 'de';

@@ -158,7 +158,14 @@
       '<button class="pp-x" type="button" aria-label="Schließen">×</button><h2 class="pp-title" id="ppTitle"></h2>' +
       '<div class="pp-body"></div><button class="pp-ok" type="button"></button></div>';
     if (opts.stamp) d.querySelector('.pp-stamp').textContent = opts.stamp;
-    d.addEventListener('click', e => { if (e.target === d || e.target.closest('.pp-x,.pp-ok')) d.close(); });
+    d.setAttribute('closedby', 'any'); // light dismiss where supported
+    d.addEventListener('click', e => { if (e.target.closest('.pp-x,.pp-ok')) d.close(); });
+    if (!('closedBy' in HTMLDialogElement.prototype)) { // fallback: press and release outside the card
+      const out = e => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+      let down = false;
+      d.addEventListener('pointerdown', e => { down = out(e); });
+      d.addEventListener('pointerup', e => { if (down && out(e)) d.close(); });
+    }
     return d;
   }
   function fill(d, cfg, en) {

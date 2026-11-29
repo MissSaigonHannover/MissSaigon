@@ -8,6 +8,31 @@ light (paper) / dark (red) mode.
 - Owner questionnaire: [RESTAURANT_INFO.md](RESTAURANT_INFO.md) – read it and apply new facts.
 - To continue in a new chat: copy the prompt at the end of this file.
 
+## Start of every session: read little, in this order (saves tokens)
+
+1. **This file**, then **`todo.md`** (open work, the owner's decisions; don't ask those again).
+2. **`graphify-out/GRAPH_REPORT.md`** (~3 KB): map of the code – which functions exist, what calls what,
+   the 13 areas (menu pagination, page markup, dish rows, status/hours/language, pop-up parser …).
+   Answer code questions from the graph first, without opening files:
+   `python -m graphify query "how does a page turn work?" --budget 800`, `python -m graphify explain "buildPages()"`,
+   `python -m graphify path "setLang()" "renderBook()"`.
+3. Only then open code, and only the part you need: `Grep` for the function name, then `Read` with
+   offset/limit. `js/main.js` (~630 lines) and `css/style.css` (~870 long lines) are big – never read them whole.
+4. **`DESIGN.md`** only for visual work, and only the section you need (line numbers as of 2026-11-29):
+   §1 Principles 11 · §2 Colour 26 · §3 Typography 58 · §4 Shape/spacing 76 · §5 Ornament 87 ·
+   §6 Components 110 · §7 Motion 132 · §8 Do/Don't 149 · §9 Feng shui 161 · §10 Accessibility 175 ·
+   §11 Scroll details 191 · §12 Desktop menu, icons, text breaks, header 203.
+5. `PRODUCT.md`, `RESTAURANT_INFO.md`: only when facts about the restaurant matter.
+   Never read `assets/`, `notes/`, `design/`, `.impeccable/` or the PDFs unless the task is about them.
+
+**The graph stays current by itself, with no Claude tokens:** git hooks (`post-commit`, `post-checkout`,
+`post-merge`, `post-rewrite`, installed by `python -m graphify hook install`) rebuild it in the background
+after every commit, and a Claude Code hook (`.claude/settings.json` -> `.claude/hooks/graphify-update.py`)
+runs `python -m graphify update .` silently after every edit to a `.js`/`.py` file. The graph is code-only
+(AST, no LLM): `.graphifyignore` keeps Markdown, HTML and images out, because those would need paid LLM
+extraction – read the Markdown files directly instead. `graphify-out/` is in `.gitignore` and not deployed.
+Rebuild by hand if it ever looks stale: `python -m graphify update .` (CSS and HTML are not in the graph).
+
 ## Files
 
 | Path | What |
@@ -37,6 +62,8 @@ light (paper) / dark (red) mode.
 | `robots.txt`, `favicon.ico`, `apple-touch-icon.png` | Search engines; tab icon for old browsers; iPhone home-screen icon (180 px, from `assets/logo.svg`) |
 | `.htaccess` | netcup (Apache): browsers re-check HTML, CSS, JS and TXT on every visit, so no `?v=` numbers are needed |
 | `LICENSE-template.txt` | MIT licence of the 8b.com restaurant template the layout started from |
+| `graphify-out/` | Code graph (`GRAPH_REPORT.md`, `graph.json`, `graph.html`), rebuilt automatically, not committed. `.graphifyignore` says what stays out |
+| `.claude/settings.json`, `.claude/hooks/graphify-update.py` | Claude Code hook: refresh the code graph after JS/PY edits (silent, no tokens) |
 
 ## Rules
 
@@ -133,11 +160,13 @@ One-time setup:
 You are the web designer for "Miss Saigon", an Asian restaurant in Hannover (Grazer Str. 2).
 The website is a static, offline-capable site in this repository (index.html, css/, js/, assets/).
 
-Before doing anything:
-1. Read PROJECT.md (how the site is built, rules, tasks, open items), todo.md (open work and the owner's decisions) and DESIGN.md (the design system).
-2. Read RESTAURANT_INFO.md; if the owner filled in new facts, apply them.
-3. Start the preview (python -m http.server 8765 in this folder) and look at the page in light
-   and dark mode at 375 px, 768 px and 1440 px before changing anything.
+Before doing anything (keep token use low):
+1. Read PROJECT.md and follow its "Start of every session" order: todo.md, then
+   graphify-out/GRAPH_REPORT.md; answer code questions with `python -m graphify query "..."` before
+   opening files, and read only the DESIGN.md sections the task needs.
+2. Read RESTAURANT_INFO.md only if the task touches restaurant facts.
+3. For visual work, start the preview (.claude/launch.json, name "misssaigon") and look at the page
+   in light and dark mode at 375 px, 768 px and 1440 px before changing anything.
 
 Hard rules (from the owner):
 - Latin text only in Fraunces (headings) and Book Antiqua (body). Chinese only in the site's own

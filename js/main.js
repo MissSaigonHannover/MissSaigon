@@ -52,7 +52,7 @@ function renderStatus() {
   const lunchDay = d => L.days.includes(d.getDay()) && dayHours(d);
   const today = lunchDay(now) && n < mins(L.until);
   let lt;
-  if (today && n >= mins(L.from)) { const left = mins(L.until) - n; lt = T('Jetzt! Noch ', 'Now! ') + Math.floor(left / 60) + ' h ' + (left % 60) + T(' min', ' min left'); }
+  if (today && n >= mins(L.from)) { const left = mins(L.until) - n; lt = T('Jetzt, noch ', 'Now, ') + Math.floor(left / 60) + ' h ' + (left % 60) + T(' min', ' min left'); }
   else if (today) lt = T('Heute ab ' + L.from + ' Uhr', 'Today from ' + L.from);
   else {
     let i = 1, d; do { d = new Date(now); d.setDate(d.getDate() + i); } while (!lunchDay(d) && ++i < 8);
@@ -110,8 +110,8 @@ const fmt = p => Array.isArray(p) ? p.map(x => x + ' €').join(' / ') : p + ' �
 
 // text with more than one sentence: each sentence is one unit, so a long text breaks after a full stop,
 // never with the first word of the next sentence left dangling at the line end (owner rule 2026-11-29)
-const SENT = /(?<=[.!?])(?<!\b(?:inkl|incl|ca|bzw|Nr|No|Str|Tel|Veg|ggf|evtl|z\. B|e\.g|i\.e)\.)\s+(?=[A-ZÄÖÜ„"(])/; // an abbreviation ("inkl. MwSt.") is no sentence end
-console.assert('Preise inkl. MwSt. Alle Gerichte. Mit Reis.'.split(SENT).length === 3, 'sentence split: an abbreviation is no sentence end');
+const SENT = /(?<=[.!?])(?<!\b(?:inkl|incl|ca|bzw|versch|Stk|pcs|S|p|Nr|No|Str|Tel|Veg|ggf|evtl|z\. B|e\.g|i\.e)\.)\s+(?=[A-ZÄÖÜ„"(])/; // an abbreviation ("inkl. MwSt.") is no sentence end
+console.assert('Preise inkl. MwSt. Alle Gerichte. Mit Reis.'.split(SENT).length === 3 && 'Huhn (ohne versch. Gemüse)'.split(SENT).length === 1, 'sentence split: an abbreviation is no sentence end');
 const sentHTML = s => { const p = s.split(SENT); return p.length < 2 ? esc(s) : p.map(x => `<span class="snt">${esc(x)}</span>`).join(' '); };
 // the same for the page's own paragraphs (run again after every language switch: it replaces their text)
 function sentences() {
@@ -123,7 +123,7 @@ function sentences() {
     n.replaceWith(f);
   }));
 }
-const tagsHTML = list => list.length ? `<span class="tags">${list.map(t => `<svg class="fi fi-${ICON[t].slice(2)}" role="img" aria-label="${TAGNAME[t][lang === 'en' ? 1 : 0]}"><title>${TAGNAME[t][lang === 'en' ? 1 : 0]}</title><use href="#${ICON[t]}"/></svg>`).join('')}</span>` : '';
+const tagsHTML = list => list.length ? `<span class="tags"><span class="sr-only">, </span>${list.map(t => `<svg class="fi fi-${ICON[t].slice(2)}" role="img" aria-label="${TAGNAME[t][lang === 'en' ? 1 : 0]}"><title>${TAGNAME[t][lang === 'en' ? 1 : 0]}</title><use href="#${ICON[t]}"/></svg>`).join('')}</span>` : '';
 // description; lettered options (V7) become badges, each with its ingredient icon (the German text names the ingredients)
 function descHTML(i) {
   const d = T(i.dde, i.den), o = i.opt && splitOpts(d);
@@ -324,10 +324,21 @@ function renderBook() {
   $$('#cats button').forEach(b => {
     const on = shown.has(b.dataset.goto);
     b.setAttribute('aria-current', on);
-    if (on) b.parentElement.scrollTo({ left: b.offsetLeft - 30, behavior: reduce ? 'auto' : 'smooth' });
+    // centre the active category in the bar (offsetLeft counts from the bar, so take off the list's own position)
+    if (on) { const p = b.parentElement; p.scrollTo({ left: b.offsetLeft - p.offsetLeft - (p.clientWidth - b.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); }
   });
-  updateNav();
+  updateNav(); catsArrows();
 }
+// category bar arrows (desktop): only where the list overflows, disabled at its ends
+const catsEl = $('#cats');
+function catsArrows() {
+  const over = catsEl.scrollWidth > catsEl.clientWidth + 2;
+  $('.cats-bar').classList.toggle('over', over);
+  $('#catsPrev').disabled = catsEl.scrollLeft < 4;
+  $('#catsNext').disabled = catsEl.scrollLeft + catsEl.clientWidth > catsEl.scrollWidth - 4;
+}
+catsEl.addEventListener('scroll', catsArrows, { passive: true });
+$$('.cats-arw').forEach(b => b.addEventListener('click', () => catsEl.scrollBy({ left: b.dataset.dir * catsEl.clientWidth * .7, behavior: reduce ? 'auto' : 'smooth' })));
 function updateNav() {
   $('#prevPage').disabled = vi <= 0;
   $('#nextPage').disabled = vi >= views.length - 1;
@@ -431,11 +442,13 @@ document.addEventListener('click', e => {
 });
 // resizing or zooming never re-paginates the desktop book; only switching between phone and desktop layout does
 fitPv(); fitScale();
+// while the scroll is on screen the menu's own pager leads: the chapter rail and the to-top button step aside
+new IntersectionObserver(([e]) => document.body.classList.toggle('menu-in-view', e.isIntersecting), { threshold: .15 }).observe(book);
 document.fonts?.ready.then(() => { measured.clear(); if (desk) rebuild(true); });
 let rz;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => {
   if (isDesk() !== desk) { if (isDesk()) fitPv(); rebuild(true); }
-  fitScale();
+  fitScale(); catsArrows();
 }, 150); });
 let qt; // wait until typing pauses: every rebuild re-paginates the whole menu
 $('#q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { query = e.target.value; rebuild(); }, 200); });
@@ -522,7 +535,16 @@ document.addEventListener('click', e => {
   $('#lbCap').innerHTML = `${esc(i.nr)} · ${esc(T(i.de, i.en))}${d ? `<small>${esc(d)}</small>` : ''}<b class="lb-price">${fmt(i.price)}</b>`;
   lb.showModal();
 });
-$$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
+// light dismiss: closedby="any" where supported; elsewhere a click that starts and ends outside the box closes it
+// (pointer position, not event.target: the dialog is also the target for its own padding)
+$$('dialog').forEach(d => {
+  d.addEventListener('click', e => { if (e.target.closest('[data-close]')) d.close(); });
+  if ('closedBy' in HTMLDialogElement.prototype) return;
+  const out = e => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+  let down = false;
+  d.addEventListener('pointerdown', e => { down = out(e); });
+  d.addEventListener('pointerup', e => { if (down && out(e)) d.close(); });
+});
 
 /* ---------- map (two-click, loads Google only after consent) ---------- */
 $('#loadMap').addEventListener('click', () => {
@@ -548,6 +570,8 @@ function setLang(l) {
   $('#themeToggle').setAttribute('aria-label', T('Helles Papier-Design', 'Light paper design'));
   $$('.x').forEach(x => x.setAttribute('aria-label', T('Schließen', 'Close')));
   $('#prevPage').setAttribute('aria-label', T('Vorherige Seite', 'Previous page'));
+  $('#catsPrev').setAttribute('aria-label', T('Vorherige Kategorien', 'Previous categories'));
+  $('#catsNext').setAttribute('aria-label', T('Weitere Kategorien', 'More categories'));
   $('#toTop').setAttribute('aria-label', T('Nach oben', 'Back to top'));
   $('#heroPause').setAttribute('aria-label', $('#heroPause').getAttribute('aria-pressed') === 'true' ? T('Bildwechsel fortsetzen', 'Resume slideshow') : T('Bildwechsel anhalten', 'Pause slideshow'));
   $('#nextPage').setAttribute('aria-label', T('Nächste Seite', 'Next page'));
@@ -567,6 +591,8 @@ function setTheme(t, remember) {
   $('#themeToggle').setAttribute('aria-pressed', t === 'light');
   if (remember) safe(() => localStorage.setItem('ms-theme', t));
 }
+// another tab changed the theme: follow it
+addEventListener('storage', e => { if (e.key === 'ms-theme' && e.newValue) setTheme(e.newValue); });
 setTheme(document.documentElement.dataset.theme || 'dark');
 $('#themeToggle').addEventListener('click', e => {
   const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
