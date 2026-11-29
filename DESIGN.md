@@ -201,10 +201,11 @@ notice, ink elements cut off at random edges or over the food, cream/white hover
 - Miss Saigon Brush glyphs are centred in their em box (`tools/center_glyphs.py`, also run by `build_font.py`).
 
 ## 12. Desktop menu: horizontal handscroll (2026-11-28)
-- 1 page per view on phones, 2 on laptops (981–1599 px), 3 side by side from 1600 px; the book may be wider than the text column (up to 2100 px, centred).
-- Pages are measured to fit the screen height; every page of the book gets the height of the tallest page (`--page-h`), so the scroll rolls at one size.
-- Pages of one category in a view render as one big page: one heading across, dish columns split by a rule that does not touch the heading. A category that continues from the previous view says "Fortsetzung".
-- A category that fits in one view starts at a view's first page; the gap is filled by spreading the category before it. Never blank pages.
-- Page numbers skip every number with a 4; no "1 / 4" part counters.
-- Page padding is the same left and right; the page arrows stick to the bottom of the screen while the menu is in view.
-- Rolling: paper clip and rod move from one requestAnimationFrame value (they cannot drift apart); the clip reaches past the paper so the shadow stays.
+- **Fixed page size**: 34 × 39.5 rem, dense rows (about five dishes a page). Page breaks never change with window size or browser zoom, so text being read never jumps away.
+- **One category per view**, 1–3 pages wide (the scroll unrolls as wide as the category needs; it never mixes categories). A long category is shared evenly over several views; the heading appears once across the view, dish columns are split by a free-standing rule.
+- **Opening spread**: the contents alone, two columns, brush title 西貢小姐.
+- **Fit**: at 1920 × 1080, 100 % zoom (Firefox with toolbars, ~920 px tall) the whole scroll and its arrows fit on screen. A narrower window shrinks the book (CSS zoom); browser zoom is left alone, so zoomed text really grows and the book scrolls sideways in its frame instead of re-arranging. Only crossing to the phone layout (≤ 980 px) re-paginates.
+- **Same height every view**; folios on one line 1 rem above the page edge; page numbers are plain 1, 2, 3, 4 … as "Seite 6" / "Page 6" in Ma Shan Zheng (local 3 KB subset).
+- **Feng shui (to change, see todo.md)**: owner decided 2026-11-28 to count 4/14 per view (what the guest sees at once), not per page. Current code still checks per page: (a photo card counts, "+" add-on rows do not); a full page closes one dish early, then single dishes move between neighbours; splitting a page is the last resort.
+- **Dish numbers** are framed red badges; under "Gut zu wissen" a line asks guests to give the number when ordering.
+- **Rolling**: one requestAnimationFrame value drives the paper clip and the rod (CSS variable `--shut`); the clip reaches past the paper so the shadow stays; between views of different width the rolled-up scroll glides to its new place.

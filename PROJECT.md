@@ -51,8 +51,9 @@ light (paper) / dark (red) mode.
   notice (all described in datenschutz.html).
 - **Accessibility**: `prefers-reduced-motion` respected; text contrast ≥ 4.5:1 in both modes;
   every control reachable by keyboard (menu scroll: arrow keys).
-- **Feng shui**: never 4 or 14 of anything on the page (see DESIGN.md §9).
-- **Check both modes** (light and dark) at 375 / 768 / 1440 px after every visual change.
+- **Feng shui**: never 4 or 14 of anything on the page (see DESIGN.md §9). In the menu this counts the dishes a guest sees in one view; page numbers stay plain 1, 2, 3, 4.
+- **Check both modes** (light and dark) at 375 / 768 / 1440 px after every visual change. Desktop target: 1920 × 1080 (Firefox inner height ~919 px) – the whole menu scroll and its arrows must fit.
+- **Open work and decisions**: `todo.md`. Lessons on what broke the site: the skill `dx5536-custom-webdesign`, Appendix B2.
 - **Git (owner's rule)**: write the commit message for the owner, but **never commit or push**, and
   **never add a Claude co-author / "Generated with" line**. The owner reviews and commits manually.
 
@@ -119,8 +120,6 @@ One-time setup:
 - Featured dish per category is "first dish with a photo" – replace with the owner's real
   recommendations once named (no "Empfehlung" label until then).
 - Once the domain is known: make `og:image` absolute, add `<link rel="canonical">`, a `sitemap.xml` and its line in `robots.txt`.
-- Datenschutz: hosting company (GitHub Pages = GitHub Inc., USA), log retention, "Stand" date.
-- Bún dishes are still spelled "Bun" (Phở is fixed) – ask the owner about Bún Gà, Bún Tôm, Bún Chả Lụa …
 - "Über uns" section waits for the owner's story.
 - Not yet tested: real iPhone/Safari, real Android phone, screen readers.
 - Phone layout not re-checked after the switch to Miss Saigon Brush.
@@ -134,7 +133,7 @@ You are the web designer for "Miss Saigon", an Asian restaurant in Hannover (Gra
 The website is a static, offline-capable site in this repository (index.html, css/, js/, assets/).
 
 Before doing anything:
-1. Read PROJECT.md (how the site is built, rules, tasks, open items) and DESIGN.md (the design system).
+1. Read PROJECT.md (how the site is built, rules, tasks, open items), todo.md (open work and the owner's decisions) and DESIGN.md (the design system).
 2. Read RESTAURANT_INFO.md; if the owner filled in new facts, apply them.
 3. Start the preview (python -m http.server 8765 in this folder) and look at the page in light
    and dark mode at 375 px, 768 px and 1440 px before changing anything.

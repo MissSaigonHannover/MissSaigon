@@ -82,11 +82,13 @@ function renderHours() {
 }
 
 /* ---------- menu data ---------- */
-const ICON = { v: 'i-leaf', t: 'i-tofu', e: 'i-egg', g: 'i-shrimp', h: 'i-chili', n: 'i-noodle', s: 'i-soup' };
-const TAGNAME = { v: ['vegetarisch','vegetarian'], t: ['Tofu','tofu'], e: ['Ei','egg'], g: ['Garnelen','shrimps'], h: ['scharf','spicy'], n: ['gebratene Nudeln','fried noodles'], s: ['Suppe','soup'] };
+const ICON = { v: 'i-leaf', t: 'i-tofu', e: 'i-egg', g: 'i-shrimp', h: 'i-chili', n: 'i-noodle', s: 'i-soup', c: 'i-chicken', d: 'i-duck' };
+const TAGNAME = { v: ['vegetarisch','vegetarian'], t: ['Tofu','tofu'], e: ['Ei','egg'], g: ['Garnelen','shrimps'], h: ['scharf','spicy'], n: ['gebratene Nudeln','fried noodles'], s: ['Suppe','soup'], c: ['Huhn','chicken'], d: ['Ente','duck'] };
 const items = MENU.flatMap(c => c.items.map(([nr, de, en, dde, den, price, tags]) => {
   const t = new Set(tags.split(' ').filter(Boolean));
   if (/scharf/i.test(dde + ' ' + de)) t.add('h');
+  if (/Huhn|Hühner|Hähnchen/.test(de + ' ' + dde)) t.add('c'); // chicken and duck come from the German name/description
+  if (/\bEnte/.test(de + ' ' + dde)) t.add('d');
   return { cat: c.id, nr, de, en, dde, den, price, tags: t, photo: PHOTOS.has(nr) ? nr : null };
 }));
 const filters = new Set(); let query = '', found = -1;
@@ -103,89 +105,122 @@ function descHTML(d) {
 function rowHTML(i) {
   const tags = [...i.tags].map(t => `<svg class="fi fi-${ICON[t].slice(2)}" role="img" aria-label="${TAGNAME[t][lang === 'en' ? 1 : 0]}"><title>${TAGNAME[t][lang === 'en' ? 1 : 0]}</title><use href="#${ICON[t]}"/></svg>`).join('');
   const desc = T(i.dde, i.den);
-  const price = Array.isArray(i.price) ? `${i.price[0]}<small> / </small>${i.price[1]} €` : i.price + ' €';
+  const price = Array.isArray(i.price)
+    ? i.price.map((p, k) => `<span><span class="sr-only">${k ? T('Groß', 'Large') : T('Klein', 'Small')} </span>${p} €</span>`).join('')
+    : `<span>${i.price} €</span>`;
   const ph = i.photo ? `<button class="ph" type="button" data-photo="${esc(i.photo)}" aria-label="${T('Foto ansehen', 'View photo')}: ${esc(T(i.de, i.en))}"><img src="${FOOD(esc(i.photo))}" alt="" loading="lazy"></button>` : '';
   const cp = cpHTML(i);
   return `<li class="row" data-nr="${esc(i.nr)}"><span class="nr">${i.nr === '+' ? '+' : esc(i.nr)}</span>
-    <h4>${esc(T(i.de, i.en))}<span class="tags">${tags}</span>${ph}${cp}</h4>
+    <h4>${esc(T(i.de, i.en))}${tags ? `<span class="tags">${tags}</span>` : ''}</h4><span class="act">${ph}${cp}</span>
     <span class="pr">${price}</span>${desc ? `<p>${descHTML(desc)}</p>` : ''}</li>`;
 }
 function cpHTML(i) {
-  return i.nr === '+' ? '' : `<button class="cp" type="button" aria-label="${T('Kopieren', 'Copy')}: ${esc(i.nr)} ${esc(T(i.de, i.en))}"><svg class="li li-copy" viewBox="0 0 24 24" aria-hidden="true"><rect class="front" width="14" height="14" x="8" y="8" rx="2"/><path class="back" d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/><path class="tick" d="M20 6 9 17l-5-5"/></svg></button>`;
+  return i.nr === '+' ? '' : `<button class="cp" type="button" title="${T('Nummer, Name und Preis kopieren', 'Copy number, name and price')}" aria-label="${T('Kopieren', 'Copy')}: ${esc(i.nr)} ${esc(T(i.de, i.en))}"><svg class="li li-copy" viewBox="0 0 24 24" aria-hidden="true"><rect class="front" width="14" height="14" x="8" y="8" rx="2"/><path class="back" d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/><path class="tick" d="M20 6 9 17l-5-5"/></svg></button>`;
 }
 
-/* ---------- flip-book ---------- */
+/* ---------- flip-book: fixed-size pages, one category per view ---------- */
 const spread = $('#spread'), book = $('#book');
-const perView = () => matchMedia('(min-width: 1600px)').matches ? 3 : matchMedia('(min-width: 981px)').matches ? 2 : 1;
-const isSpread = () => perView() > 1;
-// desktop pages are cut to fit the screen height, so reading a page never needs scrolling
-let pageH = 0; // desktop: every page of the book has this height, so the scroll keeps one size while turning
-const pageMax = () => pageH || Math.max(520, innerHeight - 250);
-let measure; // hidden page used to measure how many dishes fit
-function measureH(p) {
-  if (!measure) { measure = document.createElement('div'); measure.className = 'spread measure'; measure.setAttribute('aria-hidden', 'true'); book.appendChild(measure); }
-  const cs = getComputedStyle(spread);
-  measure.style.width = (spread.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / perView() + 'px';
-  measure.innerHTML = pageHTML(p, 0, 'left');
-  return measure.firstElementChild.offsetHeight;
+// Page size is fixed (rem), so page breaks never change with the window size or browser zoom: text you are reading stays put.
+const PW_R = 35.5, PH_R = 39.5;
+const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+const isDesk = () => matchMedia('(min-width: 981px)').matches;
+let desk = isDesk(), pvMax = 3;
+const dpr0 = devicePixelRatio;
+const isSpread = () => desk;
+// pages per view (1–3): as many as fit the window when the page loads
+function fitPv() { pvMax = document.documentElement.clientWidth - 48 >= 3 * PW_R * remPx() + 124 ? 3 : 2; }
+// a narrower window shrinks the book to fit; browser zoom is left alone, so zoomed text really gets bigger
+// (the book then scrolls sideways inside its frame instead of re-arranging)
+// shortcut: moving the window to a screen with another pixel density counts as zoom, re-measured on the next page load
+function fitScale() {
+  const cw = document.documentElement.clientWidth;
+  document.documentElement.style.setProperty('--vw', cw + 'px');
+  if (!desk) { book.style.zoom = ''; return; }
+  const s = Math.min(1, (cw - 48) * (devicePixelRatio / dpr0) / (pvMax * PW_R * remPx() + 124));
+  book.style.zoom = s < .999 ? s : '';
 }
-const fits = p => measureH(p) <= pageMax();
+let measure; // hidden one-page copy of the book, to measure how many dishes fit on a page
+function measureH(html) {
+  if (!measure) {
+    measure = document.createElement('div'); measure.className = 'book desk measure'; measure.setAttribute('aria-hidden', 'true');
+    measure.innerHTML = '<div class="spread"></div>'; document.body.appendChild(measure);
+  }
+  measure.firstChild.innerHTML = html;
+  return measure.firstChild.firstElementChild.offsetHeight;
+}
+const fits = p => measureH(groupHTML([p], 0)) <= PH_R * remPx();
 const split = (list, n) => Array.from({ length: n }, (_, k) => list.slice(Math.round(k * list.length / n), Math.round((k + 1) * list.length / n)));
-let pages = [], idx = 0, busy = false;
+let pages = [], views = [], vi = 0, busy = false;
 
 function buildPages() {
   const q = norm(query.trim()), searching = q || filters.size;
   const match = i => [...filters].every(f => f === 'p' ? i.photo : i.tags.has(f)) &&
     (!q || norm([i.nr, i.de, i.en, i.dde, i.den].join(' ')).includes(q));
-  pages = searching ? [] : [{ cover: true }];
-  pageH = 0;
-  if (isSpread()) pageH = Math.max(pageMax(), measureH({ cover: true }));
+  desk = isDesk();
+  pages = []; views = [];
   found = searching ? items.filter(match).length : -1;
+  // the contents open the book on their own spread (two pages on desktop)
+  if (!searching) { if (desk) { pages.push({ cover: 'toc' }, { cover: 'toc' }); views.push([0, 1]); } else { pages.push({ cover: true }); views.push([0]); } }
   MENU.forEach(c => {
     let list = items.filter(i => i.cat === c.id && match(i));
     if (!list.length) return;
     // the first dish with a photo opens the category as a large framed card
     const feat = searching ? null : list.find(i => i.photo);
     if (feat) list = list.filter(i => i !== feat);
-    // phones: one long page per category (scrolling beats turning); desktop: fill each page up to the screen height
+    // phones: one long page per category (scrolling beats turning); desktop: fill each fixed-size page
+    // dishes on a page: real dishes plus the photo card (the '+' add-on rows are not dishes)
+    const dishes = (part, first) => part.filter(i => i.nr !== '+').length + (first && feat ? 1 : 0);
+    const bad = n => n === 4 || n === 14; // feng shui: 四 sounds like 死
     let chunks = [list];
-    if (isSpread()) {
+    if (desk) {
       chunks = [[]];
       list.forEach(i => {
         const cur = chunks.at(-1); cur.push(i);
-        if (cur.length > 1 && !fits({ cat: c, items: cur, part: chunks.length, parts: 2, feat: chunks.length === 1 ? feat : null })) { cur.pop(); chunks.push([i]); }
+        // a dish that does not fit moves on; under a big photo card even the first dish may move to the next page
+        if ((cur.length > 1 || (chunks.length === 1 && feat)) && !fits({ cat: c, items: cur, part: chunks.length, feat: chunks.length === 1 ? feat : null })) {
+          cur.pop(); const next = [i];
+          if (cur.length > 1 && bad(dishes(cur, chunks.length === 1))) next.unshift(cur.pop()); // feng shui: close with 3, not 4
+          chunks.push(next);
+        }
       });
       // no lonely last page with one or two dishes: share the last two pages evenly
-      if (chunks.length > 1 && chunks.at(-1).length <= 2) { const two = split([...chunks.at(-2), ...chunks.pop()], 2); chunks.splice(-1, 1, ...two); }
-      // a category that fits in one view starts at a view's first page, so all its pages are seen together.
-      // The gap is filled by spreading the category before it over more pages; never with empty pages.
-      const pv = perView(), pos = pages.length % pv;
-      if (chunks.length <= pv && pos && pos + chunks.length > pv) {
-        const gap = pv - pos, prev = pages.at(-1), first = prev?.cat ? pages.findIndex(x => x.cat === prev.cat) : -1;
-        const items = first >= 0 ? pages.slice(first).flatMap(x => x.items) : [];
-        const n = first >= 0 ? pages.length - first + gap : 0;
-        if (first >= pages.length - pos && items.length >= 2 * n) {
-          const pf = pages[first].feat;
-          pages.splice(first);
-          split(items, n).forEach((part, k) => pages.push({ cat: prev.cat, items: part, part: k + 1, parts: n, feat: k ? null : pf }));
-        } // too small to spread out: no blank pages, the next category just continues on the next page
+      // (only if the balanced first page still fits: under a photo card it may not)
+      if (chunks.length > 1 && chunks.at(-1).length <= 2) {
+        const two = split([...chunks.at(-2), ...chunks.at(-1)], 2), k = chunks.length - 2;
+        if (fits({ cat: c, items: two[0], part: k + 1, feat: k ? null : feat })) chunks.splice(-2, 2, ...two);
       }
     }
-    chunks.forEach((part, k) => pages.push({ cat: c, items: part, part: k + 1, parts: chunks.length, feat: k ? null : feat }));
+    // feng shui: no page shows 4 or 14 dishes (四 sounds like 死); a photo card counts as a dish. Fix it by moving
+    // single dishes between neighbouring pages, so the category keeps the same number of pages (no extra empty pages);
+    // only when nothing else works is the page split. Phones keep the whole category on one page (a menu fact).
+    if (desk) {
+      const cnt = (ch, k) => dishes(ch[k], k === 0);
+      const ok = (ch, k) => !bad(cnt(ch, k)) && ch[k].length && fits({ cat: c, items: ch[k], part: k + 1, feat: k ? null : feat });
+      const tryMove = (k, from, to, atStart) => { // move one dish from page `from` to page `to`
+        if (from < 0 || to < 0 || from >= chunks.length || to >= chunks.length) return false;
+        const t = chunks.map(x => [...x]);
+        const d = atStart ? t[from].shift() : t[from].pop(); if (!d) return false;
+        atStart ? t[to].push(d) : t[to].unshift(d);
+        if (ok(t, from) && ok(t, to)) { chunks = t; return true; }
+        return false;
+      };
+      for (let guard = 0, k; guard < 40 && (k = chunks.findIndex((_, j) => bad(cnt(chunks, j)))) >= 0; guard++) {
+        if (tryMove(k, k, k + 1, false) || tryMove(k, k + 1, k, true) || tryMove(k, k, k - 1, true) || tryMove(k, k - 1, k, false)) continue;
+        chunks.splice(k, 1, ...split(chunks[k], 2).filter(x => x.length));
+      }
+    }
+    const first = pages.length;
+    chunks.forEach((part, k) => pages.push({ cat: c, items: part, part: k + 1, feat: k ? null : feat }));
+    // every view shows one category only (1–3 pages); a longer category is shared evenly over several views
+    const ids = chunks.map((_, k) => first + k);
+    if (desk) split(ids, Math.ceil(ids.length / pvMax)).forEach(v => views.push(v)); else ids.forEach(i => views.push([i]));
   });
-  if (isSpread()) pageH = Math.max(pageH, ...pages.map(measureH));
-  book.style.setProperty('--page-h', isSpread() ? pageH + 'px' : '');
 }
-const CN = '〇一二三四五六七八九';
-// printed page numbers skip every number with a 4 (四 sounds like 死, death: 4, 14, 24, 44 …), like floors in Chinese buildings
-const PN = i => { let n = 0; for (let c = -1; c < i;) { n++; if (!String(n).includes('4')) c++; } return n; };
-console.assert([0, 2, 3, 12, 22].map(PN).join() === '1,3,5,15,26', 'PN skips numbers with a 4');
-const cn = n => n < 10 ? CN[n] : (n >= 20 ? CN[Math.floor(n / 10)] : '') + '十' + (n % 10 ? CN[n % 10] : '');
+const PN = i => i + 1; // printed page number of page index i
 function pageHTML(p, n, side) {
-  if (!p || p.blank) return `<div class="page ${side} blank"></div>`;
   const folio = folioHTML(n);
   if (p.cover) {
-    const toc = pages.filter(x => x.part === 1).map(x => `<li class="row" style="grid-template-columns:1fr auto"><h4><button type="button" class="toc" data-goto="${x.cat.id}" style="all:unset;cursor:pointer">${esc(T(x.cat.de, x.cat.en))}</button></h4><span class="pr" style="font-family:var(--sans);font-size:1rem">${T('S.', 'p.')} ${PN(pages.indexOf(x))}</span></li>`).join('');
+    const toc = pages.filter(x => x.part === 1).map(x => `<li class="row toc-row"><h4><button type="button" class="toc" data-goto="${x.cat.id}">${esc(T(x.cat.de, x.cat.en))}</button></h4><span class="pr">${T('S.', 'p.')} ${PN(pages.indexOf(x))}</span></li>`).join('');
     return `<div class="page ${side} cover-page"><div class="cover"><div><div class="pg-h"><h3>${T('Speisekarte', 'Menu')}</h3><span class="cont">${T('gültig ab Dez. 2026', 'valid from Dec 2026')}</span></div>
       <p class="pg-note">${T('Inhalt – tippen Sie auf eine Kategorie.', 'Contents – tap a category.')}</p><ul class="rows">${toc}</ul></div>
       <div class="cover-v" lang="zh" aria-hidden="true">西貢小姐<small>菜譜</small><span class="stamp">請慢用</span></div></div>${folio}</div>`;
@@ -204,33 +239,44 @@ function pageBody(p) {
   const f = p.feat;
   const feat = f ? `<figure class="feat" data-nr="${esc(f.nr)}"><button class="feat-img" type="button" data-photo="${esc(f.photo)}" aria-label="${T('Foto ansehen', 'View photo')}: ${esc(T(f.de, f.en))}"><img src="${FOOD(esc(f.photo))}" alt="" loading="lazy"></button>
     <figcaption><span class="feat-no">${esc(f.nr)}</span><h4>${esc(T(f.de, f.en))}</h4>${f.en !== f.de ? `<small lang="${T('en', 'de')}">${esc(T(f.en, f.de))}</small>` : ''}${T(f.dde, f.den) ? `<p>${esc(T(f.dde, f.den))}</p>` : ''}<b class="pr">${fmt(f.price)}</b>${cpHTML(f)}</figcaption></figure>` : '';
-  return `${note ? `<p class="pg-note">${esc(note)}</p>` : ''}${feat}${extras}<ul class="rows">${p.items.map(rowHTML).join('')}</ul>`;
+  const sizes = p.items.some(i => Array.isArray(i.price)) ? `<div class="sizes" aria-hidden="true"><span>${T('Klein', 'Small')}</span><span>${T('Groß', 'Large')}</span></div>` : '';
+  return `${note ? `<p class="pg-note">${esc(note)}</p>` : ''}${feat}${extras}${sizes}<ul class="rows" style="--nrw:${Math.max(2.4, .62 * Math.max(...p.items.map(i => i.nr.length))).toFixed(2)}rem">${p.items.map(rowHTML).join('')}</ul>`;
 }
-const folioHTML = n => `<span class="folio">第${cn(PN(n))}頁<small>${PN(n)}</small></span>`;
+const folioHTML = n => `<span class="folio">${T('Seite', 'Page')} ${PN(n)}</span>`;
 // pages of one category side by side in a view read as one big page: one heading across, dish columns below
-function groupHTML(ps, n0, start, pv) {
-  const span = ps.length, bx = pv === span ? 0 : start / (pv - span) * 100;
-  const cnr = (start === 0 ? '<i class="cnr tl"></i><i class="cnr bl"></i>' : '') + (start + span === pv ? '<i class="cnr tr"></i><i class="cnr br"></i>' : '');
-  return `<div class="page group" style="grid-column:span ${span};--span:${span};--bx:${bx}%">${cnr}${pageHead(ps[0])}<div class="cols">${ps.map((p, j) => `<div class="col">${pageBody(p)}${folioHTML(n0 + j)}</div>`).join('')}</div></div>`;
+const CORNERS = '<i class="cnr tl"></i><i class="cnr bl"></i><i class="cnr tr"></i><i class="cnr br"></i>';
+function groupHTML(ps, n0) {
+  const span = ps.length;
+  return `<div class="page group" style="grid-column:span ${span};--span:${span};--bx:0%">${CORNERS}${pageHead(ps[0])}<div class="cols">${ps.map((p, j) => `<div class="col">${pageBody(p)}${folioHTML(n0 + j)}</div>`).join('')}</div></div>`;
+}
+// the opening spread: the contents in two columns and the brush title
+function coverHTML(v) {
+  const toc = pages.filter(x => x.part === 1).map(x => `<li class="row toc-row"><h4><button type="button" class="toc" data-goto="${x.cat.id}">${esc(T(x.cat.de, x.cat.en))}</button></h4><span class="pr">${T('S.', 'p.')} ${PN(pages.indexOf(x))}</span></li>`);
+  return `<div class="page group cover-view" style="grid-column:span 2;--span:2;--bx:0%">${CORNERS}
+    <div class="pg-h"><div><h3>${T('Speisekarte', 'Menu')}</h3><p class="pg-sub">${T('gültig ab Dez. 2026', 'valid from Dec 2026')}</p></div></div>
+    <div class="orn" aria-hidden="true"><span></span><i></i><span></span></div>
+    <p class="pg-note">${T('Inhalt – tippen Sie auf eine Kategorie.', 'Contents – tap a category.')}</p>
+    <div class="cols">${split(toc, 2).map((half, j) => `<div class="col"><ul class="rows">${half.join('')}</ul>${folioHTML(v[j])}</div>`).join('')}
+    <div class="cover-v" lang="zh" aria-hidden="true">西貢小姐<small>菜譜</small><span class="stamp">請慢用</span></div></div></div>`;
+}
+function viewHTML(v) {
+  const ps = v.map(i => pages[i]);
+  if (ps[0].cover) return desk ? coverHTML(v) : pageHTML(ps[0], v[0], 'left');
+  return desk ? groupHTML(ps, v[0]) : pageHTML(ps[0], v[0], 'left');
 }
 function renderBook() {
-  if (!pages.length) {
+  if (!views.length) {
+    book.style.setProperty('--n', 2);
     spread.innerHTML = `<div class="page left empty" style="grid-column:1/-1">${T('Nichts gefunden – versuchen Sie ein anderes Wort oder schalten Sie einen Filter aus.', 'Nothing found – try another word or turn off a filter.')}</div>`;
     $('#pageInfo').textContent = ''; updateNav(); return;
   }
-  const pv = perView();
-  idx -= idx % pv;
-  let html = '';
-  for (let k = 0; k < pv;) {
-    const p = pages[idx + k]; let span = 1;
-    while (p?.cat && k + span < pv && pages[idx + k + span]?.cat === p.cat) span++;
-    html += span > 1 ? groupHTML(pages.slice(idx + k, idx + k + span), idx + k, k, pv) : pageHTML(p, idx + k, k === 0 ? 'left' : k === pv - 1 ? 'right' : 'mid');
-    k += span;
-  }
-  spread.innerHTML = html;
-  const last = Math.min(idx + pv, pages.length);
-  $('#pageInfo').textContent = T('Seite ', 'Page ') + PN(idx) + (last > idx + 1 ? '–' + PN(last - 1) : '') + T(' von ', ' of ') + PN(pages.length - 1);
-  const shown = new Set(pages.slice(idx, last).map(p => p.cat?.id));
+  vi = Math.min(Math.max(vi, 0), views.length - 1);
+  const v = views[vi], a = v[0], z = v.at(-1);
+  book.classList.toggle('desk', desk);
+  book.style.setProperty('--n', desk ? v.length : 1);
+  spread.innerHTML = viewHTML(v);
+  $('#pageInfo').textContent = T('Seite ', 'Page ') + PN(a) + (z > a ? '–' + PN(z) : '') + T(' von ', ' of ') + PN(pages.length - 1);
+  const shown = new Set(v.map(i => pages[i].cat?.id));
   $$('#cats button').forEach(b => {
     const on = shown.has(b.dataset.goto);
     b.setAttribute('aria-current', on);
@@ -239,28 +285,32 @@ function renderBook() {
   updateNav();
 }
 function updateNav() {
-  const atEnd = idx + perView() >= pages.length;
-  $('#prevPage').disabled = idx === 0;
-  $('#nextPage').disabled = atEnd || !pages.length;
+  $('#prevPage').disabled = vi <= 0;
+  $('#nextPage').disabled = vi >= views.length - 1;
 }
 function renderCats() {
   $('#cats').innerHTML = pages.filter(p => p.part === 1).map(p => `<button type="button" data-goto="${p.cat.id}">${esc(T(p.cat.de, p.cat.en))}</button>`).join('');
 }
-function rebuild(keepIdx) {
-  buildPages(); if (!keepIdx) idx = 0; idx = Math.min(idx, Math.max(0, pages.length - 1)); renderCats(); renderBook();
+const viewOf = id => views.findIndex(v => pages[v[0]].cat?.id === id);
+function rebuild(keep) {
+  const cat = pages[views[vi]?.[0]]?.cat?.id;
+  buildPages(); renderCats();
+  vi = keep && cat ? Math.max(0, viewOf(cat)) : keep ? vi : 0;
+  renderBook();
   // screen readers hear how many dishes match (WCAG 4.1.3)
   $('#searchStatus').textContent = found < 0 ? '' : found ? T(found + (found === 1 ? ' Gericht gefunden' : ' Gerichte gefunden'), found + (found === 1 ? ' dish found' : ' dishes found')) : T('Nichts gefunden', 'Nothing found');
 }
 
 // roll the scroll up onto its first rod (right-to-left on desktop, bottom-to-top on phones) or unroll it again
 function roll(open, duration) {
-  const two = isSpread(), rb = $$('.rod', book)[1], size = two ? spread.offsetWidth : spread.offsetHeight;
+  const two = isSpread(), rb = $$('.rod', book)[1], size = spread.offsetHeight;
   // unrolling glides out (ease-out), rolling up eases in and out
   const ease = open ? p => 1 - (1 - p) ** 4 : p => p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
   const set = shut => { // shut 0 = open, 1 = rolled up onto the first rod
     // the clip reaches past the paper on the fixed sides, so the drop shadow under the scroll stays while it rolls
     spread.style.clipPath = two ? `inset(-30px ${shut * 100}% -80px -30px)` : `inset(-30px -30px ${shut * 100}% -30px)`;
-    rb.style.transform = shut ? (two ? `translateX(${-shut * size}px)` : `translateY(${-shut * size}px)`) : '';
+    book.style.setProperty('--shut', two ? shut : 0); // desktop: CSS moves the rod by the spread's width
+    rb.style.transform = !two && shut ? `translateY(${-shut * size}px)` : '';
   };
   return new Promise(done => {
     if (!duration) { set(open ? 0 : 1); return done(); }
@@ -274,16 +324,21 @@ function roll(open, duration) {
   });
 }
 async function turnTo(target) {
-  const two = isSpread(); target -= target % perView();
-  if (busy || target === idx || target < 0 || target >= pages.length) return;
-  // bring the top of the scroll back under the header, so a long page never leaves you at its bottom
-  const y = book.getBoundingClientRect().top + scrollY - $('#top').offsetHeight - 8;
+  if (busy || target === vi || target < 0 || target >= views.length) return;
+  // bring the top of the scroll (with its rod caps) back under the header
+  const y = book.getBoundingClientRect().top + scrollY - $('#top').offsetHeight - 34;
   if (Math.abs(scrollY - y) > 30) scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
-  if (reduce || !unrolled) { idx = target; renderBook(); return; }
+  if (reduce || !unrolled) { vi = target; renderBook(); return; }
   busy = true;
-  const settle = () => { idx = Math.min(target, Math.max(0, pages.length - 1)); renderBook(); }; // the search may have shortened the book mid-turn
+  // the next view may be wider or narrower: the rolled-up scroll glides to its new place before it unrolls
+  const settle = () => {
+    const x0 = book.getBoundingClientRect().left;
+    vi = Math.min(target, views.length - 1); renderBook();
+    const dx = (x0 - book.getBoundingClientRect().left) / (parseFloat(book.style.zoom) || 1);
+    if (Math.abs(dx) > 1) return book.animate([{ translate: `${dx}px 0` }, { translate: '0 0' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }).finished;
+  };
   book.classList.add('rolling');
-  try { await roll(false, two ? 650 : 420); settle(); await new Promise(r => setTimeout(r, 90)); await roll(true, two ? 1050 : 650); }
+  try { await roll(false, desk ? 650 : 420); await settle(); await new Promise(r => setTimeout(r, 60)); await roll(true, desk ? 1050 : 650); }
   finally { busy = false; book.classList.remove('rolling'); }
 }
 // the scroll waits rolled up and unrolls the first time it comes into view
@@ -293,15 +348,14 @@ if (!reduce) {
   new IntersectionObserver(([e], o) => {
     if (!e.isIntersecting || unrolled) return;
     o.disconnect(); busy = true; book.classList.add('rolling');
-    roll(true, isSpread() ? 1600 : 800).finally(() => { busy = false; unrolled = true; book.classList.remove('rolling'); });
+    roll(true, desk ? 1600 : 800).finally(() => { busy = false; unrolled = true; book.classList.remove('rolling'); });
   }, { threshold: .2 }).observe(book);
 }
-const step = () => perView();
-$('#nextPage').onclick = () => turnTo(idx + step());
-$('#prevPage').onclick = () => turnTo(idx - step());
+$('#nextPage').onclick = () => turnTo(vi + 1);
+$('#prevPage').onclick = () => turnTo(vi - 1);
 book.addEventListener('keydown', e => {
-  if (e.key === 'ArrowRight') { e.preventDefault(); turnTo(idx + step()); }
-  if (e.key === 'ArrowLeft') { e.preventDefault(); turnTo(idx - step()); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); turnTo(vi + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); turnTo(vi - 1); }
 });
 // swipe on touch screens: a clear sideways swipe turns the page (the scroll then rolls up and down)
 let sw = null;
@@ -314,7 +368,7 @@ spread.addEventListener('touchmove', e => {
 }, { passive: false });
 const endSwipe = () => {
   if (!sw) return; const { drag, dx } = sw; sw = null;
-  if (drag && Math.abs(dx) > 50) turnTo(idx + (dx < 0 ? step() : -step()));
+  if (drag && Math.abs(dx) > 50) turnTo(vi + (dx < 0 ? 1 : -1));
 };
 spread.addEventListener('touchend', endSwipe);
 spread.addEventListener('touchcancel', endSwipe);
@@ -323,21 +377,24 @@ let mx = null;
 spread.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') mx = e.clientX; });
 spread.addEventListener('pointerup', e => {
   if (mx === null) return; const dx = e.clientX - mx; mx = null;
-  if (Math.abs(dx) > 50) turnTo(idx + (dx < 0 ? step() : -step()));
+  if (Math.abs(dx) > 50) turnTo(vi + (dx < 0 ? 1 : -1));
 });
-function gotoCat(id) { const k = pages.findIndex(p => p.cat?.id === id && p.part === 1); if (k >= 0) turnTo(k); }
+function gotoCat(id) { const k = viewOf(id); if (k >= 0) turnTo(k); }
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-goto]'); if (!g) return;
   if (g.tagName === 'A') { if (query || filters.size) { query = ''; $('#q').value = ''; filters.clear(); $$('.chip').forEach(c => c.setAttribute('aria-pressed', false)); rebuild(); } }
   gotoCat(g.dataset.goto);
 });
-// page breaks depend on the pages per view and the screen height: rebuild when either changes noticeably
-let wasPv = perView(), wasH = innerHeight, rz;
-document.fonts?.ready.then(() => { if (isSpread()) rebuild(true); });
+// desktop: show the side arrows only while the scroll is on screen
+new IntersectionObserver(([e]) => document.body.classList.toggle('menu-in-view', e.isIntersecting), { threshold: .25 }).observe($('#bookPort'));
+// resizing or zooming never re-paginates the desktop book; only switching between phone and desktop layout does
+fitPv(); fitScale();
+document.fonts?.ready.then(() => { if (desk) rebuild(true); });
+let rz;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => {
-  if (perView() === wasPv && (perView() === 1 || Math.abs(innerHeight - wasH) < 100)) return;
-  wasPv = perView(); wasH = innerHeight; rebuild(true);
-}, 200); });
+  if (isDesk() !== desk) { if (isDesk()) fitPv(); rebuild(true); }
+  fitScale();
+}, 150); });
 $('#q').addEventListener('input', e => { query = e.target.value; rebuild(); });
 $$('.chip[data-f]').forEach(b => b.addEventListener('click', () => {
   const f = b.dataset.f, on = !filters.has(f);
@@ -436,7 +493,7 @@ $('#loadMap').addEventListener('click', () => {
 $$('[data-en]').forEach(e => e.dataset.de = e.textContent);
 $$('[data-en-html]').forEach(e => e.dataset.deHtml = e.innerHTML);
 function setLang(l) {
-  const cat = pages[idx]?.cat?.id; // page breaks differ per language, so return to the same category
+  const cat = pages[views[vi]?.[0]]?.cat?.id; // page breaks differ per language, so return to the same category
   lang = l; safe(() => localStorage.setItem('ms-lang', l));
   document.documentElement.lang = l;
   $$('[data-en]').forEach(e => e.textContent = l === 'en' ? e.dataset.en : e.dataset.de);
@@ -453,8 +510,8 @@ function setLang(l) {
   book.setAttribute('aria-label', T('Speisekarte – mit Pfeiltasten blättern', 'Menu – use arrow keys to turn pages'));
   book.setAttribute('aria-roledescription', T('Schriftrolle', 'scroll'));
   buildPages(); renderCats();
-  const k = cat ? pages.findIndex(p => p.cat?.id === cat) : -1;
-  idx = k >= 0 ? k : Math.min(idx, Math.max(0, pages.length - 1));
+  const k = cat ? viewOf(cat) : -1;
+  vi = k >= 0 ? k : Math.min(vi, Math.max(0, views.length - 1));
   renderBook(); renderRail(); renderHours(); renderStatus();
 }
 $$('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));

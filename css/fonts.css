@@ -9,3 +9,5 @@
 /* Miss Saigon Brush: the site's own Chinese brush font, built from Gemini calligraphy (assets/glyphs) traced to outlines.
    Covers exactly the characters the site uses; anything else falls back to LXGW WenKai TC. */
 @font-face{font-family:'Miss Saigon Brush';font-display:swap;src:url(../assets/fonts/MissSaigonBrush.woff?v=2) format('woff');unicode-range:U+3000-303F,U+4E00-9FFF}
+/* Ma Shan Zheng (SIL OFL 1.1), only the letters of "Seite"/"Page" and the digits, for the page numbers */
+@font-face{font-family:'Ma Shan Zheng';font-display:swap;src:url(../assets/fonts/MaShanZheng-folio.woff) format('woff');unicode-range:U+20,U+30-39,U+50,U+53,U+61,U+65,U+67,U+69,U+74}
