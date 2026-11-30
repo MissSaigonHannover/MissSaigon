@@ -2,6 +2,9 @@
 Owner rule: never commit or push; give a commit message without a co-author line.
 
 ## Decisions already made by the owner (don't ask again)
+- **Feng shui exception:** Glass Noodles and Shrimps may show 4 dishes on one page until each gets a photo.
+- **Salat at 1920 (2026-11-30):** keeps its own view when Wok-Gemüse fills a view of 3 (join only when it saves a view).
+- **Salat joins Wok-Gemüse** in one desktop view; the category bar "Salat" still jumps to Salat. Wok-Gemüse page heading is the full "Vegetarisches Wok-Gemüse mit Reis" (short name only in contents and category bar).
 - **Fix everything in one pass:** audit fixes, then critique fixes, then a script walk of every view.
 - **Feng shui "no 4 or 14":** count the dishes **per view** (everything the guest sees at once, a photo card counts, "+" add-on rows don't), **not per page**. Page numbers stay plain 1, 2, 3, 4 …
 - **Chapter rail** (西 午 品 菜 時 on the right): **keep as is**.
@@ -13,6 +16,7 @@ Owner rule: never commit or push; give a commit message without a co-author line
 - **Dish rows** follow the print menu (`assets/pdf/Speisekarte_DE.pdf`): number | name + food icons right after the text | photo + copy | price column(s), "Klein / Groß" columns for two-size dishes.
 
 ## Done since the last commit (needs the owner's commit)
+- [x] 2026-11-30: Glass Noodles + Shrimps 4 dishes on one page (`FS_OK4`), full Wok-Gemüse page title (`deFull`), Salat joins the last Wok-Gemüse view on desktop (`JOIN`); language switch / rebuild returns to the joined view. Walked 1920×919, 1366×768 (DE + EN) and 375: equal heights, no overflow, no 4/14 except FS_OK4, console clean.
 - [x] Duck beak filled, then the duck replaced by the owner's `Downloads/duck_Colored.svg` (white duck, orange beak; inline symbol `i-duck`, viewBox 0 0 520 520).
 - [x] Chicken from the owner's `Downloads/chicken.svg`: white head, red comb and wattle, gold beak, thin dark outline (symbol `i-chicken`). Flaticon credits in the Impressum.
 - [x] Shrimp animation "swims" (`@keyframes fi-swim`).
@@ -45,7 +49,6 @@ New chicken and duck icons, swimming shrimp
 
 ## Open / for the owner to decide
 - Status in the desktop header only from 1520 px: at 1366 it needs ~100 px more than there is. Options: keep (hero shows it), shorter nav names, or burger up to 1520 px.
-- Categories with exactly 4 dishes (Glass Noodles 76–76C, Shrimps 55–58) now show as two views of 2 dishes. Phones show each category as one page, so those two still show 4 there.
 - Pre-existing: on phones the contents rows' hover background reaches ~6 px into the silk mount (cover grid slightly wider than the page).
 
 Suggested commit message for the 2026-11-29 owner's list (after the one below):

@@ -185,6 +185,10 @@ let pages = [], views = [], vi = 0, busy = false;
 // dishes on a page: real dishes plus the photo card (the '+' add-on rows are not dishes)
 const pageDishes = p => p.items.filter(i => i.nr !== '+').length + (p.feat ? 1 : 0);
 const bad = n => n === 4 || n === 14; // feng shui: 四 sounds like 死
+// owner exception (2026-11-29): Glass Noodles keeps its 4 dishes on one page until it gets a photo card (then it shows 5)
+const FS_OK4 = new Set(['glasnudeln', 'garnelen']); // Shrimps too (owner, same day)
+const JOIN = new Set(['salat']); // owner (2026-11-29): Salat may share a view with Wok-Gemüse
+const badIn = (cat, n, feat) => bad(n) && !(n === 4 && !feat && FS_OK4.has(cat));
 const viewDishes = v => v.reduce((n, i) => n + pageDishes(pages[i]), 0);
 // all ways to cut n pages into views of at most pvMax pages each, fewest views first, then the most even
 function cuts(n) {
@@ -202,6 +206,22 @@ function buildPages() {
   found = searching ? items.filter(match).length : -1;
   // the contents open the book on their own spread (two pages on desktop)
   if (!searching) { if (desk) { pages.push({ cover: 'toc' }, { cover: 'toc' }); views.push([0, 1]); } else { pages.push({ cover: true }); views.push([0]); } }
+  // a joined category (Salat) may share a view with the end of the one before it (Wok-Gemüse) when that saves a view
+  let group = [];
+  const flush = () => {
+    if (!group.length) return;
+    const ids = group.flatMap(g => g.ids), own = group.flatMap(g => g.sizes), catOf = i => pages[i].cat.id;
+    let sizes = own;
+    if (desk && group.length > 1) {
+      const viewsOf = sz => { let at = 0; return sz.map(s => ids.slice(at, at += s)); };
+      const mixed = sz => viewsOf(sz).filter(v => new Set(v.map(catOf)).size > 1).length;
+      const best = cuts(ids.length).filter(sz => viewsOf(sz).every(v => !badIn(catOf(v[0]), viewDishes(v), pages[v[0]].feat)))
+        .sort((a, b) => a.length - b.length || mixed(a) - mixed(b))[0];
+      if (best && best.length < own.length) sizes = best;
+    }
+    let at = 0; sizes.forEach(s => views.push(ids.slice(at, at += s)));
+    group = [];
+  };
   MENU.forEach(c => {
     let list = items.filter(i => i.cat === c.id && match(i));
     if (!list.length) return;
@@ -229,7 +249,7 @@ function buildPages() {
     // Pick how the pages are grouped into views; if no grouping works, move single dishes between neighbouring
     // pages (they must still fit); only when nothing else works is the fullest page split.
     // Phones keep the whole category on one page (a menu fact).
-    const pick = ch => cuts(ch.length).find(sz => { let at = 0; return sz.every(s => !bad(ch.slice(at, at += s).reduce((n, part, j) => n + pageDishes(pg(part, at - s + j)), 0))); });
+    const pick = ch => cuts(ch.length).find(sz => { let at = 0; return sz.every(s => !badIn(c.id, ch.slice(at, at += s).reduce((n, part, j) => n + pageDishes(pg(part, at - s + j)), 0), feat)); });
     let sizes = desk ? pick(chunks) : chunks.map(() => 1);
     for (let guard = 0; !sizes && guard < 20; guard++) {
       for (let k = 0; !sizes && k + 1 < chunks.length; k++) for (const fwd of [true, false]) {
@@ -248,13 +268,14 @@ function buildPages() {
     const first = pages.length;
     chunks.forEach((part, k) => pages.push(pg(part, k)));
     // every view shows one category only (1–3 pages)
-    let at = first;
-    sizes.forEach(s => { views.push(Array.from({ length: s }, (_, j) => at + j)); at += s; });
+    if (!JOIN.has(c.id)) flush();
+    group.push({ ids: chunks.map((_, k) => first + k), sizes });
   });
+  flush();
   // self-check: every desktop page fits its fixed size and no view shows 4 or 14 dishes
   if (desk) views.forEach(v => {
     if (pages[v[0]].cover) return;
-    console.assert(!bad(viewDishes(v)), 'feng shui: view of ' + pages[v[0]].cat.id + ' has ' + viewDishes(v) + ' dishes');
+    console.assert(!badIn(pages[v[0]].cat.id, viewDishes(v), pages[v[0]].feat), 'feng shui: view of ' + pages[v[0]].cat.id + ' has ' + viewDishes(v) + ' dishes');
     v.forEach(i => console.assert(fits(pages[i]), 'page ' + PN(i) + ' overflows'));
   });
 }
@@ -274,7 +295,8 @@ function pageHTML(p, n) {
 // category heading; a page that continues a category from the previous view says so (no "1 / 4" counters: feng shui)
 function pageHead(p) {
   const c = p.cat;
-  return `<div class="pg-h"><span class="seal-c" lang="zh" aria-hidden="true">${c.zh.length === 4 ? esc(c.zh.slice(0, 2)) + '<br>' + esc(c.zh.slice(2)) : esc(c.zh)}</span><div><h3>${esc(T(c.de, c.en))}</h3>${c.en !== c.de ? `<p class="pg-sub" lang="${T('en', 'de')}">${esc(T(c.en, c.de))}</p>` : ''}</div>${p.part > 1 ? `<span class="cont">${T('Fortsetzung', 'continued')}</span>` : ''}</div>
+  const de = c.deFull || c.de; // the page heading spells the name out; contents and category bar keep the short one
+  return `<div class="pg-h"><span class="seal-c" lang="zh" aria-hidden="true">${c.zh.length === 4 ? esc(c.zh.slice(0, 2)) + '<br>' + esc(c.zh.slice(2)) : esc(c.zh)}</span><div><h3>${esc(T(de, c.en))}</h3>${c.en !== de ? `<p class="pg-sub" lang="${T('en', 'de')}">${esc(T(c.en, de))}</p>` : ''}</div>${p.part > 1 ? `<span class="cont">${T('Fortsetzung', 'continued')}</span>` : ''}</div>
     <div class="orn" aria-hidden="true"><span></span><i></i><span></span></div>`;
 }
 function pageBody(p) {
@@ -306,7 +328,10 @@ function coverHTML(v) {
 function viewHTML(v) {
   const ps = v.map(i => pages[i]);
   if (ps[0].cover) return desk ? coverHTML(v) : pageHTML(ps[0], v[0]);
-  return desk ? groupHTML(ps, v[0]) : pageHTML(ps[0], v[0]);
+  if (!desk) return pageHTML(ps[0], v[0]);
+  // a view may hold the end of one category and the next one: each keeps its own heading
+  const runs = []; v.forEach(i => { const r = runs.at(-1); r && pages[r[0]].cat === pages[i].cat ? r.push(i) : runs.push([i]); });
+  return runs.map(r => groupHTML(r.map(i => pages[i]), r[0])).join('');
 }
 function renderBook() {
   if (!views.length) {
@@ -346,9 +371,9 @@ function updateNav() {
 function renderCats() {
   $('#cats').innerHTML = pages.filter(p => p.part === 1).map(p => `<button type="button" data-goto="${p.cat.id}">${esc(T(p.cat.de, p.cat.en))}</button>`).join('');
 }
-const viewOf = id => views.findIndex(v => pages[v[0]].cat?.id === id);
+const viewOf = id => views.findIndex(v => v.some(i => pages[i].cat?.id === id && pages[i].part === 1)); // a category may start mid-view
 function rebuild(keep) {
-  const cat = pages[views[vi]?.[0]]?.cat?.id;
+  const cat = pages[views[vi]?.at(-1)]?.cat?.id; // last page: on a joined view that is Salat, so we come back to it
   buildPages(); renderCats();
   vi = keep && cat ? Math.max(0, viewOf(cat)) : keep ? vi : 0;
   renderBook();
@@ -558,7 +583,7 @@ $('#loadMap').addEventListener('click', () => {
 $$('[data-en]').forEach(e => e.dataset.de = e.textContent);
 $$('[data-en-html]').forEach(e => e.dataset.deHtml = e.innerHTML);
 function setLang(l) {
-  const cat = pages[views[vi]?.[0]]?.cat?.id; // page breaks differ per language, so return to the same category
+  const cat = pages[views[vi]?.at(-1)]?.cat?.id; // page breaks differ per language, so return to the same category
   lang = l; safe(() => localStorage.setItem('ms-lang', l));
   document.documentElement.lang = l;
   $$('[data-en]').forEach(e => e.textContent = l === 'en' ? e.dataset.en : e.dataset.de);

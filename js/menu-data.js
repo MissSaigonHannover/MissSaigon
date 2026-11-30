@@ -213,7 +213,7 @@ window.MENU = [
   ["57","Shrimps Bali-Art","Shrimps Bali Style","mit rotem Curry Soße & Kokosmilch, scharf","with red curry sauce & coconut milk, spicy","10,50","g"],
   ["58","Shrimps Szechuan-Art","Shrimps Szechuan Style","mit Knoblauch-Scharf Soße","with spicy garlic sauce","10,50","g"]
 ]},
-{ id:"wokgemuese", zh:"素炒時蔬", de:"Veg. Wok-Gemüse mit Reis", en:"Wok Vegetables with Rice",
+{ id:"wokgemuese", zh:"素炒時蔬", de:"Veg. Wok-Gemüse mit Reis", deFull:"Vegetarisches Wok-Gemüse mit Reis", en:"Wok Vegetables with Rice",
   noteDe:"Frisches Gemüse mit der Soße (& Tofu) gebraten. Mit weißem Reis oder Chinanudeln.",
   noteEn:"Fresh vegetables stir-fried with the sauce (& tofu). With white rice or stir-fried noodles.",
   extras:[["Extra Portion Tofu","Extra portion tofu","1,00"]],

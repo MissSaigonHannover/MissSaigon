@@ -10,7 +10,7 @@ light (paper) / dark (red) mode.
 
 ## Start of every session: read little, in this order (saves tokens)
 
-1. **This file**, then **`todo.md`** (open work, the owner's decisions; don't ask those again).
+1. **This file**, then **`todo.md`**: first "Interrupted tasks" (finish them, then delete the section), then the owner's decisions and open work; skip the "Done" sections.
 2. **`graphify-out/GRAPH_REPORT.md`** (~3 KB): map of the code – which functions exist, what calls what,
    the 13 areas (menu pagination, page markup, dish rows, status/hours/language, pop-up parser …).
    Answer code questions from the graph first, without opening files:
@@ -18,10 +18,9 @@ light (paper) / dark (red) mode.
    `python -m graphify path "setLang()" "renderBook()"`.
 3. Only then open code, and only the part you need: `Grep` for the function name, then `Read` with
    offset/limit. `js/main.js` (~630 lines) and `css/style.css` (~870 long lines) are big – never read them whole.
-4. **`DESIGN.md`** only for visual work, and only the section you need (line numbers as of 2026-11-29):
-   §1 Principles 11 · §2 Colour 26 · §3 Typography 58 · §4 Shape/spacing 76 · §5 Ornament 87 ·
-   §6 Components 110 · §7 Motion 132 · §8 Do/Don't 149 · §9 Feng shui 161 · §10 Accessibility 175 ·
-   §11 Scroll details 191 · §12 Desktop menu, icons, text breaks, header 203.
+4. **`DESIGN.md`** only for visual work, and only the section you need (line numbers as of 2026-11-29, re-check with `grep -n "^## " DESIGN.md`):
+   §1 Principles 11 · §2 Colour 26 · §3 Typography 58 · §4 Shape/spacing 76 · §5 Ornament 87 · §6 Components 110 ·
+   §7 Motion 132 · §8 Do/Don't 149 · §9 Feng shui 161 · §10 Accessibility 175 · §11 Scroll details 191 · §12 Desktop menu, icons, text breaks, header 203.
 5. `PRODUCT.md`, `RESTAURANT_INFO.md`: only when facts about the restaurant matter.
    Never read `assets/`, `notes/`, `design/`, `.impeccable/` or the PDFs unless the task is about them.
 
@@ -156,29 +155,47 @@ One-time setup:
 
 ## Prompt to continue in a new chat
 
+Copy everything in the box into a fresh chat and replace the last line.
+
 ```
 You are the web designer for "Miss Saigon", an Asian restaurant in Hannover (Grazer Str. 2).
-The website is a static, offline-capable site in this repository (index.html, css/, js/, assets/).
+Static site in this repo (index.html, css/, js/, assets/). Owner = the user.
 
-Before doing anything (keep token use low):
-1. Read PROJECT.md and follow its "Start of every session" order: todo.md, then
-   graphify-out/GRAPH_REPORT.md; answer code questions with `python -m graphify query "..."` before
-   opening files, and read only the DESIGN.md sections the task needs.
-2. Read RESTAURANT_INFO.md only if the task touches restaurant facts.
-3. For visual work, start the preview (.claude/launch.json, name "misssaigon") and look at the page
-   in light and dark mode at 375 px, 768 px and 1440 px before changing anything.
+Token budget is tight. Read the least that answers the task:
+1. Read PROJECT.md (rules, files, the "Start of every session" order). In todo.md read only
+   "Interrupted tasks" (if present: finish those first, then delete the section), "Decisions
+   already made", "Open …", "netcup" and "Still waiting" – skip the "Done" sections.
+2. Code questions: graphify first, files second.
+   - graphify-out/GRAPH_REPORT.md (code map, ~3 KB)
+   - python -m graphify query "<question>" --budget 800   (answers with file + line)
+   - python -m graphify explain "<function()>" / path "<a()>" "<b()>"
+   - then Grep for the name and Read only that line range. Never read js/main.js or
+     css/style.css whole. CSS and HTML are not in the graph: Grep them.
+   The graph updates itself (git hooks + .claude/settings.json hook); if it looks stale run
+   python -m graphify update .
+3. DESIGN.md only for visual work, only the section needed (section line numbers in PROJECT.md).
+   RESTAURANT_INFO.md / PRODUCT.md only when restaurant facts matter. Never open assets/,
+   notes/, design/, .impeccable/ or the PDFs unless the task is about them.
+4. Tools, only when the task needs them:
+   - any HTML/CSS/JS pattern: modern-web-guidance (search, then retrieve the guide)
+   - design review: /impeccable critique or audit; anti-slop: unslop (brand rules in DESIGN.md win)
+   - code review: /ponytail-audit; new client sites: /dx5536-custom-webdesign
+5. Visual work: preview "misssaigon" (.claude/launch.json). Check only the changed view in the
+   affected width and theme, plus the console; read pages with text tools, screenshot only for
+   proof. Full matrix (375/768/1440, light + dark, keyboard) only at the end of a batch, and a
+   regression walk of every menu view after pagination or layout changes.
 
-Hard rules (from the owner):
-- Latin text only in Fraunces (headings) and Book Antiqua (body). Chinese only in the site's own
-  "Miss Saigon Brush" font, always traditional characters.
-- AI-generated images only as faint background atmosphere, never noticeable, never over food;
-  sky/mountains/birds high, water/boats low.
-- No invented facts, prices, reviews or recommendations.
-- Keep the flyer look: red/gold, cream paper (repeating tile, never stretched), lattice corner from
-  the flyer PDF (mirrored on right-hand menu pages), square-ish buttons. Food photos are the hero.
-- German legal requirements stay intact (Impressum, Datenschutz, no cookies, map only on click).
-- After every visual change: verify in the browser in both modes, phone and desktop, keyboard,
-  and a clean console. Ask me before large layout changes.
+Hard rules (owner):
+- Never commit or push. End with a commit message for me, no co-author or "Generated with" line.
+- Latin text only in Fraunces (headings) and Book Antiqua (body); Chinese only in "Miss Saigon
+  Brush", traditional characters.
+- No invented facts, prices, reviews, claims or "popular/recommended" labels.
+- Feng shui: no view shows 4 or 14 dishes; no list of 4 or 14 anything. Page numbers stay plain.
+- Flyer look: red/gold, cream paper tile (never stretched), lattice corners, real food photos as
+  the hero; AI images only as faint atmosphere, never over food.
+- German law: Impressum, Datenschutz, no cookies, map only after a click. Host: netcup.
+- One rule set per component: edit the existing CSS rule, never append override blocks.
+- Answers short and plain; say what was not checked.
 
 My request: <write what you want next>
 ```
