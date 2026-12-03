@@ -130,7 +130,7 @@ Critique polish, modern web platform fixes, graphify setup
 
 ## netcup (ground work)
 - The netcup invoice nc-5908232 (28.11.2026) is for the **domain only** (`.de`, 4,20 €/year, pay by 12.12.2026). No web hosting package is on it yet – order one (e.g. a Webhosting plan), then: AV-Vertrag in the netcup CCP, FTP user, Let's Encrypt, GitHub secrets (PROJECT.md "Publishing").
-- **The domain on the invoice is spelled `MissSaisonHannover.de` ("Saison", not "Saigon").** Check this before paying; if it is a typo, ask netcup to correct it or cancel.
+- **Domain registered 2026-12-01: `misssaigonhannover.de`** (netcup, nameservers = netcup, no hosting allocated yet).
 - Datenschutz still needs the log retention (netcup's value from the AV contract / panel) and the "Stand" date.
 
 ## Still waiting for the owner
