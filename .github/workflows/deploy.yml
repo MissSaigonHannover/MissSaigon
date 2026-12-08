@@ -52,12 +52,15 @@ jobs:
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR || '.' }}
         run: |
-          lftp --env-password -u "$FTP_USERNAME" -e "
-            set ftp:ssl-force true;
-            set ftp:ssl-protect-data true;
-            set ssl:verify-certificate true;
-            set net:timeout 30;
-            set net:max-retries 3;
-            set net:reconnect-interval-base 5;
-            mirror --reverse --verbose --parallel=2 '$RUNNER_TEMP/site/' '$FTP_SERVER_DIR';
-            bye" "$FTP_SERVER"
+          cat > "$RUNNER_TEMP/deploy.lftp" <<EOF
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate true
+          set net:timeout 30
+          set net:max-retries 3
+          set net:reconnect-interval-base 5
+          open --env-password -u "$FTP_USERNAME" "$FTP_SERVER"
+          mirror --reverse --verbose --parallel=2 "$RUNNER_TEMP/site/" "$FTP_SERVER_DIR"
+          bye
+          EOF
+          lftp -f "$RUNNER_TEMP/deploy.lftp"
