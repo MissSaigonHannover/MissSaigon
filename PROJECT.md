@@ -144,7 +144,7 @@ One-time setup:
 
 
 
-- Impressum: USt-IdNr. / Wirtschafts-ID only if the owner has one. Datenschutz: update "Stand" after each change; log retention (7 days) must match the Plesk log rotation.
+- Impressum: USt-IdNr. / Wirtschafts-ID only if the owner has one. Datenschutz: update "Stand" after each change; log retention (7 days) must match netcup's log rotation (set by netcup, not in Plesk).
 - Featured dish per category is "first dish with a photo" – replace with the owner's real
   recommendations once named (no "Empfehlung" label until then).
 - "Über uns" section waits for the owner's story.

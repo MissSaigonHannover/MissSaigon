@@ -130,13 +130,13 @@ Critique polish, modern web platform fixes, graphify setup
 
 ## netcup (live since 2026-12-08)
 - Deploy works (lftp over FTPS, `.github/workflows/deploy.yml`). Domain items done: canonical, og:url/og:image absolute, `sitemap.xml` + robots line, Restaurant JSON-LD, `ErrorDocument 404` and basic security headers in `.htaccess`.
-- In Plesk (not in code): Preferred domain = `misssaigonhannover.de` (www -> without www) and the permanent HTTP -> HTTPS redirect.
+- HTTP -> HTTPS: in Plesk (Hosting settings, 301, on). www -> without www: in `.htaccess` (Plesk "Preferred domain" is locked on this plan). Check after the push: `https://www.misssaigonhannover.de/` must answer 301 to the bare domain.
 - [x] New tab icon (owner chose B1, 2026-12-08): logo figure in red on a cream rounded square with a fine red frame – `favicon.svg`, `favicon.ico` (16–64), `apple-touch-icon.png` (180, square; iOS rounds it).
 
 ## netcup (ground work)
 - The netcup invoice nc-5908232 (28.11.2026) is for the **domain only** (`.de`, 4,20 €/year, pay by 12.12.2026). No web hosting package is on it yet – order one (e.g. a Webhosting plan), then: AV-Vertrag in the netcup CCP, FTP user, Let's Encrypt, GitHub secrets (PROJECT.md "Publishing").
 - **Domain registered 2026-12-01: `misssaigonhannover.de`** (netcup, nameservers = netcup, no hosting allocated yet).
-- Datenschutz filled (2026-12-08): Stand 8. Dezember 2026, logs deleted after 7 days – Plesk log rotation must match (daily, keep 7 files).
+- Datenschutz filled (2026-12-08): Stand 8. Dezember 2026, logs deleted after 7 days. Log rotation is set by netcup, not changeable in Plesk: logs rotate daily (`logs/error_log.1` …). Open: ask netcup support how many days they keep, or look in `logs/` after 12.12.2026 – if `.8` or higher appears, change the number in Datenschutz §3.
 
 ## Still waiting for the owner
 - "Mini-Frühlingsrollen (4 Stk.)" in the lunch card: real portion size, owner decides.
