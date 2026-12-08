@@ -128,8 +128,7 @@ stroked paths at x/y 31–68 pt), inlined as SVG data URI in `--fret` and `.page
 
 Decided 2026-11-27: the site runs on a German web host (EU servers, data-processing contract); 2026-11-29: netcup GmbH,
 the code stays on GitHub (`MissSaigonHannover/MissSaigon`). `.github/workflows/deploy.yml` uploads
-every push to `main` over FTPS – only changed files; notes, `design/`, `tools/` and source images stay
-in GitHub.
+every push to `main` over FTPS with lftp (all public files, ~9 MB; nothing on the server is deleted – remove old files by hand in Plesk); notes,
 
 One-time setup:
 1. Order the hosting package and the .de domain; sign the data-processing contract (AV-Vertrag) in the

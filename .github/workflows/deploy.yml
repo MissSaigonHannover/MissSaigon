@@ -1,8 +1,11 @@
-# Deploy the website to the German web host on every push to main.
+# Deploy the website to netcup (Webhosting, Plesk) on every push to main.
 # Setup (once, on GitHub): Settings -> Secrets and variables -> Actions
-#   Secrets:   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD   (from the host's customer panel)
+#   Secrets:   FTP_SERVER (e.g. a9832.netcup.net), FTP_USERNAME, FTP_PASSWORD
 #   Variable:  DEPLOY_ENABLED = true                     (until then this workflow does nothing)
-# Uses FTPS (FTP over TLS), which every host in the comparison offers; only changed files are uploaded.
+#   Optional:  FTP_SERVER_DIR, only if the FTP user does not start in the web folder (httpdocs)
+# Uploads over FTPS with lftp. lftp reuses the TLS session on the data connection, which netcup's
+# FTP server requires (FTP-Deploy-Action failed there with "ECONNRESET (data socket)").
+# The public site is ~9 MB, so every file is uploaded on each deploy; nothing on the server is deleted.
 name: Deploy website
 
 on:
@@ -17,32 +20,44 @@ jobs:
     if: ${{ vars.DEPLOY_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - name: Upload changed files (FTPS)
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          local-dir: ./
-          server-dir: ${{ vars.FTP_SERVER_DIR || './' }}
-          # project notes, design sources and tools stay in GitHub, not on the public server
-          exclude: |
-            **/.git*
-            **/.git*/**
-            .github/**
-            .claude/**
-            .impeccable/**
-            .hallmark/**
-            notes/**
-            graphify-out/**
-            .graphifyignore
-            design/**
-            tools/**
-            assets/glyphs/**
-            assets/otherImages/Gemini_Generated_Image_*
-            assets/otherImages/ink-splash-source.webp
-            **/*.md
-            popup/*.test.js
+      # project notes, design sources and tools stay in GitHub, not on the public server
+      - name: Collect the public files
+        run: |
+          rsync -a ./ "$RUNNER_TEMP/site/" \
+            --exclude='.git*' \
+            --exclude='/.claude/' \
+            --exclude='/.impeccable/' \
+            --exclude='/.hallmark/' \
+            --exclude='/notes/' \
+            --exclude='/graphify-out/' \
+            --exclude='/.graphifyignore' \
+            --exclude='/design/' \
+            --exclude='/tools/' \
+            --exclude='/assets/glyphs/' \
+            --exclude='/assets/otherImages/Gemini_Generated_Image_*' \
+            --exclude='/assets/otherImages/ink-splash-source.webp' \
+            --exclude='*.md' \
+            --exclude='/popup/*.test.js'
+          echo "Files to upload: $(find "$RUNNER_TEMP/site" -type f | wc -l)"
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Upload (FTPS)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR || '.' }}
+        run: |
+          lftp --env-password -u "$FTP_USERNAME" -e "
+            set ftp:ssl-force true;
+            set ftp:ssl-protect-data true;
+            set ssl:verify-certificate true;
+            set net:timeout 30;
+            set net:max-retries 3;
+            set net:reconnect-interval-base 5;
+            mirror --reverse --verbose --parallel=2 '$RUNNER_TEMP/site/' '$FTP_SERVER_DIR';
+            bye" "$FTP_SERVER"
