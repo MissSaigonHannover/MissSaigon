@@ -57,9 +57,10 @@ Rebuild by hand if it ever looks stale: `python -m graphify update .` (CSS and H
 | `js/ink-ripple.js` | Faint ink-wash ripple on click (canvas, no library) |
 | `PRODUCT.md` | Product facts for design work (impeccable `init`) |
 | `design/` | Xiaohongshu research notes, `direction-approved.md` (Style A chosen; drafts deleted after the comparison) |
-| `404.html` | "Page not found" in the site's style (GitHub Pages serves it automatically) |
-| `robots.txt`, `favicon.ico`, `apple-touch-icon.png` | Search engines; tab icon for old browsers; iPhone home-screen icon (180 px, from `assets/logo.svg`) |
-| `.htaccess` | netcup (Apache): browsers re-check HTML, CSS, JS and TXT on every visit, so no `?v=` numbers are needed |
+| `404.html` | "Page not found" in the site's style (served via `ErrorDocument 404` in `.htaccess`) |
+| `sitemap.xml` | One URL (the home page); Impressum/Datenschutz are `noindex`. Listed in `robots.txt` |
+| `robots.txt`, `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | Search engines; tab icon (logo figure in red on a cream rounded square with a fine red frame, from `assets/logo.svg`; the 16 px ICO has a 1 px frame), the same as ICO 16–64 px for old browsers; iPhone home-screen icon (180 px, square, frame inset so iOS's rounded corners don't cut it) |
+| `.htaccess` | netcup (Apache): our 404 page, basic security headers; browsers re-check HTML, CSS, JS and TXT on every visit, so no `?v=` numbers are needed |
 | `LICENSE-template.txt` | MIT licence of the 8b.com restaurant template the layout started from |
 | `graphify-out/` | Code graph (`GRAPH_REPORT.md`, `graph.json`, `graph.html`), rebuilt automatically, not committed. `.graphifyignore` says what stays out |
 | `.claude/settings.json`, `.claude/hooks/graphify-update.py` | Claude Code hook: refresh the code graph after JS/PY edits (silent, no tokens) |
@@ -128,7 +129,8 @@ stroked paths at x/y 31–68 pt), inlined as SVG data URI in `--fret` and `.page
 
 Decided 2026-11-27: the site runs on a German web host (EU servers, data-processing contract); 2026-11-29: netcup GmbH,
 the code stays on GitHub (`MissSaigonHannover/MissSaigon`). `.github/workflows/deploy.yml` uploads
-every push to `main` over FTPS with lftp (all public files, ~9 MB; nothing on the server is deleted – remove old files by hand in Plesk); notes,
+every push to `main` over FTPS with lftp (all public files, ~9 MB; nothing on the server is deleted – remove old files by hand in Plesk); notes, `design/`, `tools/` and source images stay
+in GitHub.
 
 One-time setup:
 1. Order the hosting package and the .de domain; sign the data-processing contract (AV-Vertrag) in the
@@ -142,10 +144,9 @@ One-time setup:
 
 
 
-- Impressum / Datenschutz placeholders: host, log retention, Datenschutz "Stand" date. USt-IdNr. / Wirtschafts-ID only if the owner has one.
+- Impressum: USt-IdNr. / Wirtschafts-ID only if the owner has one. Datenschutz: update "Stand" after each change; log retention (7 days) must match the Plesk log rotation.
 - Featured dish per category is "first dish with a photo" – replace with the owner's real
   recommendations once named (no "Empfehlung" label until then).
-- Once the domain is known: make `og:image` absolute, add `<link rel="canonical">`, a `sitemap.xml` and its line in `robots.txt`.
 - "Über uns" section waits for the owner's story.
 - Not yet tested: real iPhone/Safari, real Android phone, screen readers.
 - Phone layout not re-checked after the switch to Miss Saigon Brush.

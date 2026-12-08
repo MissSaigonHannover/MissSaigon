@@ -98,7 +98,7 @@ Audit and critique fixes: feng shui per view, arrows at the scroll, sticky categ
 - [x] 2. `.htaccess`: HTML/CSS/JS/TXT re-checked on every visit (netcup/Apache); all `?v=` numbers on CSS/JS removed. Only dish photos keep `?v=` in `FOOD` (raised to 3 for the recentred 21A).
 - [x] 3. One contents-list builder (`tocRows`), `isSpread()` and the unused `left` page class removed, repeated CSS rules merged (menu computed styles identical before/after).
 - [x] 4. Bottom bar (Anrufen / Speisekarte / Anfahrt) on portrait tablets too (≤ 980 px).
-- [ ] 5. Absolute `og:image` + canonical: accepted, waits for the domain.
+- [x] 5. Absolute `og:image` + canonical (2026-12-08, domain live).
 - [x] 6. Filter chips on one scrolling line up to 980 px; section reveal is now an ink-blur focus instead of fade-in-up.
 - [x] Impeccable plugin updated 4.11.1 -> 4.12.0 (active after restarting Claude).
 
@@ -128,13 +128,16 @@ Critique polish, modern web platform fixes, graphify setup
 - graphify code graph with auto-update hooks; impeccable ignores graphify-out
 ```
 
+## netcup (live since 2026-12-08)
+- Deploy works (lftp over FTPS, `.github/workflows/deploy.yml`). Domain items done: canonical, og:url/og:image absolute, `sitemap.xml` + robots line, Restaurant JSON-LD, `ErrorDocument 404` and basic security headers in `.htaccess`.
+- In Plesk (not in code): Preferred domain = `misssaigonhannover.de` (www -> without www) and the permanent HTTP -> HTTPS redirect.
+- [x] New tab icon (owner chose B1, 2026-12-08): logo figure in red on a cream rounded square with a fine red frame – `favicon.svg`, `favicon.ico` (16–64), `apple-touch-icon.png` (180, square; iOS rounds it).
+
 ## netcup (ground work)
 - The netcup invoice nc-5908232 (28.11.2026) is for the **domain only** (`.de`, 4,20 €/year, pay by 12.12.2026). No web hosting package is on it yet – order one (e.g. a Webhosting plan), then: AV-Vertrag in the netcup CCP, FTP user, Let's Encrypt, GitHub secrets (PROJECT.md "Publishing").
 - **Domain registered 2026-12-01: `misssaigonhannover.de`** (netcup, nameservers = netcup, no hosting allocated yet).
-- Datenschutz still needs the log retention (netcup's value from the AV contract / panel) and the "Stand" date.
+- Datenschutz filled (2026-12-08): Stand 8. Dezember 2026, logs deleted after 7 days – Plesk log rotation must match (daily, keep 7 files).
 
 ## Still waiting for the owner
-- Datenschutz: "Stand" date, log retention (netcup).
 - "Mini-Frühlingsrollen (4 Stk.)" in the lunch card: real portion size, owner decides.
-- Domain → absolute `og:image`, `<link rel="canonical">`, `sitemap.xml`.
 - Exact Google profile link for `googleReviews` in `js/site-config.js`.

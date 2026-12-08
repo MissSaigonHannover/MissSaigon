@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /popup/editor.html
-# Once the domain is live, add: Sitemap: https://<domain>/sitemap.xml
+Sitemap: https://misssaigonhannover.de/sitemap.xml
